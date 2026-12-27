@@ -315,30 +315,34 @@ a:hover { color: var(--st-link-hover); }
 .st-alert-warning { background: var(--st-warning-bg); color: var(--st-warning-fg); }
 .st-alert-success { background: var(--st-success-bg); color: var(--st-success-fg); }
 
-/* Merchant Shell — exact reference floating dark sidebar with collapsible open/close */
+/* Merchant Shell — centered 1440px container with equal 32px padding */
 .st-merchant-shell {
   display: flex;
-  gap: 16px;
-  padding: 16px;
+  gap: 14px;
+  padding: 32px;
+  max-width: 1440px;
+  margin-inline: auto;
   min-height: 100dvh;
+  box-sizing: border-box;
 }
 .st-sidebar {
   position: sticky;
-  top: 16px;
-  height: calc(100dvh - 32px);
+  top: 32px;
+  height: calc(100dvh - 64px);
   align-self: flex-start;
-  width: 264px;
-  flex: 0 0 264px;
+  width: 236px;
+  flex: 0 0 236px;
   background: var(--st-dark);
   color: #FFFFFF;
   border: 1px solid transparent;
-  border-radius: var(--st-radius-card);
-  padding: 24px 16px;
+  border-radius: 22px;
+  padding: 20px 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   overflow-x: hidden;
   overflow-y: auto;
+  box-sizing: border-box;
   transition:
     width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     flex-basis 0.3s cubic-bezier(0.22, 1, 0.36, 1),
@@ -351,19 +355,19 @@ a:hover { color: var(--st-link-hover); }
   box-shadow: 0 24px 48px -22px rgba(10, 16, 15, 0.55);
 }
 .st-sidebar.is-collapsed {
-  width: 82px;
-  flex: 0 0 82px;
-  padding: 24px 12px;
+  width: 72px;
+  flex: 0 0 72px;
+  padding: 20px 10px;
 }
 .st-sidebar-header {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding: 0 12px 26px;
+  padding: 0 10px 20px;
 }
 .st-sidebar.is-collapsed .st-sidebar-header {
   justify-content: center;
-  padding: 0 0 26px;
+  padding: 0 0 20px;
 }
 .st-sidebar-toggle {
   width: 36px;
@@ -383,22 +387,22 @@ a:hover { color: var(--st-link-hover); }
   color: #FFFFFF;
   border-color: var(--st-mint);
 }
-.st-sidebar-nav { display: flex; flex-direction: column; gap: 6px; }
+.st-sidebar-nav { display: flex; flex-direction: column; gap: 5px; }
 .st-sidebar-link {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
-  padding: 13px 16px;
-  border-radius: var(--st-radius-input);
+  padding: 11px 14px;
+  border-radius: 14px;
   color: var(--st-dark-muted);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
   white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease, padding 0.25s ease;
 }
 .st-sidebar.is-collapsed .st-sidebar-link {
   justify-content: center;
-  padding: 13px 0;
+  padding: 11px 0;
 }
 .st-sidebar-link:hover {
   background: var(--st-dark-elevated);
@@ -434,55 +438,72 @@ a:hover { color: var(--st-link-hover); }
 .st-merchant-main {
   flex: 1 1 0;
   min-width: 0;
+  min-height: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
-/* Single-screen executive dashboard layout matching exact reference bento */
+/* Single-screen executive dashboard layout (~15% tighter scale, centered desktop fit) */
 .st-cockpit {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  gap: 16px;
-  min-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   width: 100%;
+  min-height: 0;
+  flex: 1 1 0;
 }
 .st-cockpit-top {
   display: grid;
-  grid-template-columns: minmax(0, 3.1fr) minmax(240px, 1fr);
-  gap: 16px;
-  min-height: 0;
+  grid-template-columns: minmax(0, 3.1fr) minmax(220px, 1fr);
+  gap: 14px;
+  flex: none;
 }
 .st-cockpit-mid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  min-height: 0;
+  gap: 14px;
+  flex: none;
 }
 .st-cockpit-card {
   background: var(--st-surface);
   border: 1px solid var(--st-border);
-  border-radius: 24px;
-  padding: 20px 24px;
+  border-radius: 20px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 11px;
   min-height: 0;
   overflow: hidden;
   box-shadow: 0 12px 28px -24px rgba(10, 16, 15, 0.18);
 }
-.st-cockpit-table th,
-.st-cockpit-table td {
-  padding: 11px 14px !important;
-  font-size: 14px;
+.st-cockpit-orders {
+  flex: 1 1 0;
+  min-height: 220px;
+}
+@media (min-width: 1101px) and (min-height: 800px) {
+  .st-merchant-shell:has(.st-cockpit) {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .st-merchant-shell:has(.st-cockpit) .st-sidebar {
+    position: static;
+    height: 100%;
+  }
+  .st-merchant-shell:has(.st-cockpit) .st-merchant-main {
+    height: 100%;
+    overflow: hidden;
+  }
+  .st-cockpit {
+    height: 100%;
+    overflow: hidden;
+  }
+  .st-cockpit-orders {
+    min-height: 0;
+  }
 }
 @media (max-width: 1100px) {
-  .st-cockpit {
-    height: auto;
-    overflow: visible;
-    grid-template-rows: auto;
-  }
   .st-cockpit-top,
   .st-cockpit-mid {
     grid-template-columns: 1fr;
