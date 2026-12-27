@@ -368,83 +368,116 @@ export function DashboardPage() {
             {/* Orders Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 className="st-dash-card-title">الطلبات</h2>
-              <strong style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '1.375rem', lineHeight: 1.2 }}>
+              <strong
+                style={{
+                  fontFamily: 'var(--font-heading)',
+                  fontWeight: 600,
+                  fontSize: '1.125rem',
+                  lineHeight: 1.2,
+                  color: '#0B6B4F',
+                  background: '#DEF5EA',
+                  border: '1px solid #B7E4D1',
+                  borderRadius: '99rem',
+                  padding: '0.1875rem 0.75rem'
+                }}
+              >
                 {data.totalOrdersCount}
               </strong>
             </div>
 
             {/* Segmented Order Distribution Bar */}
             {hasOrderDist ? (
-              <div style={{ display: 'flex', gap: '0.25rem', height: 7, flex: 'none', width: '100%' }}>
+              <div style={{ display: 'flex', gap: '0.25rem', height: 8, flex: 'none', width: '100%' }}>
                 {analytics.completedCount > 0 && (
-                  <span style={{ flex: analytics.completedCount, borderRadius: '99rem', background: '#4CC99A', display: 'block', height: '100%' }} />
+                  <span style={{ flex: analytics.completedCount, borderRadius: '99rem', background: '#0B6B4F', display: 'block', height: '100%' }} />
                 )}
                 {analytics.inProgressCount > 0 && (
-                  <span style={{ flex: analytics.inProgressCount, borderRadius: '99rem', background: '#4C7DF0', display: 'block', height: '100%' }} />
+                  <span style={{ flex: analytics.inProgressCount, borderRadius: '99rem', background: '#3B82F6', display: 'block', height: '100%' }} />
                 )}
                 {analytics.pendingCount > 0 && (
-                  <span style={{ flex: analytics.pendingCount, borderRadius: '99rem', background: '#D49A0A', display: 'block', height: '100%' }} />
+                  <span style={{ flex: analytics.pendingCount, borderRadius: '99rem', background: '#D99B06', display: 'block', height: '100%' }} />
                 )}
                 {analytics.cancelledCount > 0 && (
-                  <span style={{ flex: analytics.cancelledCount, borderRadius: '99rem', background: '#C0352B', display: 'block', height: '100%' }} />
+                  <span style={{ flex: analytics.cancelledCount, borderRadius: '99rem', background: '#C93B32', display: 'block', height: '100%' }} />
                 )}
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: `repeat(${TICK_COUNT}, 1fr)`, gap: '0.1875rem', flex: 'none' }}>
                 {Array.from({ length: TICK_COUNT }, (_, i) => (
-                  <span key={i} style={{ height: 7, borderRadius: '0.25rem', background: '#EAEFED', display: 'block' }} />
+                  <span key={i} style={{ height: 8, borderRadius: '0.25rem', background: '#E2E8E5', display: 'block' }} />
                 ))}
               </div>
             )}
 
-            {/* 2x2 Soft Pill Order Status Counts */}
+            {/* 2x2 Interactive Soft Pill Order Status Counts */}
             <div className="st-dash-summary-counts">
-              <div className="st-dash-summary-stat">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#0C100F' }}>
-                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#4CC99A', flex: 'none' }} />
+              <button
+                type="button"
+                className={`st-dash-summary-stat ${filter === 'Completed' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setFilter((f) => (f === 'Completed' ? 'ALL' : 'Completed'));
+                  setPage(1);
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: '#0C100F' }}>
+                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#0B6B4F', flex: 'none' }} />
                   مكتمل
                 </span>
-                <strong>{analytics.completedCount}</strong>
-              </div>
+                <strong style={{ color: '#0B6B4F' }}>{analytics.completedCount}</strong>
+              </button>
 
-              <div className="st-dash-summary-stat">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#0C100F' }}>
-                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#4C7DF0', flex: 'none' }} />
+              <button
+                type="button"
+                className={`st-dash-summary-stat ${filter === 'IN_PROGRESS' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setFilter((f) => (f === 'IN_PROGRESS' ? 'ALL' : 'IN_PROGRESS'));
+                  setPage(1);
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: '#0C100F' }}>
+                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#3B82F6', flex: 'none' }} />
                   قيد الشحن
                 </span>
-                <strong>{analytics.inProgressCount}</strong>
-              </div>
+                <strong style={{ color: '#0C100F' }}>{analytics.inProgressCount}</strong>
+              </button>
 
-              <div className="st-dash-summary-stat">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#0C100F' }}>
-                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#D49A0A', flex: 'none' }} />
+              <button
+                type="button"
+                className={`st-dash-summary-stat ${filter === 'PendingPayment' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setFilter((f) => (f === 'PendingPayment' ? 'ALL' : 'PendingPayment'));
+                  setPage(1);
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: '#0C100F' }}>
+                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#D99B06', flex: 'none' }} />
                   بانتظار الدفع
                 </span>
-                <strong>{analytics.pendingCount}</strong>
-              </div>
+                <strong style={{ color: '#0C100F' }}>{analytics.pendingCount}</strong>
+              </button>
 
-              <div className="st-dash-summary-stat">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#0C100F' }}>
-                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#C0352B', flex: 'none' }} />
+              <div className="st-dash-summary-stat is-static">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: '#0C100F' }}>
+                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#C93B32', flex: 'none' }} />
                   ملغي
                 </span>
-                <strong>{analytics.cancelledCount}</strong>
+                <strong style={{ color: '#97201A' }}>{analytics.cancelledCount}</strong>
               </div>
             </div>
 
             {/* Compact Inventory & Payment Health Lines */}
             <div className="st-dash-summary-meta">
               <div className="st-dash-summary-row">
-                <span style={{ color: '#5B6964' }}>المخزون</span>
-                <strong>{totalStockUnits} قطعة</strong>
+                <span>المخزون</span>
+                <strong style={{ color: '#0C100F' }}>{totalStockUnits} قطعة</strong>
               </div>
               <div className="st-dash-summary-row">
-                <span style={{ color: '#5B6964' }}>المنتجات المنشورة</span>
-                <strong>{publishedProducts} من {totalProducts}</strong>
+                <span>المنتجات المنشورة</span>
+                <strong style={{ color: '#0C100F' }}>{publishedProducts} من {totalProducts}</strong>
               </div>
               <div className="st-dash-summary-row">
-                <span style={{ color: '#5B6964' }}>نجاح الدفع</span>
-                <strong>{analytics.paymentSuccessRate}%</strong>
+                <span>نجاح الدفع</span>
+                <strong style={{ color: '#0B6B4F' }}>{analytics.paymentSuccessRate}%</strong>
               </div>
             </div>
 
@@ -478,14 +511,10 @@ export function DashboardPage() {
               <button
                 key={key}
                 type="button"
-                className="st-dash-filter-btn"
+                className={`st-dash-filter-btn ${filter === key ? 'is-active' : ''}`}
                 onClick={() => {
                   setFilter(key);
                   setPage(1);
-                }}
-                style={{
-                  background: filter === key ? '#0A100F' : '#F3F5F4',
-                  color: filter === key ? '#FFFFFF' : '#5B6964'
                 }}
               >
                 {label}
@@ -546,11 +575,6 @@ export function DashboardPage() {
                       className="st-dash-page-btn"
                       disabled={currentPage <= 1}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      style={{
-                        background: '#F3F5F4',
-                        color: currentPage <= 1 ? '#B5C0BC' : '#0B1210',
-                        cursor: currentPage <= 1 ? 'not-allowed' : 'pointer'
-                      }}
                     >
                       السابق
                     </button>
@@ -558,12 +582,8 @@ export function DashboardPage() {
                       <button
                         key={n}
                         type="button"
-                        className="st-dash-page-num"
+                        className={`st-dash-page-num ${n === currentPage ? 'is-active' : ''}`}
                         onClick={() => setPage(n)}
-                        style={{
-                          background: n === currentPage ? '#0A100F' : '#F3F5F4',
-                          color: n === currentPage ? '#FFFFFF' : '#5B6964'
-                        }}
                       >
                         {n}
                       </button>
@@ -573,11 +593,6 @@ export function DashboardPage() {
                       className="st-dash-page-btn"
                       disabled={currentPage >= totalPages}
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      style={{
-                        background: '#F3F5F4',
-                        color: currentPage >= totalPages ? '#B5C0BC' : '#0B1210',
-                        cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer'
-                      }}
                     >
                       التالي
                     </button>
