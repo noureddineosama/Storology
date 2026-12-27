@@ -68,10 +68,12 @@ const kvRowStyle: React.CSSProperties = {
 
 function SettingsModal({
   title,
+  closing,
   onClose,
   children
 }: {
   title: string;
+  closing?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -85,6 +87,7 @@ function SettingsModal({
 
   return (
     <div
+      className={`st-modal-backdrop ${closing ? 'is-closing' : ''}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -93,6 +96,7 @@ function SettingsModal({
         inset: 0,
         zIndex: 120,
         background: 'rgba(12, 15, 14, 0.52)',
+        backdropFilter: 'blur(3px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -103,6 +107,7 @@ function SettingsModal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        className={`st-modal-panel ${closing ? 'is-closing' : ''}`}
         style={{
           width: 'min(640px, 100%)',
           maxHeight: '90dvh',
@@ -197,6 +202,18 @@ export function SettingsPage() {
     initialTab === 'account' ? 'account' : initialTab === 'payments' || initialTab === 'system' ? 'system' : 'store'
   );
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [renderedModal, setRenderedModal] = useState<ActiveModal>(null);
+
+  useEffect(() => {
+    if (activeModal) {
+      setRenderedModal(activeModal);
+      return;
+    }
+    const timer = window.setTimeout(() => setRenderedModal(null), 240);
+    return () => window.clearTimeout(timer);
+  }, [activeModal]);
+
+  const modalClosing = !activeModal && Boolean(renderedModal);
 
   useEffect(() => {
     const t = searchParams.get('tab');
@@ -969,8 +986,8 @@ export function SettingsPage() {
       )}
 
       {/* MODAL 1: Edit Store Identity */}
-      {activeModal === 'identity' && (
-        <SettingsModal title="تعديل هوية المتجر" onClose={() => setActiveModal(null)}>
+      {renderedModal === 'identity' && (
+        <SettingsModal title="تعديل هوية المتجر" closing={modalClosing} onClose={() => setActiveModal(null)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -1023,8 +1040,8 @@ export function SettingsPage() {
       )}
 
       {/* MODAL 2: Edit Contact & Address */}
-      {activeModal === 'contact' && (
-        <SettingsModal title="تعديل بيانات التواصل" onClose={() => setActiveModal(null)}>
+      {renderedModal === 'contact' && (
+        <SettingsModal title="تعديل بيانات التواصل" closing={modalClosing} onClose={() => setActiveModal(null)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -1081,8 +1098,8 @@ export function SettingsPage() {
       )}
 
       {/* MODAL 3: Edit Shipping & Policies */}
-      {activeModal === 'shipping' && (
-        <SettingsModal title="تعديل الشحن والسياسات" onClose={() => setActiveModal(null)}>
+      {renderedModal === 'shipping' && (
+        <SettingsModal title="تعديل الشحن والسياسات" closing={modalClosing} onClose={() => setActiveModal(null)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -1133,8 +1150,8 @@ export function SettingsPage() {
       )}
 
       {/* MODAL 4: Change Password */}
-      {activeModal === 'password' && (
-        <SettingsModal title="تغيير كلمة المرور" onClose={() => setActiveModal(null)}>
+      {renderedModal === 'password' && (
+        <SettingsModal title="تغيير كلمة المرور" closing={modalClosing} onClose={() => setActiveModal(null)}>
           <form onSubmit={handlePasswordSubmit}>
             {pwdError && <div className="st-alert st-alert-danger" role="alert" style={{ marginTop: 14 }}>{pwdError}</div>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, margin: '20px 0 24px' }}>
@@ -1172,8 +1189,8 @@ export function SettingsPage() {
       )}
 
       {/* MODAL 5: Paymob Keys */}
-      {activeModal === 'paymob' && paymentSettings && (
-        <SettingsModal title="مفاتيح Paymob" onClose={() => setActiveModal(null)}>
+      {renderedModal === 'paymob' && paymentSettings && (
+        <SettingsModal title="مفاتيح Paymob" closing={modalClosing} onClose={() => setActiveModal(null)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();

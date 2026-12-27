@@ -10,8 +10,18 @@ export function ProfileAvatarButton({ merchant }: { merchant?: CurrentMerchantDt
   const outletMe = useOutletContext<CurrentMerchantDto | undefined>();
   const me = merchant ?? outletMe;
   const [open, setOpen] = useState(false);
+  const [rendered, setRendered] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setRendered(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setRendered(false), 200);
+    return () => window.clearTimeout(timer);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -70,9 +80,10 @@ export function ProfileAvatarButton({ merchant }: { merchant?: CurrentMerchantDt
         </svg>
       </button>
 
-      {open && (
+      {rendered && (
         <div
           role="menu"
+          className={`st-popover-menu ${!open ? 'is-closing' : ''}`}
           style={{
             position: 'absolute',
             top: 'calc(100% + 8px)',

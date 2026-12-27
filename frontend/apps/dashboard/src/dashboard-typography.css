@@ -313,9 +313,93 @@ b {
 @media (prefers-reduced-motion: reduce) {
   .st-page-transition,
   .st-tab-transition,
-  .st-list-transition {
-    animation: none;
+  .st-list-transition,
+  .st-modal-backdrop,
+  .st-modal-panel,
+  .st-popover-menu {
+    animation: none !important;
   }
+}
+
+/* Modal & popover fade-in / fade-out animations */
+@keyframes stBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes stBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes stModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stModalOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes stPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stPopoverOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.st-modal-backdrop {
+  animation: stBackdropIn 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.st-modal-backdrop.is-closing {
+  animation: stBackdropOut 240ms ease forwards;
+  pointer-events: none;
+}
+
+.st-modal-panel {
+  animation: stModalIn 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.st-modal-panel.is-closing {
+  animation: stModalOut 240ms ease forwards;
+}
+
+.st-popover-menu {
+  animation: stPopoverIn 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.st-popover-menu.is-closing {
+  animation: stPopoverOut 200ms ease forwards;
+  pointer-events: none;
 }
 
 /* Dashboard Cockpit (rem-based, proportional at 1280px+) */

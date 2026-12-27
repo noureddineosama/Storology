@@ -49,14 +49,21 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
   const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [closing, setClosing] = useState(false);
+
+  const requestClose = () => {
+    if (closing) return;
+    setClosing(true);
+    window.setTimeout(() => onClose(), 240);
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') requestClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, [closing]);
 
   useEffect(() => {
     if (!product) return;
@@ -104,7 +111,7 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
       await queryClient.invalidateQueries({ queryKey: ['products'] });
       await queryClient.invalidateQueries({ queryKey: ['product', productId] });
       await queryClient.invalidateQueries({ queryKey: ['dashboard-products-stats'] });
-      onClose();
+      requestClose();
     },
     onError: (err) => setError(err instanceof ApiError ? err.message : 'تعذر حفظ التعديلات.')
   });
@@ -114,7 +121,7 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['products'] });
       await queryClient.invalidateQueries({ queryKey: ['dashboard-products-stats'] });
-      onClose();
+      requestClose();
     },
     onError: (err) => setError(err instanceof ApiError ? err.message : 'تعذر حذف المنتج.')
   });
@@ -215,7 +222,8 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
       role="dialog"
       aria-modal="true"
       aria-labelledby="edit-product-modal-title"
-      onClick={onClose}
+      className={`st-modal-backdrop ${closing ? 'is-closing' : ''}`}
+      onClick={requestClose}
       style={{
         position: 'fixed',
         inset: 0,
@@ -230,6 +238,7 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
     >
       <form
         dir="rtl"
+        className={`st-modal-panel ${closing ? 'is-closing' : ''}`}
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {
           e.preventDefault();
@@ -262,7 +271,7 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
           <button
             type="button"
             aria-label="إغلاق"
-            onClick={onClose}
+            onClick={requestClose}
             style={{
               width: 44,
               height: 44,
@@ -690,7 +699,7 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
           <div style={{ display: 'flex', gap: 10 }}>
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               style={{
                 height: 48,
                 padding: '0 28px',
