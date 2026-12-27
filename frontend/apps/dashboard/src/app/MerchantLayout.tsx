@@ -174,7 +174,7 @@ export function MerchantLayout() {
           )}
         </div>
 
-        <div style={{ marginTop: 'auto', paddingTop: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="st-sidebar-footer">
           <NavLink to="/settings" title="الإعدادات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
               <circle cx="12" cy="12" r="3" />
@@ -183,13 +183,13 @@ export function MerchantLayout() {
             <span className="st-sidebar-label">الإعدادات</span>
           </NavLink>
 
-          {(!collapsed || mobileOpen) && <div style={{ fontSize: 12, color: '#AEBDB8', padding: '0 6px' }}>{me.fullName}</div>}
+          {(!collapsed || mobileOpen) && <div className="st-sidebar-user" style={{ fontSize: '0.8125rem', color: '#9FB0AA', padding: '0 0.375rem' }}>{me.fullName}</div>}
           <button
             type="button"
             onClick={handleLogout}
             title="تسجيل الخروج"
-            className="st-btn st-btn-ghost-dark st-btn-full"
-            style={{ minHeight: 44, padding: collapsed && !mobileOpen ? 0 : '0 20px', fontSize: 14 }}
+            className="st-btn st-btn-ghost-dark st-btn-full st-sidebar-logout"
+            style={{ minHeight: '2.75rem', padding: collapsed && !mobileOpen ? 0 : '0 1.25rem', fontSize: '0.875rem' }}
           >
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
               <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
