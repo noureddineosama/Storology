@@ -441,26 +441,27 @@ a:hover { color: var(--st-link-hover); }
   display: none;
 }
 
-/* Two-column layout (exact reference flex: 999 1 520px + aside 1 1 320px) */
+/* Two-column layout — full-width balanced CSS Grid across all Dashboard & Storefront pages */
 .st-two-col {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 22px;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  gap: 24px;
+  align-items: start;
+  width: 100%;
 }
 .st-two-col-main {
-  flex: 999 1 520px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 22px;
 }
 .st-two-col-aside {
-  flex: 1 1 320px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 22px;
+  position: sticky;
+  top: 24px;
 }
 
 /* Storefront Header & Shell — exact reference */
@@ -550,6 +551,15 @@ a:hover { color: var(--st-link-hover); }
   display: flex;
   flex-wrap: wrap;
   gap: 28px;
+}
+
+@media (max-width: 960px) {
+  .st-two-col {
+    grid-template-columns: 1fr;
+  }
+  .st-two-col-aside {
+    position: static;
+  }
 }
 
 @media (max-width: 768px) {
