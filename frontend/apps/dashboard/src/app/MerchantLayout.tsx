@@ -107,7 +107,7 @@ export function MerchantLayout() {
             href={STOREFRONT_BASE_URL}
             dir="ltr"
             style={{
-              color: '#FFFFFF',
+              color: '#0C100F',
               fontFamily: 'var(--font-heading)',
               fontWeight: 700,
               fontSize: collapsed && !mobileOpen ? '2rem' : '1.625rem',
@@ -116,7 +116,7 @@ export function MerchantLayout() {
             title="Storology"
           >
             {collapsed && !mobileOpen ? 'S' : 'Storology'}
-            <span style={{ color: '#6FE3B6' }}>.</span>
+            <span style={{ color: '#0B6B4F' }}>.</span>
           </a>
         </div>
 
@@ -158,15 +158,15 @@ export function MerchantLayout() {
         </div>
 
         <div className="st-sidebar-store">
-          {(!collapsed || mobileOpen) && <span style={{ color: '#AEBDB8', fontSize: 13 }}>متجرك</span>}
-          {(!collapsed || mobileOpen) && <strong style={{ color: '#FFFFFF' }}>{me.store?.name ?? 'متجر جديد'}</strong>}
+          {(!collapsed || mobileOpen) && <span style={{ color: '#55645E', fontSize: 13 }}>متجرك</span>}
+          {(!collapsed || mobileOpen) && <strong style={{ color: '#0C100F' }}>{me.store?.name ?? 'متجر جديد'}</strong>}
           {me.store ? (
             <a
               href={`${STOREFRONT_BASE_URL}/s/${me.store.slug}`}
               target="_blank"
               rel="noreferrer"
               title={`عرض متجر ${me.store.name}`}
-              style={{ color: '#57E3B5', fontWeight: 500, padding: '6px 0', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              style={{ color: '#0B6B4F', fontWeight: 600, padding: '6px 0', display: 'inline-flex', alignItems: 'center', gap: 6 }}
             >
               {collapsed && !mobileOpen ? (
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -177,7 +177,7 @@ export function MerchantLayout() {
               )}
             </a>
           ) : (
-            (!collapsed || mobileOpen) && <span style={{ color: '#AEBDB8', fontSize: 13 }}>أكمل إعداد المتجر أولًا</span>
+            (!collapsed || mobileOpen) && <span style={{ color: '#55645E', fontSize: 13 }}>أكمل إعداد المتجر أولًا</span>
           )}
         </div>
 
@@ -190,7 +190,7 @@ export function MerchantLayout() {
             <span className="st-sidebar-label">الإعدادات</span>
           </NavLink>
 
-          {(!collapsed || mobileOpen) && <div className="st-sidebar-user" style={{ fontSize: '0.8125rem', color: '#9FB0AA', padding: '0 0.375rem' }}>{me.fullName}</div>}
+          {(!collapsed || mobileOpen) && <div className="st-sidebar-user" style={{ fontSize: '0.8125rem', color: '#55645E', padding: '0 0.375rem' }}>{me.fullName}</div>}
           <button
             type="button"
             onClick={handleLogout}

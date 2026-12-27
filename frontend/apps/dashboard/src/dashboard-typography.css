@@ -113,10 +113,19 @@ b {
   align-self: flex-start;
   width: 17.25rem;
   flex: 0 0 17.25rem;
+  background: #F5F7F6;
+  color: #0C100F;
+  border: 1px solid #E3E9E6;
   border-radius: 1.625rem;
   padding: 1.625rem 1rem;
   gap: 0.5rem;
   box-sizing: border-box;
+  box-shadow: 0 0.75rem 1.75rem -1.5rem rgba(10, 16, 15, 0.12);
+}
+
+.st-sidebar:hover {
+  border-color: #CBD6D1;
+  box-shadow: 0 1.25rem 2.5rem -1.5rem rgba(10, 16, 15, 0.18);
 }
 
 .st-sidebar.is-collapsed {
@@ -142,6 +151,18 @@ b {
   padding: 0.875rem 1rem;
   border-radius: 1rem;
   font-size: 0.9375rem;
+  color: #55645E;
+}
+
+.st-sidebar-link:hover {
+  background: #E8EEEC;
+  color: #0C100F;
+}
+
+.st-sidebar-link.active {
+  background: #6FE3B6;
+  color: #0C100F;
+  font-weight: 600;
 }
 
 .st-sidebar.is-collapsed .st-sidebar-link {
@@ -155,6 +176,8 @@ b {
 
 .st-sidebar-store {
   margin-top: 1.5rem;
+  border: 1px solid #E3E9E6;
+  background: #FFFFFF;
   border-radius: 1.25rem;
   padding: 1rem;
   gap: 0.5rem;
@@ -162,6 +185,17 @@ b {
 
 .st-sidebar.is-collapsed .st-sidebar-store {
   padding: 0.75rem 0;
+}
+
+.st-sidebar-logout {
+  background: #FFFFFF !important;
+  color: #0C100F !important;
+  border: 1px solid #D5DDDA !important;
+}
+.st-sidebar-logout:hover {
+  background: #FDECEC !important;
+  color: #97201A !important;
+  border-color: #E3B7B3 !important;
 }
 
 .st-sidebar-footer {
