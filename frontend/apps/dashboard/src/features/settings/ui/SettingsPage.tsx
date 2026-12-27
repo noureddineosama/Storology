@@ -445,9 +445,9 @@ export function SettingsPage() {
       {/* Section Tabs */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
         {[
-          ['store', 'بيانات المتجر والشحن'],
+          ['store', 'بيانات المتجر'],
           ['account', 'الحساب والأمان'],
-          ['system', 'وسائل الدفع']
+          ['system', 'الدفع والشحن']
         ].map(([key, label]) => {
           const active = tab === key;
           return (
@@ -582,59 +582,6 @@ export function SettingsPage() {
                     <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('contact'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>واتساب</div>
                       <div dir="ltr" style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500, textAlign: 'right' }}>{whatsApp || '—'}</div>
-                    </div>
-                  </div>
-                </section>
-
-                {/* Card 3: Shipping & Policies */}
-                <section style={{ ...cardStyle, flex: 1, padding: '24px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
-                  <div style={rowStyle}>
-                    <h2 style={{ margin: 0, fontSize: 19, fontWeight: 600 }}>الشحن والسياسات</h2>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStoreErr(null);
-                        setStoreMsg(null);
-                        setActiveModal('shipping');
-                      }}
-                      style={{
-                        minHeight: 44,
-                        padding: '0 24px',
-                        borderRadius: 99,
-                        border: 0,
-                        background: '#E2F6ED',
-                        color: '#0C0F0E',
-                        fontFamily: 'inherit',
-                        fontSize: 14,
-                        fontWeight: 600,
-                        cursor: 'pointer'
-                      }}
-                    >
-                      تعديل
-                    </button>
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
-                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
-                      <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>العملة</div>
-                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>الجنيه المصري</div>
-                    </div>
-                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
-                      <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>سعر الشحن</div>
-                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 600, color: '#0B6B4F' }}>
-                        {formatEgp(Math.round(Number(shippingEgp || 0) * 100))}
-                      </div>
-                    </div>
-                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
-                      <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>مدة التوصيل</div>
-                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{deliveryEta || '—'}</div>
-                    </div>
-                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
-                      <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>الاسترجاع</div>
-                      <div style={{ marginTop: 6, fontSize: 15, fontWeight: 500 }}>{returnPolicy || '—'}</div>
-                    </div>
-                    <div className="st-settings-field-tile" style={{ gridColumn: '1 / -1' }} onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
-                      <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>سياسة الخصوصية</div>
-                      <div style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65 }}>{privacyPolicy || '—'}</div>
                     </div>
                   </div>
                 </section>
@@ -823,6 +770,7 @@ export function SettingsPage() {
           </div>
 
           {payMsg && <div className="st-alert st-alert-success">{payMsg}</div>}
+          {storeMsg && <div className="st-alert st-alert-success">{storeMsg}</div>}
           {payErr && !activeModal && <div className="st-alert st-alert-danger" role="alert">{payErr}</div>}
 
           {!me.store ? (
@@ -919,6 +867,59 @@ export function SettingsPage() {
                     >
                       ضبط المفاتيح
                     </button>
+                  </div>
+                </section>
+
+                {/* Card 4: Shipping & Policies */}
+                <section style={{ ...cardStyle, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  <div style={rowStyle}>
+                    <h2 style={{ margin: 0, fontSize: 19, fontWeight: 600 }}>الشحن والسياسات</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStoreErr(null);
+                        setStoreMsg(null);
+                        setActiveModal('shipping');
+                      }}
+                      style={{
+                        minHeight: 44,
+                        padding: '0 24px',
+                        borderRadius: 99,
+                        border: 0,
+                        background: '#E2F6ED',
+                        color: '#0C0F0E',
+                        fontFamily: 'inherit',
+                        fontSize: 14,
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      تعديل
+                    </button>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
+                      <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>العملة</div>
+                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>الجنيه المصري</div>
+                    </div>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
+                      <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>سعر الشحن</div>
+                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 600, color: '#0B6B4F' }}>
+                        {formatEgp(Math.round(Number(shippingEgp || 0) * 100))}
+                      </div>
+                    </div>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
+                      <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>مدة التوصيل</div>
+                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{deliveryEta || '—'}</div>
+                    </div>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
+                      <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>الاسترجاع</div>
+                      <div style={{ marginTop: 6, fontSize: 15, fontWeight: 500 }}>{returnPolicy || '—'}</div>
+                    </div>
+                    <div className="st-settings-field-tile" style={{ gridColumn: '1 / -1' }} onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
+                      <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>سياسة الخصوصية</div>
+                      <div style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65 }}>{privacyPolicy || '—'}</div>
+                    </div>
                   </div>
                 </section>
               </div>
