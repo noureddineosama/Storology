@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
 using Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
 using Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
@@ -16,7 +17,10 @@ using Storology.Infrastructure.Options;
 using Storology.Infrastructure.Payments;
 using Storology.Infrastructure.Persistence;
 using Storology.Infrastructure.Services;
+using Wolverine;
 using Wolverine.EntityFrameworkCore;
+using Wolverine.FluentValidation;
+using Wolverine.Postgresql;
 
 namespace Storology.Infrastructure;
 
@@ -124,5 +128,40 @@ public static class DependencyInjection
         services.AddHostedService<PaymentReconciliationBackgroundService>();
 
         return services;
+    }
+
+    public static IHostBuilder UseStorologyMessaging(this IHostBuilder hostBuilder, IConfiguration configuration)
+    {
+        var defaultConnection = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+
+        hostBuilder.UseWolverine(opts =>
+        {
+            opts.Discovery.IncludeAssembly(typeof(Storology.Application.DependencyInjection).Assembly);
+            opts.Discovery.IncludeAssembly(typeof(DependencyInjection).Assembly);
+
+            opts.PersistMessagesWithPostgresql(defaultConnection, schemaName: "wolverine");
+            opts.UseEntityFrameworkCoreTransactions();
+            opts.UseFluentValidation();
+            opts.Policies.UseDurableLocalQueues();
+        });
+
+        return hostBuilder;
+    }
+
+    public static async Task InitializeDatabaseInDevelopmentAsync(this IHost app)
+    {
+        var env = app.Services.GetRequiredService<IHostEnvironment>();
+        if (!env.IsDevelopment())
+        {
+            return;
+        }
+
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<StorologyDbContext>();
+        await db.Database.MigrateAsync();
+
+        var seeder = scope.ServiceProvider.GetRequiredService<DemoDataSeeder>();
+        await seeder.SeedAsync(useFakeGateway: true);
     }
 }
