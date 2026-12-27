@@ -79,11 +79,10 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
               alt={featuredProduct.name}
             />
           ) : (
-            <svg aria-hidden="true" width="280" height="280" style="max-width: 82%; height: auto;" viewBox="0 0 100 104">
-              <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0B6B4F" opacity=".14"></ellipse>
-              <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill="#0B6B4F"></path>
-              <path d="M42 11 Q50 19 58 11 M27 40 L31 27 M73 40 L69 27 M28 87 Q50 91 72 87" fill="none" stroke="#FFFFFF" stroke-opacity=".28" stroke-width=".9"></path>
-            </svg>
+            <img
+              src="/store-hero.jpg"
+              alt={catalog.store.name}
+            />
           )}
         </div>
       </section>
