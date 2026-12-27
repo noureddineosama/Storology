@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Storology.Api.Extensions;
+using Storology.Api.Security;
 using Storology.Application.Common.Interfaces;
 using Storology.Infrastructure.Services.Auth;
 
 namespace Storology.Api.Hubs;
 
-[Authorize]
+[Authorize(Policy = SecurityPolicies.RequireStoreOwner)]
 public sealed class MerchantHub(IStoreRepository stores) : Hub
 {
     public override async Task OnConnectedAsync()

@@ -31,9 +31,11 @@ public sealed class OrderRepository(StorologyDbContext db) : IOrderRepository
 
     public async Task<string> GenerateNextOrderNumberAsync(Guid storeId, CancellationToken ct = default)
     {
-        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(774124)", ct);
-        var count = await db.Orders.CountAsync(x => x.StoreId == storeId, ct);
-        return $"ST-{1001 + count}";
+        await db.Database.ExecuteSqlRawAsync("CREATE SEQUENCE IF NOT EXISTS order_number_seq START WITH 1001;", ct);
+        var next = await db.Database
+            .SqlQueryRaw<long>("SELECT nextval('order_number_seq') AS \"Value\"")
+            .FirstAsync(ct);
+        return $"ST-{next}";
     }
 
     public void Add(Order order) => db.Orders.Add(order);

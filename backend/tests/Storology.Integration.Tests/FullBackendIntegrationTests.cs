@@ -476,4 +476,78 @@ public sealed class FullBackendIntegrationTests(StorologyWebAppFactory factory) 
             Assert.Equal(0, count);
         }
     }
+
+    [Fact]
+    public async Task AuthorizationPolicies_StoreOwnerHandler_ChangePassword_AndAccountLockout()
+    {
+        // 1. Unauthenticated request -> 401 Unauthorized
+        var anon = CreateCookieClient();
+        var unauthResp = await anon.GetAsync("/api/merchant/products");
+        Assert.Equal(HttpStatusCode.Unauthorized, unauthResp.StatusCode);
+
+        // 2. Register and verify a brand-new merchant (no store created yet)
+        var email = $"authz-{Guid.NewGuid():N}@storology.test";
+        var client = CreateCookieClient();
+        var reg = await client.PostAsJsonAsync("/api/auth/register", new
+        {
+            fullName = "تاجر بدون متجر",
+            email,
+            password = "InitialPassword123!"
+        });
+        Assert.Equal(HttpStatusCode.Created, reg.StatusCode);
+
+        var otp = factory.EmailSender.GetLastCode(email);
+        Assert.NotNull(otp);
+        var verify = await client.PostAsJsonAsync("/api/auth/verify-email", new { email, code = otp });
+        Assert.Equal(HttpStatusCode.OK, verify.StatusCode);
+
+        // 3. RequireMerchant succeeds (GET /api/merchant/store -> 204 NoContent since store is null),
+        //    while RequireStoreOwner fails with 403 Forbidden (GET /api/merchant/products -> 403)
+        var storeResp = await client.GetAsync("/api/merchant/store");
+        Assert.Equal(HttpStatusCode.NoContent, storeResp.StatusCode);
+
+        var productsBeforeStore = await client.GetAsync("/api/merchant/products");
+        Assert.Equal(HttpStatusCode.Forbidden, productsBeforeStore.StatusCode);
+
+        // 4. Change password -> old password fails, new password succeeds
+        var changePwd = await client.PostAsJsonAsync("/api/auth/change-password", new
+        {
+            currentPassword = "InitialPassword123!",
+            newPassword = "UpdatedPassword456!"
+        });
+        Assert.Equal(HttpStatusCode.NoContent, changePwd.StatusCode);
+
+        await client.PostAsync("/api/auth/logout", null);
+
+        var oldPwdLogin = await client.PostAsJsonAsync("/api/auth/login", new { email, password = "InitialPassword123!" });
+        Assert.Equal(HttpStatusCode.Unauthorized, oldPwdLogin.StatusCode);
+
+        var newPwdLogin = await client.PostAsJsonAsync("/api/auth/login", new { email, password = "UpdatedPassword456!" });
+        Assert.Equal(HttpStatusCode.OK, newPwdLogin.StatusCode);
+
+        // 5. Brute-force account lockout: 5 failed logins lock out even the correct password
+        var lockEmail = $"lockout-{Guid.NewGuid():N}@storology.test";
+        var lockClient = CreateCookieClient();
+        Assert.Equal(HttpStatusCode.Created, (await lockClient.PostAsJsonAsync("/api/auth/register", new
+        {
+            fullName = "تاجر اختبار القفل",
+            email = lockEmail,
+            password = "CorrectPassword123!"
+        })).StatusCode);
+
+        var lockOtp = factory.EmailSender.GetLastCode(lockEmail)!;
+        Assert.Equal(HttpStatusCode.OK, (await lockClient.PostAsJsonAsync("/api/auth/verify-email", new { email = lockEmail, code = lockOtp })).StatusCode);
+        await lockClient.PostAsync("/api/auth/logout", null);
+
+        for (var i = 0; i < 5; i++)
+        {
+            var wrong = await lockClient.PostAsJsonAsync("/api/auth/login", new { email = lockEmail, password = "WrongPassword!" });
+            Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+        }
+
+        var lockedResp = await lockClient.PostAsJsonAsync("/api/auth/login", new { email = lockEmail, password = "CorrectPassword123!" });
+        Assert.Equal(HttpStatusCode.Unauthorized, lockedResp.StatusCode);
+        var lockedBody = await lockedResp.Content.ReadAsStringAsync();
+        Assert.Contains("auth.account_locked", lockedBody);
+    }
 }

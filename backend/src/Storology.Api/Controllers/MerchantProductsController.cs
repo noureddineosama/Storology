@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Storology.Api.Common;
 using Storology.Api.Contracts;
+using Storology.Api.Security;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Features.Catalog.Commands.CreateProduct;
 using Storology.Application.Features.Catalog.Commands.UpdateProduct;
@@ -12,7 +13,7 @@ using Wolverine;
 
 namespace Storology.Api.Controllers;
 
-[Authorize]
+[Authorize(Policy = SecurityPolicies.RequireStoreOwner)]
 [Route("api/merchant")]
 public sealed class MerchantProductsController(
     IMessageBus bus,

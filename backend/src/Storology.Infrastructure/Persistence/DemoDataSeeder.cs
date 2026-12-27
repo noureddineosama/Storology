@@ -25,11 +25,23 @@ namespace Storology.Infrastructure.Persistence;
 public sealed class DemoDataSeeder(
     StorologyDbContext db,
     UserManager<ApplicationUser> userManager,
+    RoleManager<IdentityRole<Guid>> roleManager,
     IClock clock)
 {
     public async Task SeedAsync(bool useFakeGateway, CancellationToken ct = default)
     {
         var now = clock.UtcNow;
+
+        foreach (var roleName in AppRoles.All)
+        {
+            if (!await roleManager.RoleExistsAsync(roleName))
+            {
+                await roleManager.CreateAsync(new IdentityRole<Guid>(roleName));
+            }
+        }
+
+        // Seed Platform Admin account for Admin-policy endpoints
+        await SeedAdminAsync("admin@storology.test", "Storology123!", "مدير ستورولوجي", now, ct);
 
         // Demo Merchant 1: بيت القطن (/s/bayt-elqotn)
         await SeedMerchantAndStoreAsync(
@@ -109,6 +121,11 @@ public sealed class DemoDataSeeder(
     {
         if (await db.Stores.AnyAsync(s => s.Slug == slug, ct))
         {
+            var existingUser = await userManager.FindByEmailAsync(email);
+            if (existingUser is not null && !await userManager.IsInRoleAsync(existingUser, AppRoles.Merchant))
+            {
+                await userManager.AddToRoleAsync(existingUser, AppRoles.Merchant);
+            }
             return;
         }
 
@@ -124,6 +141,11 @@ public sealed class DemoDataSeeder(
                 FullName = fullName
             };
             await userManager.CreateAsync(user, password);
+        }
+
+        if (!await userManager.IsInRoleAsync(user, AppRoles.Merchant))
+        {
+            await userManager.AddToRoleAsync(user, AppRoles.Merchant);
         }
 
         var merchant = await db.Merchants.FirstOrDefaultAsync(m => m.Id == user.Id, ct);
@@ -153,5 +175,35 @@ public sealed class DemoDataSeeder(
         }
 
         await db.SaveChangesAsync(ct);
+    }
+
+    private async Task SeedAdminAsync(string email, string password, string fullName, DateTimeOffset now, CancellationToken ct)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            user = new ApplicationUser
+            {
+                Id = Guid.CreateVersion7(),
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                FullName = fullName
+            };
+            await userManager.CreateAsync(user, password);
+        }
+
+        if (!await userManager.IsInRoleAsync(user, AppRoles.Admin))
+        {
+            await userManager.AddToRoleAsync(user, AppRoles.Admin);
+        }
+
+        if (!await db.Merchants.AnyAsync(m => m.Id == user.Id, ct))
+        {
+            var merchant = Merchant.Create(user.Id, email, fullName, now);
+            merchant.MarkVerifiedForSeed();
+            db.Merchants.Add(merchant);
+            await db.SaveChangesAsync(ct);
+        }
     }
 }

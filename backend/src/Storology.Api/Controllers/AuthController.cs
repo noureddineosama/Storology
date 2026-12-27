@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Storology.Api.Common;
+using Storology.Api.Contracts;
 using Storology.Api.Extensions;
 using Storology.Api.Security;
 using Storology.Application.Common.Interfaces;
+using Storology.Application.Features.Identity.Commands.ChangePassword;
 using Storology.Application.Features.Identity.Commands.LoginMerchant;
 using Storology.Application.Features.Identity.Commands.RegisterMerchant;
 using Storology.Application.Features.Identity.Commands.ResendVerificationCode;
@@ -61,5 +63,14 @@ public sealed class AuthController(IMessageBus bus, IIdentityAuthService authSer
     {
         var merchantId = User.GetRequiredMerchantId();
         return ToActionResult(await bus.InvokeAsync<Result<CurrentMerchantDto>>(new GetCurrentMerchantQuery(merchantId), ct));
+    }
+
+    [HttpPost("change-password")]
+    [Authorize(Policy = SecurityPolicies.RequireMerchant)]
+    [EnableRateLimiting(SecurityPolicies.AuthRateLimit)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest req, CancellationToken ct)
+    {
+        var cmd = new ChangePasswordCommand(User.GetRequiredMerchantId(), req.CurrentPassword, req.NewPassword);
+        return ToActionResult(await bus.InvokeAsync<Result>(cmd, ct), StatusCodes.Status204NoContent);
     }
 }

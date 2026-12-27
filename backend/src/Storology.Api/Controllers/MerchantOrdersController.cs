@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Storology.Api.Common;
+using Storology.Api.Security;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Features.Orders.Commands.PrepareOrder;
 using Storology.Application.Features.Orders.Dtos;
@@ -11,7 +12,7 @@ using Wolverine;
 
 namespace Storology.Api.Controllers;
 
-[Authorize]
+[Authorize(Policy = SecurityPolicies.RequireStoreOwner)]
 [Route("api/merchant")]
 public sealed class MerchantOrdersController(IMessageBus bus, IStoreRepository stores) : ApiControllerBase
 {

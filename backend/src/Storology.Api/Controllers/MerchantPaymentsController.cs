@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Storology.Api.Common;
 using Storology.Api.Contracts;
+using Storology.Api.Security;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Features.Payments.Commands.UpdatePaymentSettings;
 using Storology.Application.Features.Payments.Dtos;
@@ -12,7 +13,7 @@ using Wolverine;
 
 namespace Storology.Api.Controllers;
 
-[Authorize]
+[Authorize(Policy = SecurityPolicies.RequireStoreOwner)]
 [Route("api/merchant/payments")]
 public sealed class MerchantPaymentsController(
     IMessageBus bus,

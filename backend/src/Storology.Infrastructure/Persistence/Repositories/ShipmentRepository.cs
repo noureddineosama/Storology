@@ -38,11 +38,11 @@ public sealed class ShipmentRepository(StorologyDbContext db) : IShipmentReposit
 
     public async Task<string> GenerateNextTrackingNumberAsync(DateOnly utcDate, CancellationToken ct = default)
     {
-        // Serialize daily tracking-number generation atomically in PostgreSQL
-        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(774123)", ct);
-        var prefix = $"MSH-{utcDate:yyyyMMdd}-";
-        var count = await db.Shipments.CountAsync(x => x.TrackingNumber.StartsWith(prefix), ct);
-        return $"{prefix}{count + 1:D4}";
+        await db.Database.ExecuteSqlRawAsync("CREATE SEQUENCE IF NOT EXISTS shipment_tracking_seq START WITH 1;", ct);
+        var next = await db.Database
+            .SqlQueryRaw<long>("SELECT nextval('shipment_tracking_seq') AS \"Value\"")
+            .FirstAsync(ct);
+        return $"MSH-{utcDate:yyyyMMdd}-{next:D4}";
     }
 
     public void Add(Shipment shipment) => db.Shipments.Add(shipment);

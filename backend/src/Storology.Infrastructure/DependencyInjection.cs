@@ -29,6 +29,7 @@ using Storology.Infrastructure.Services.Shipping;
 using Storology.Infrastructure.Services.Storage;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
+using Wolverine.ErrorHandling;
 using Wolverine.FluentValidation;
 using Wolverine.Postgresql;
 
@@ -76,6 +77,9 @@ public static class DependencyInjection
             opts.Password.RequireUppercase = false;
             opts.Password.RequireNonAlphanumeric = false;
             opts.User.RequireUniqueEmail = true;
+            opts.Lockout.AllowedForNewUsers = true;
+            opts.Lockout.MaxFailedAccessAttempts = 5;
+            opts.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
         })
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<StorologyDbContext>();
@@ -157,6 +161,7 @@ public static class DependencyInjection
             opts.PersistMessagesWithPostgresql(defaultConnection, schemaName: "wolverine");
             opts.UseEntityFrameworkCoreTransactions();
             opts.UseFluentValidation();
+            opts.OnException<DbUpdateConcurrencyException>().RetryTimes(5);
             opts.Policies.UseDurableLocalQueues();
             opts.Policies.UseDurableOutboxOnAllSendingEndpoints();
         });

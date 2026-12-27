@@ -50,7 +50,7 @@ public static class DependencyInjection
                 };
             });
 
-        services.AddAuthorization();
+        services.AddStorologyAuthorization();
         services.AddAntiforgery(opts =>
         {
             opts.HeaderName = "X-CSRF-TOKEN";
@@ -74,7 +74,7 @@ public static class DependencyInjection
             });
         });
 
-        services.AddStorologyRateLimiting();
+        services.AddStorologyRateLimiting(environment.IsDevelopment());
 
         services.AddOpenTelemetry()
             .WithTracing(tracing => tracing

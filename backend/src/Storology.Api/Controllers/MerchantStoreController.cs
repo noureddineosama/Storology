@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Storology.Api.Common;
 using Storology.Api.Contracts;
 using Storology.Api.Extensions;
+using Storology.Api.Security;
 using Storology.Application.Features.Stores.Commands.UpsertStore;
 using Storology.Application.Features.Stores.Dtos;
 using Storology.Application.Features.Stores.Queries.GetMerchantStore;
@@ -11,7 +12,7 @@ using Wolverine;
 
 namespace Storology.Api.Controllers;
 
-[Authorize]
+[Authorize(Policy = SecurityPolicies.RequireMerchant)]
 [Route("api/merchant/store")]
 public sealed class MerchantStoreController(IMessageBus bus, IHostEnvironment env) : ApiControllerBase
 {

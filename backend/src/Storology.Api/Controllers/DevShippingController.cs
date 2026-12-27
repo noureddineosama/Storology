@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Storology.Api.Common;
+using Storology.Api.Security;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Features.Shipping.Commands.AdvanceShipment;
 using Storology.Application.Features.Shipping.Dtos;
@@ -10,7 +11,7 @@ using Wolverine;
 namespace Storology.Api.Controllers;
 
 [DevelopmentOnly]
-[Authorize]
+[Authorize(Policy = SecurityPolicies.RequireStoreOwner)]
 [Route("api/dev/shipping")]
 public sealed class DevShippingController(IMessageBus bus, IStoreRepository stores) : ApiControllerBase
 {

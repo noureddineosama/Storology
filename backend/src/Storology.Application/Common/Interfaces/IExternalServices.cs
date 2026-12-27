@@ -80,6 +80,7 @@ public interface IIdentityAuthService
 {
     Task<Result<Guid>> CreateUserAsync(string email, string password, CancellationToken ct = default);
     Task<Result<Guid>> ValidateCredentialsAsync(string email, string password, CancellationToken ct = default);
+    Task<Result> ChangePasswordAsync(Guid merchantId, string currentPassword, string newPassword, CancellationToken ct = default);
     Task SignInAsync(Guid merchantId, string email, string fullName, Guid? storeId, CancellationToken ct = default);
     Task RefreshStoreClaimAsync(Guid merchantId, Guid storeId, CancellationToken ct = default);
     Task SignOutAsync(CancellationToken ct = default);
