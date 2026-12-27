@@ -3,7 +3,7 @@ import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, type CurrentMerchantDto } from '@storology/api-client';
 import { formatEgp } from '@storology/ui';
-import { api, STOREFRONT_BASE_URL } from '../../../shared/api';
+import { api, API_BASE_URL, STOREFRONT_BASE_URL } from '../../../shared/api';
 
 const GOVERNORATES = [
   'القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية',
@@ -635,13 +635,28 @@ export function SettingsPage() {
                       background: '#E2EEEA',
                       borderRadius: 18,
                       textAlign: 'center',
-                      padding: 14,
-                      marginTop: 14
+                      padding: store?.coverUrl ? 0 : 14,
+                      marginTop: 14,
+                      overflow: 'hidden',
+                      border: '1px solid #D8E6DF'
                     }}
                   >
-                    <svg aria-hidden="true" width="140" height="130" viewBox="0 0 100 94" fill="#1E5F57">
-                      <path d="M37 8q13 9 26 0l24 14-11 15-9-5 1 55H32l1-55-9 5-11-15z" />
-                    </svg>
+                    {store?.coverUrl ? (
+                      <img
+                        src={store.coverUrl.startsWith('http') ? store.coverUrl : `${API_BASE_URL}${store.coverUrl}`}
+                        alt={name || 'صورة غلاف المتجر'}
+                        style={{
+                          width: '100%',
+                          height: 175,
+                          objectFit: 'cover',
+                          display: 'block'
+                        }}
+                      />
+                    ) : (
+                      <svg aria-hidden="true" width="140" height="130" viewBox="0 0 100 94" fill="#1E5F57">
+                        <path d="M37 8q13 9 26 0l24 14-11 15-9-5 1 55H32l1-55-9 5-11-15z" />
+                      </svg>
+                    )}
                   </div>
                   <div dir="ltr" style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, marginTop: 12, wordBreak: 'break-all' }}>
                     <a

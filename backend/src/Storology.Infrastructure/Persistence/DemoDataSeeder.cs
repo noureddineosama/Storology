@@ -55,20 +55,21 @@ public sealed class DemoDataSeeder(
             phone: "01000000001",
             flatShippingPiasters: 6_000,
             useFakeGateway: useFakeGateway,
+            coverUrl: "/uploads/seed/store-hero.jpg",
             productsFactory: storeId =>
             {
                 var p1 = Product.Create(storeId, "تيشيرت قطن مصري", "egyptian-cotton-tee", "تيشيرتات",
-                    "تيشيرت قطن مصري 100% وزن 220 جم بقصة مريحة وجودة عالية.", null, null, true, true, now).Value;
+                    "تيشيرت قطن مصري 100% وزن 220 جم بقصة مريحة وجودة عالية.", "/uploads/seed/product-tee.jpg", null, true, true, now).Value;
                 p1.AddVariant("BQ-TEE-01-L", "L", "أخضر", 35_000, 25, 220);
                 p1.AddVariant("BQ-TEE-01-M", "M", "أخضر", 35_000, 15, 220);
                 p1.AddVariant("BQ-TEE-01-XL", "XL", "كحلي", 35_000, 10, 220);
 
                 var p2 = Product.Create(storeId, "هودي شتوي", "winter-hoodie", "هوديز",
-                    "هودي شتوي ثقيل مبطن قطن للدفء اليومي.", null, null, true, true, now).Value;
+                    "هودي شتوي ثقيل مبطن قطن للدفء اليومي.", "/uploads/seed/product-hoodie.jpg", null, true, true, now).Value;
                 p2.AddVariant("BQ-HD-01-L", "L", "كحلي", 62_000, 12, 520);
 
                 var p3 = Product.Create(storeId, "تيشيرت أطفال", "kids-cotton-tee", "أطفال",
-                    "تيشيرت قطن ناعم للأطفال.", null, null, true, false, now).Value;
+                    "تيشيرت قطن ناعم للأطفال.", "/uploads/seed/product-kids.jpg", null, true, false, now).Value;
                 p3.AddVariant("BQ-KD-01-S", "S", "أبيض", 22_000, 0, 150);
 
                 return [p1, p2, p3];
@@ -88,6 +89,7 @@ public sealed class DemoDataSeeder(
             phone: "01100000002",
             flatShippingPiasters: 5_000,
             useFakeGateway: useFakeGateway,
+            coverUrl: null,
             productsFactory: storeId =>
             {
                 var p1 = Product.Create(storeId, "شنطة ظهر عملية", "everyday-backpack", "شنط",
@@ -290,6 +292,7 @@ public sealed class DemoDataSeeder(
         string phone,
         long flatShippingPiasters,
         bool useFakeGateway,
+        string? coverUrl,
         Func<Guid, IReadOnlyList<Product>> productsFactory,
         DateTimeOffset now,
         CancellationToken ct)
@@ -333,7 +336,7 @@ public sealed class DemoDataSeeder(
 
         var store = Store.Create(user.Id, storeName, slug, fullName, email, phone, flatShippingPiasters, now).Value;
         store.UpdateProfile(
-            storeName, slug, "ملابس وأزياء", tagline, description, null, null,
+            storeName, slug, "ملابس وأزياء", tagline, description, null, coverUrl,
             fullName, email, phone, phone, "القاهرة", "المعادي، القاهرة",
             flatShippingPiasters, "2 إلى 4 أيام عمل", "استبدال واسترجاع خلال 14 يومًا.", "نحافظ على خصوصية بياناتك.", now);
         db.Stores.Add(store);
