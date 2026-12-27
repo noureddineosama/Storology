@@ -144,23 +144,32 @@ export function LoginPage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '8px 0'
+            padding: '4px 0'
           }}
         >
-          <img
-            src="/login-hero.jpg"
-            alt="منصة Storology لإدارة المتاجر والمبيعات والشحن"
+          <div
             className="st-login-artwork"
             style={{
-              width: '100%',
-              maxWidth: 400,
-              maxHeight: '42dvh',
-              objectFit: 'contain',
-              borderRadius: 28,
-              mixBlendMode: 'multiply',
-              filter: 'drop-shadow(0 24px 36px rgba(11, 107, 79, 0.14))'
+              width: 'min(520px, 100%)',
+              height: 'min(480px, 54dvh)',
+              borderRadius: 36,
+              overflow: 'hidden',
+              border: '1px solid #D4E8DE',
+              boxShadow: '0 24px 52px -26px rgba(11, 107, 79, 0.24)'
             }}
-          />
+          >
+            <img
+              src="/login-hero.jpg"
+              alt="منصة Storology لإدارة المتاجر والمبيعات والشحن"
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'block',
+                objectFit: 'cover',
+                objectPosition: 'center 54%'
+              }}
+            />
+          </div>
         </div>
 
         {/* Bottom Editorial Copy + Feature Chips */}
