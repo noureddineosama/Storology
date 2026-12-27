@@ -1,40 +1,45 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, STOREFRONT_BASE_URL } from '../shared/api';
 import { useMerchantRealtime } from '../shared/useMerchantRealtime';
-
-const STORAGE_KEY = 'storology:sidebar-collapsed';
 
 export function MerchantLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
 
-  const [collapsed, setCollapsed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [hovered, setHovered] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const leaveTimer = useRef<number | null>(null);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  const toggleCollapsed = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(STORAGE_KEY, next ? '1' : '0');
-      } catch {
-        // ignore storage errors
+  useEffect(() => {
+    return () => {
+      if (leaveTimer.current !== null) {
+        window.clearTimeout(leaveTimer.current);
       }
-      return next;
-    });
+    };
+  }, []);
+
+  const handleMouseEnter = () => {
+    if (leaveTimer.current !== null) {
+      window.clearTimeout(leaveTimer.current);
+      leaveTimer.current = null;
+    }
+    setHovered(true);
   };
+
+  const handleMouseLeave = () => {
+    leaveTimer.current = window.setTimeout(() => {
+      setHovered(false);
+    }, 120);
+  };
+
+  const collapsed = !hovered;
 
   const { data: me, isLoading, isError } = useQuery({
     queryKey: ['me'],
@@ -93,6 +98,8 @@ export function MerchantLayout() {
       <nav
         className={`st-sidebar ${collapsed ? 'is-collapsed' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}
         aria-label="القائمة الرئيسية"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
       >
         <div className="st-sidebar-header">
           <a
@@ -101,38 +108,9 @@ export function MerchantLayout() {
             style={{ color: '#FFFFFF', font: "600 22px 'Readex Pro', sans-serif" }}
             title="Storology"
           >
-            {collapsed ? 'S' : 'Storology'}
+            {collapsed && !mobileOpen ? 'S' : 'Storology'}
             <span style={{ color: '#57E3B5' }}>.</span>
           </a>
-
-          <button
-            type="button"
-            className="st-sidebar-toggle"
-            onClick={() => {
-              if (mobileOpen) {
-                setMobileOpen(false);
-              } else {
-                toggleCollapsed();
-              }
-            }}
-            aria-label={collapsed ? 'توسيع القائمة الجانبية' : 'طي القائمة الجانبية'}
-            title={collapsed ? 'فتح القائمة' : 'إغلاق القائمة'}
-          >
-            <svg
-              aria-hidden="true"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ transform: collapsed ? 'rotate(180deg)' : 'none', transition: 'transform 0.25s ease' }}
-            >
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-          </button>
         </div>
 
         <div className="st-sidebar-nav">
@@ -180,8 +158,8 @@ export function MerchantLayout() {
         </div>
 
         <div className="st-sidebar-store">
-          {!collapsed && <span style={{ color: '#AEBDB8', fontSize: 13 }}>متجرك</span>}
-          {!collapsed && <strong style={{ color: '#FFFFFF' }}>{me.store?.name ?? 'متجر جديد'}</strong>}
+          {(!collapsed || mobileOpen) && <span style={{ color: '#AEBDB8', fontSize: 13 }}>متجرك</span>}
+          {(!collapsed || mobileOpen) && <strong style={{ color: '#FFFFFF' }}>{me.store?.name ?? 'متجر جديد'}</strong>}
           {me.store ? (
             <a
               href={`${STOREFRONT_BASE_URL}/s/${me.store.slug}`}
@@ -190,7 +168,7 @@ export function MerchantLayout() {
               title={`عرض متجر ${me.store.name}`}
               style={{ color: '#57E3B5', fontWeight: 500, padding: '6px 0', display: 'inline-flex', alignItems: 'center', gap: 6 }}
             >
-              {collapsed ? (
+              {collapsed && !mobileOpen ? (
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14 3h7v7M10 14L21 3M21 14v7H3V3h7" />
                 </svg>
@@ -199,18 +177,18 @@ export function MerchantLayout() {
               )}
             </a>
           ) : (
-            !collapsed && <span style={{ color: '#AEBDB8', fontSize: 13 }}>أكمل إعداد المتجر أولًا</span>
+            (!collapsed || mobileOpen) && <span style={{ color: '#AEBDB8', fontSize: 13 }}>أكمل إعداد المتجر أولًا</span>
           )}
         </div>
 
         <div style={{ marginTop: 'auto', paddingTop: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {!collapsed && <div style={{ fontSize: 12, color: '#AEBDB8', padding: '0 6px' }}>{me.fullName}</div>}
+          {(!collapsed || mobileOpen) && <div style={{ fontSize: 12, color: '#AEBDB8', padding: '0 6px' }}>{me.fullName}</div>}
           <button
             type="button"
             onClick={handleLogout}
             title="تسجيل الخروج"
             className="st-btn st-btn-ghost-dark st-btn-full"
-            style={{ minHeight: 44, padding: collapsed ? 0 : '0 20px', fontSize: 14 }}
+            style={{ minHeight: 44, padding: collapsed && !mobileOpen ? 0 : '0 20px', fontSize: 14 }}
           >
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
               <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
