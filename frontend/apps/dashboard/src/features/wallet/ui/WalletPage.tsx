@@ -4,7 +4,7 @@ import { formatDateAr, formatEgpValue } from '@storology/ui';
 import { api } from '../../../shared/api';
 
 type EntryFilter = 'all' | 'out' | 'in';
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 5;
 
 export function WalletPage() {
   const [filter, setFilter] = useState<EntryFilter>('all');
