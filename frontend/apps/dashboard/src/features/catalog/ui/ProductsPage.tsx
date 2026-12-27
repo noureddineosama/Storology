@@ -26,7 +26,7 @@ function ProductVariantsDrawer({ productId }: { productId: string }) {
   if (!data || data.variants.length === 0) return null;
 
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '0 14px 16px' }}>
+    <div className="st-list-transition" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '0 14px 16px' }}>
       {data.variants.map((v) => {
         const available = Math.max(0, v.stockOnHand - v.stockReserved);
         return (
@@ -376,21 +376,14 @@ export function ProductsPage() {
                       </button>
                       <button
                         type="button"
+                        className={`st-prod-expand-btn ${isOpen ? 'is-open' : ''}`}
                         aria-label={`متغيرات ${item.name}`}
                         aria-expanded={isOpen}
                         onClick={() => setExpandedProductId(isOpen ? null : item.productId)}
-                        style={{
-                          width: 44,
-                          height: 44,
-                          borderRadius: 22,
-                          border: 0,
-                          background: '#f3f6f5',
-                          color: '#111615',
-                          fontSize: 16,
-                          cursor: 'pointer'
-                        }}
                       >
-                        {isOpen ? '▴' : '▾'}
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
                       </button>
                     </div>
                   </div>

@@ -277,6 +277,41 @@ b {
   animation: stListEnter 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Products expand variants chevron button */
+.st-prod-expand-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #DDE5E1;
+  background: #F5F7F6;
+  color: #55645E;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.st-prod-expand-btn:hover {
+  background: #EDF7F2;
+  border-color: #6CC7A2;
+  color: #0B6B4F;
+}
+
+.st-prod-expand-btn.is-open {
+  background: #DEF5EA;
+  border-color: #0B6B4F;
+  color: #0B6B4F;
+}
+
+.st-prod-expand-btn svg {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.st-prod-expand-btn.is-open svg {
+  transform: rotate(180deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .st-page-transition,
   .st-tab-transition,
