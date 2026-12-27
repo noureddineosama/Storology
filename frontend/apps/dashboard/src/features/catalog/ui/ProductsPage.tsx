@@ -198,7 +198,7 @@ export function ProductsPage() {
                     fontSize: 13,
                     fontWeight: 500,
                     cursor: 'pointer',
-                    transition: 'background-color 280ms ease, color 280ms ease, border-color 280ms ease'
+                    transition: 'background-color 380ms ease, color 380ms ease, border-color 380ms ease'
                   }}
                 >
                   {t.label} ({t.count})

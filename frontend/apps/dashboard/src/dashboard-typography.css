@@ -251,7 +251,7 @@ b {
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
-  animation: stPageEnter 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: stPageEnter 520ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .st-tab-transition {
@@ -259,7 +259,7 @@ b {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-  animation: stPageEnter 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: stPageEnter 560ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 @keyframes stListEnter {
@@ -272,7 +272,7 @@ b {
 }
 
 .st-list-transition {
-  animation: stListEnter 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: stListEnter 550ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 /* Products expand variants chevron button */
@@ -746,7 +746,7 @@ b {
   font-family: inherit;
   white-space: nowrap;
   flex: none;
-  transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease;
+  transition: background-color 380ms ease, border-color 380ms ease, color 380ms ease;
 }
 
 .st-dash-filter-btn:hover {
