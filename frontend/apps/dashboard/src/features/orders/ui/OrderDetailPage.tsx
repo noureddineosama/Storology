@@ -43,6 +43,7 @@ export function OrderDetailPage() {
             {order.needsRefund && <StatusBadge label="يتطلب استرداد" variant="danger" />}
           </span>
         }
+        subtitle="تفاصيل المنتجات، حالة الدفع والشحن، وسجل تحديثات الطلب."
         actions={
           <>
             {order.orderStatus === 'Confirmed' && (

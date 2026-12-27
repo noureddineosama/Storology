@@ -101,6 +101,7 @@ export function DashboardPage() {
           </svg>
         }
         title="لوحة التحكم"
+        subtitle="تابع مبيعات متجرك والطلبات والمخزون لحظة بلحظة."
         actions={
           <>
             {data.needsRefundCount > 0 && (
