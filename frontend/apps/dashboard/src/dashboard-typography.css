@@ -810,3 +810,56 @@ b {
     min-width: 44px;
   }
 }
+
+/* Payments Page inputs & toggle switch */
+.st-pay-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid #d5ddda;
+  border-radius: 14px;
+  background: #f9fbfa;
+  font-family: inherit;
+  font-size: 14px;
+  color: #111615;
+}
+.st-pay-input:focus {
+  outline: 2px solid #0b6b4f;
+  outline-offset: 1px;
+  background: #ffffff;
+}
+.st-pay-sw {
+  appearance: none;
+  flex: none;
+  margin: 0;
+  width: 52px;
+  height: 30px;
+  border-radius: 15px;
+  background: #8a9591;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.st-pay-sw::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: right 160ms ease;
+}
+.st-pay-sw:checked {
+  background: #0b6b4f;
+}
+.st-pay-sw:checked::after {
+  right: 25px;
+}
+.st-pay-sw:focus-visible {
+  outline: 2px solid #3fbf92;
+  outline-offset: 2px;
+}
