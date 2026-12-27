@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Serilog;
 using Storology.Api;
-using Storology.Api.Realtime;
+using Storology.Api.Hubs;
+using Storology.Api.Middleware;
+using Storology.Api.Security;
 using Storology.Application;
 using Storology.Infrastructure;
 using Storology.Infrastructure.Persistence;
@@ -48,7 +50,6 @@ builder.Host.UseWolverine(opts =>
 
 var app = builder.Build();
 
-// Auto-apply EF Core migrations and seed two isolated demo stores in Development
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
@@ -60,15 +61,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseExceptionHandler();
-
-// Security headers
-app.Use(async (context, next) =>
-{
-    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    context.Response.Headers["X-Frame-Options"] = "DENY";
-    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
-    await next();
-});
+app.UseMiddleware<SecurityHeadersMiddleware>();
 
 var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
 Directory.CreateDirectory(uploadsPath);
@@ -78,7 +71,7 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "/uploads"
 });
 
-app.UseCors(Storology.Api.DependencyInjection.FrontendCorsPolicy);
+app.UseCors(SecurityPolicies.FrontendCors);
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

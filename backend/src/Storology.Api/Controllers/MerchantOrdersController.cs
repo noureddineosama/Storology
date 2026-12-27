@@ -1,0 +1,64 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Storology.Api.Common;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Features.Orders.Commands.PrepareOrder;
+using Storology.Application.Features.Orders.Dtos;
+using Storology.Application.Features.Wallet.Dtos;
+using Storology.Application.Features.Wallet.Queries.GetMerchantWallet;
+using Storology.Domain.Common;
+using Wolverine;
+
+namespace Storology.Api.Controllers;
+
+[Authorize]
+[Route("api/merchant")]
+public sealed class MerchantOrdersController(IMessageBus bus, IStoreRepository stores) : ApiControllerBase
+{
+    [HttpGet("dashboard")]
+    public async Task<IActionResult> GetDashboard(CancellationToken ct)
+    {
+        var storeId = await ResolveMerchantStoreIdAsync(stores, ct);
+        if (!storeId.HasValue) return StoreNotFoundProblem();
+
+        return ToActionResult(await bus.InvokeAsync<Result<MerchantDashboardDto>>(new GetMerchantDashboardQuery(storeId.Value), ct));
+    }
+
+    [HttpGet("orders")]
+    public async Task<IActionResult> ListOrders([FromQuery] string? status, CancellationToken ct)
+    {
+        var storeId = await ResolveMerchantStoreIdAsync(stores, ct);
+        if (!storeId.HasValue) return StoreNotFoundProblem();
+
+        return ToActionResult(await bus.InvokeAsync<Result<IReadOnlyList<MerchantOrderSummaryDto>>>(
+            new ListMerchantOrdersQuery(storeId.Value, status), ct));
+    }
+
+    [HttpGet("orders/{orderId:guid}")]
+    public async Task<IActionResult> GetOrderDetail(Guid orderId, CancellationToken ct)
+    {
+        var storeId = await ResolveMerchantStoreIdAsync(stores, ct);
+        if (!storeId.HasValue) return StoreNotFoundProblem();
+
+        return ToActionResult(await bus.InvokeAsync<Result<MerchantOrderDetailDto>>(
+            new GetMerchantOrderDetailQuery(storeId.Value, orderId), ct));
+    }
+
+    [HttpPost("orders/{orderId:guid}/prepare")]
+    public async Task<IActionResult> PrepareOrder(Guid orderId, CancellationToken ct)
+    {
+        var storeId = await ResolveMerchantStoreIdAsync(stores, ct);
+        if (!storeId.HasValue) return StoreNotFoundProblem();
+
+        return ToActionResult(await bus.InvokeAsync<Result>(new PrepareOrderCommand(storeId.Value, orderId), ct));
+    }
+
+    [HttpGet("wallet")]
+    public async Task<IActionResult> GetWallet(CancellationToken ct)
+    {
+        var storeId = await ResolveMerchantStoreIdAsync(stores, ct);
+        if (!storeId.HasValue) return StoreNotFoundProblem();
+
+        return ToActionResult(await bus.InvokeAsync<Result<MerchantWalletDto>>(new GetMerchantWalletQuery(storeId.Value), ct));
+    }
+}

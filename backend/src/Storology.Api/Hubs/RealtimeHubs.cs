@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
+using Storology.Api.Extensions;
 using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
 using Storology.Infrastructure.Services;
 
-namespace Storology.Api.Realtime;
+namespace Storology.Api.Hubs;
 
 [Authorize]
 public sealed class MerchantHub(IStoreRepository stores) : Hub
@@ -54,11 +54,9 @@ public sealed class SignalRRealtimeNotifier(
     IHubContext<MerchantHub> merchantHub,
     IHubContext<TrackingHub> trackingHub) : IRealtimeNotifier
 {
-    public Task NotifyOrderPlacedAsync(Guid storeId, Guid orderId, string orderNumber, CancellationToken ct = default)
-    {
-        return merchantHub.Clients.Group(MerchantHub.GroupName(storeId))
+    public Task NotifyOrderPlacedAsync(Guid storeId, Guid orderId, string orderNumber, CancellationToken ct = default) =>
+        merchantHub.Clients.Group(MerchantHub.GroupName(storeId))
             .SendAsync("OrderPlaced", new { storeId, orderId, orderNumber }, ct);
-    }
 
     public async Task NotifyPaymentStatusChangedAsync(
         Guid storeId,

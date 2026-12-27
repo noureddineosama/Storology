@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using Storology.Api.Common;
+using Storology.Api.Contracts;
+using Storology.Api.Security;
 using Storology.Application.Features.Checkout.Commands.PlaceCheckoutOrder;
 using Storology.Application.Features.Checkout.Dtos;
 using Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
@@ -13,22 +16,6 @@ using Storology.Infrastructure.Options;
 using Wolverine;
 
 namespace Storology.Api.Controllers;
-
-public sealed record CheckoutRequest(
-    IReadOnlyList<CheckoutItemInput> Items,
-    string CustomerName,
-    string CustomerPhone,
-    string? CustomerAltPhone,
-    string? CustomerEmail,
-    string Governorate,
-    string Area,
-    string Street,
-    string? Building,
-    string? Floor,
-    string? Apartment,
-    string? DeliveryNotes);
-
-public sealed record TrackingLookupRequest(string Code, string Phone);
 
 [Route("api/storefront/{slug}")]
 public sealed class StorefrontController(IMessageBus bus, IOptions<UrlOptions> urls) : ApiControllerBase
@@ -43,7 +30,7 @@ public sealed class StorefrontController(IMessageBus bus, IOptions<UrlOptions> u
             new GetStorefrontProductQuery(slug, productSlug), ct));
 
     [HttpPost("checkout")]
-    [EnableRateLimiting(DependencyInjection.CheckoutRateLimitPolicy)]
+    [EnableRateLimiting(SecurityPolicies.CheckoutRateLimit)]
     public async Task<IActionResult> Checkout(string slug, [FromBody] CheckoutRequest req, CancellationToken ct)
     {
         var idempotencyKey = Request.Headers["Idempotency-Key"].ToString();
@@ -61,7 +48,7 @@ public sealed class StorefrontController(IMessageBus bus, IOptions<UrlOptions> u
     }
 
     [HttpPost("orders/{orderId:guid}/pay")]
-    [EnableRateLimiting(DependencyInjection.CheckoutRateLimitPolicy)]
+    [EnableRateLimiting(SecurityPolicies.CheckoutRateLimit)]
     public async Task<IActionResult> InitiatePayment(string slug, Guid orderId, CancellationToken ct)
     {
         var idempotencyKey = Request.Headers["Idempotency-Key"].ToString();
@@ -82,13 +69,13 @@ public sealed class StorefrontController(IMessageBus bus, IOptions<UrlOptions> u
             new GetStorefrontOrderStatusQuery(slug, orderId), ct));
 
     [HttpPost("track/lookup")]
-    [EnableRateLimiting(DependencyInjection.TrackingRateLimitPolicy)]
+    [EnableRateLimiting(SecurityPolicies.TrackingRateLimit)]
     public async Task<IActionResult> LookupTracking(string slug, [FromBody] TrackingLookupRequest req, CancellationToken ct) =>
         ToActionResult(await bus.InvokeAsync<Result<TrackingLookupResult>>(
             new LookupTrackingCommand(slug, req.Code, req.Phone), ct));
 
     [HttpGet("track/{trackingToken}")]
-    [EnableRateLimiting(DependencyInjection.TrackingRateLimitPolicy)]
+    [EnableRateLimiting(SecurityPolicies.TrackingRateLimit)]
     public async Task<IActionResult> GetPublicTracking(string slug, string trackingToken, CancellationToken ct) =>
         ToActionResult(await bus.InvokeAsync<Result<PublicTrackingDto>>(
             new GetPublicTrackingQuery(slug, trackingToken), ct));

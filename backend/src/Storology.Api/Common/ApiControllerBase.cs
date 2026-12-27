@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
+using Storology.Api.Extensions;
 using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
 using Storology.Domain.Common;
 
-namespace Storology.Api.Controllers;
+namespace Storology.Api.Common;
 
 [ApiController]
 public abstract class ApiControllerBase : ControllerBase
