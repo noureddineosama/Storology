@@ -911,26 +911,6 @@ export function SettingsPage() {
                     </button>
                   </div>
                 </section>
-
-                {/* Card 4: Demo Accounts */}
-                <section style={cardStyle}>
-                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>الحسابات التجريبية المتاحة</h2>
-                  <div style={{ fontSize: 13, color: '#56605D', marginTop: 4, marginBottom: 8 }}>
-                    للتبديل بين المتاجر المعزولة واختبار عزل البيانات (كلمة المرور: Storology123!)
-                  </div>
-                  <div style={kvRowStyle}>
-                    <span style={{ fontSize: 13, color: '#56605D' }}>متجر بيت القطن</span>
-                    <span dir="ltr">mina@baytelqotn.test</span>
-                  </div>
-                  <div style={kvRowStyle}>
-                    <span style={{ fontSize: 13, color: '#56605D' }}>متجر ديمو</span>
-                    <span dir="ltr">demo@storology.test</span>
-                  </div>
-                  <div style={kvRowStyle}>
-                    <span style={{ fontSize: 13, color: '#56605D' }}>حساب الإدارة (Admin)</span>
-                    <span dir="ltr">admin@storology.test</span>
-                  </div>
-                </section>
               </div>
 
               {/* Aside Column: Calculator, Coming Soon, Platform */}
