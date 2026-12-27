@@ -18,6 +18,7 @@ using Storology.Domain.Wallets;
 using Storology.Domain.Wallets.Enums;
 using Microsoft.EntityFrameworkCore;
 using Storology.Application.Common.Mappings;
+using Storology.Application.Common.Models;
 using Storology.Application.Features.Catalog.Dtos;
 using Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
 
@@ -64,24 +65,37 @@ public sealed class MerchantCatalogQueryService(StorologyDbContext db) : IMercha
             _ => filtered.OrderByDescending(p => p.CreatedAtUtc)
         };
 
-        var items = filtered.Select(p =>
-        {
-            var first = p.Variants.FirstOrDefault();
-            return new MerchantProductListItemDto(
-                p.Id,
-                p.Name,
-                p.Slug,
-                p.Category,
-                p.PrimaryImageUrl,
-                first?.Sku ?? string.Empty,
-                p.Variants.Count > 0 ? p.Variants.Min(v => v.PricePiasters) : 0,
-                p.Variants.Sum(v => v.AvailableStock),
-                p.Variants.Count,
-                p.IsPublished,
-                p.IsFeatured);
-        }).ToList();
+        var pagination = new PaginationParams(query.Page, query.PageSize);
+        var filteredList = filtered.ToList();
+        var filteredCount = filteredList.Count;
 
-        return new MerchantProductsOverviewDto(totalProducts, publishedCount, totalStock, outOfStock, items);
+        var items = filteredList
+            .Skip(pagination.Skip)
+            .Take(pagination.PageSize)
+            .Select(p =>
+            {
+                var first = p.Variants.FirstOrDefault();
+                return new MerchantProductListItemDto(
+                    p.Id,
+                    p.Name,
+                    p.Slug,
+                    p.Category,
+                    p.PrimaryImageUrl,
+                    first?.Sku ?? string.Empty,
+                    p.Variants.Count > 0 ? p.Variants.Min(v => v.PricePiasters) : 0,
+                    p.Variants.Sum(v => v.AvailableStock),
+                    p.Variants.Count,
+                    p.IsPublished,
+                    p.IsFeatured);
+            }).ToList();
+
+        return new MerchantProductsOverviewDto(
+            totalProducts,
+            publishedCount,
+            totalStock,
+            outOfStock,
+            items,
+            new PaginationMeta(pagination.Page, pagination.PageSize, filteredCount));
     }
 
     public async Task<ProductDetailDto?> GetMerchantProductAsync(Guid storeId, Guid productId, CancellationToken ct = default)

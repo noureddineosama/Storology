@@ -17,6 +17,7 @@ using Storology.Domain.Stores;
 using Storology.Domain.Wallets;
 using Storology.Domain.Wallets.Enums;
 using Microsoft.EntityFrameworkCore;
+using Storology.Application.Common.Models;
 using Storology.Application.Features.Checkout.Dtos;
 using Storology.Application.Features.Orders.Commands.PrepareOrder;
 using Storology.Application.Features.Orders.Dtos;
@@ -27,14 +28,15 @@ public sealed class MerchantOrdersQueryService(StorologyDbContext db) : IMerchan
 {
     public async Task<MerchantDashboardDto> GetDashboardAsync(Guid storeId, CancellationToken ct = default)
     {
-        var orders = await ListOrdersAsync(storeId, null, ct);
+        var storeOrders = db.Orders.AsNoTracking().Where(o => o.StoreId == storeId);
+        var totalOrders = await storeOrders.CountAsync(ct);
+        var paidSales = await storeOrders
+            .Where(o => o.PaymentStatus == PaymentStatus.Paid)
+            .SumAsync(o => (long?)o.TotalPiasters, ct) ?? 0;
+        var completedCount = await storeOrders.CountAsync(o => o.Status == OrderStatus.Completed, ct);
+        var needsRefundCount = await storeOrders.CountAsync(o => o.NeedsRefund, ct);
 
-        var paidSales = orders
-            .Where(o => o.PaymentStatus == nameof(PaymentStatus.Paid))
-            .Sum(o => o.TotalPiasters);
-
-        var completedCount = orders.Count(o => o.OrderStatus == nameof(OrderStatus.Completed));
-        var needsRefundCount = orders.Count(o => o.NeedsRefund);
+        var recentOrders = await ListOrdersAsync(storeId, null, new PaginationParams(1, 50), ct);
 
         var walletBalance = await db.StoreWallets.AsNoTracking()
             .Where(w => w.StoreId == storeId)
@@ -47,16 +49,20 @@ public sealed class MerchantOrdersQueryService(StorologyDbContext db) : IMerchan
 
         return new MerchantDashboardDto(
             paidSales,
-            orders.Count,
+            totalOrders,
             completedCount,
             needsRefundCount,
             totalCommission,
             walletBalance,
             "EGP",
-            orders);
+            recentOrders.Items);
     }
 
-    public async Task<IReadOnlyList<MerchantOrderSummaryDto>> ListOrdersAsync(Guid storeId, string? status, CancellationToken ct = default)
+    public async Task<PagedResult<MerchantOrderSummaryDto>> ListOrdersAsync(
+        Guid storeId,
+        string? status,
+        PaginationParams pagination,
+        CancellationToken ct = default)
     {
         var query = db.Orders.AsNoTracking().Where(o => o.StoreId == storeId);
 
@@ -65,9 +71,13 @@ public sealed class MerchantOrdersQueryService(StorologyDbContext db) : IMerchan
             query = query.Where(o => o.Status == parsedStatus);
         }
 
+        var totalCount = await query.CountAsync(ct);
+
         var orders = await query
             .Include(o => o.Items)
             .OrderByDescending(o => o.CreatedAtUtc)
+            .Skip(pagination.Skip)
+            .Take(pagination.PageSize)
             .ToListAsync(ct);
 
         var customerIds = orders.Select(o => o.CustomerId).Distinct().ToList();
@@ -80,7 +90,7 @@ public sealed class MerchantOrdersQueryService(StorologyDbContext db) : IMerchan
             .Where(s => s.StoreId == storeId && orderIds.Contains(s.OrderId))
             .ToDictionaryAsync(s => s.OrderId, ct);
 
-        return orders.Select(o =>
+        var items = orders.Select(o =>
         {
             customers.TryGetValue(o.CustomerId, out var c);
             shipments.TryGetValue(o.Id, out var s);
@@ -103,6 +113,8 @@ public sealed class MerchantOrdersQueryService(StorologyDbContext db) : IMerchan
                 o.Items.Sum(i => i.Quantity),
                 o.CreatedAtUtc);
         }).ToList();
+
+        return PagedResult.Create(items, pagination, totalCount);
     }
 
     public async Task<MerchantOrderDetailDto?> GetOrderDetailAsync(Guid storeId, Guid orderId, CancellationToken ct = default)

@@ -17,6 +17,7 @@ using Storology.Domain.Stores;
 using Storology.Domain.Wallets;
 using Storology.Domain.Wallets.Enums;
 using Microsoft.EntityFrameworkCore;
+using Storology.Application.Common.Models;
 using Storology.Application.Features.Wallet.Dtos;
 using Storology.Application.Features.Wallet.Queries.GetMerchantWallet;
 
@@ -24,16 +25,25 @@ namespace Storology.Infrastructure.Persistence.Queries;
 
 public sealed class MerchantWalletQueryService(StorologyDbContext db) : IMerchantWalletQueryService
 {
-    public async Task<MerchantWalletDto> GetWalletAsync(Guid storeId, CancellationToken ct = default)
+    public async Task<MerchantWalletDto> GetWalletAsync(Guid storeId, PaginationParams pagination, CancellationToken ct = default)
     {
         var balance = await db.StoreWallets.AsNoTracking()
             .Where(w => w.StoreId == storeId)
             .Select(w => (long?)w.BalancePiasters)
             .FirstOrDefaultAsync(ct) ?? 0;
 
-        var entries = await db.WalletEntries.AsNoTracking()
-            .Where(e => e.StoreId == storeId)
+        var entriesQuery = db.WalletEntries.AsNoTracking().Where(e => e.StoreId == storeId);
+
+        var totalCount = await entriesQuery.CountAsync(ct);
+
+        var totalCommissions = await entriesQuery
+            .Where(e => e.EntryType == WalletEntryType.OrderCommission)
+            .SumAsync(e => (long?)(-e.AmountPiasters), ct) ?? 0;
+
+        var entries = await entriesQuery
             .OrderByDescending(e => e.CreatedAtUtc)
+            .Skip(pagination.Skip)
+            .Take(pagination.PageSize)
             .Select(e => new WalletEntryDto(
                 e.Id,
                 e.OrderId,
@@ -44,10 +54,12 @@ public sealed class MerchantWalletQueryService(StorologyDbContext db) : IMerchan
                 e.CreatedAtUtc))
             .ToListAsync(ct);
 
-        var totalCommissions = entries
-            .Where(e => e.EntryType == nameof(WalletEntryType.OrderCommission))
-            .Sum(e => -e.AmountPiasters);
-
-        return new MerchantWalletDto(balance, totalCommissions, 1.0m, "EGP", entries);
+        return new MerchantWalletDto(
+            balance,
+            totalCommissions,
+            1.0m,
+            "EGP",
+            entries,
+            new PaginationMeta(pagination.Page, pagination.PageSize, totalCount));
     }
 }

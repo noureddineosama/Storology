@@ -1,4 +1,5 @@
 using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Application.Features.Orders.Dtos;
 using Storology.Domain.Common;
 
@@ -8,14 +9,14 @@ public sealed record PrepareOrderCommand(Guid StoreId, Guid OrderId);
 
 public sealed record GetMerchantDashboardQuery(Guid StoreId);
 
-public sealed record ListMerchantOrdersQuery(Guid StoreId, string? Status);
+public sealed record ListMerchantOrdersQuery(Guid StoreId, string? Status, int Page = 1, int PageSize = 20);
 
 public sealed record GetMerchantOrderDetailQuery(Guid StoreId, Guid OrderId);
 
 public interface IMerchantOrdersQueryService
 {
     Task<MerchantDashboardDto> GetDashboardAsync(Guid storeId, CancellationToken ct = default);
-    Task<IReadOnlyList<MerchantOrderSummaryDto>> ListOrdersAsync(Guid storeId, string? status, CancellationToken ct = default);
+    Task<PagedResult<MerchantOrderSummaryDto>> ListOrdersAsync(Guid storeId, string? status, PaginationParams pagination, CancellationToken ct = default);
     Task<MerchantOrderDetailDto?> GetOrderDetailAsync(Guid storeId, Guid orderId, CancellationToken ct = default);
 }
 
@@ -51,8 +52,12 @@ public sealed class GetMerchantDashboardHandler(IMerchantOrdersQueryService quer
 
 public sealed class ListMerchantOrdersHandler(IMerchantOrdersQueryService queryService)
 {
-    public async Task<Result<IReadOnlyList<MerchantOrderSummaryDto>>> Handle(ListMerchantOrdersQuery query, CancellationToken ct) =>
-        Result.Success(await queryService.ListOrdersAsync(query.StoreId, query.Status, ct));
+    public async Task<Result<PagedResult<MerchantOrderSummaryDto>>> Handle(ListMerchantOrdersQuery query, CancellationToken ct) =>
+        Result.Success(await queryService.ListOrdersAsync(
+            query.StoreId,
+            query.Status,
+            new PaginationParams(query.Page, query.PageSize),
+            ct));
 }
 
 public sealed class GetMerchantOrderDetailHandler(IMerchantOrdersQueryService queryService)

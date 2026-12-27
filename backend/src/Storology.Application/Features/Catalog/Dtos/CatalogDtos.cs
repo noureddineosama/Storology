@@ -1,3 +1,5 @@
+using Storology.Application.Common.Models;
+
 namespace Storology.Application.Features.Catalog.Dtos;
 
 public sealed record ProductVariantInput(
@@ -52,4 +54,5 @@ public sealed record MerchantProductsOverviewDto(
     int PublishedCount,
     int TotalStockUnits,
     int OutOfStockCount,
-    IReadOnlyList<MerchantProductListItemDto> Items);
+    IReadOnlyList<MerchantProductListItemDto> Items,
+    PaginationMeta Pagination);

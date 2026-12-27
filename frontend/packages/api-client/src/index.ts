@@ -96,12 +96,32 @@ export interface MerchantProductListItemDto {
   isFeatured: boolean;
 }
 
+export interface PaginationMeta {
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
 export interface MerchantProductsOverviewDto {
   totalProducts: number;
   publishedCount: number;
   totalStockUnits: number;
   outOfStockCount: number;
   items: MerchantProductListItemDto[];
+  pagination?: PaginationMeta;
 }
 
 export interface PaymentSettingsDto {
@@ -412,11 +432,13 @@ export function createApiClient(baseUrl: string) {
         `/api/merchant/store/check-slug?slug=${encodeURIComponent(slug)}${storeName ? `&storeName=${encodeURIComponent(storeName)}` : ''}`
       ),
 
-    listProducts: (params?: { search?: string; status?: string; sort?: string }) => {
+    listProducts: (params?: { search?: string; status?: string; sort?: string; page?: number; pageSize?: number }) => {
       const qs = new URLSearchParams();
       if (params?.search) qs.set('search', params.search);
       if (params?.status) qs.set('status', params.status);
       if (params?.sort) qs.set('sort', params.sort);
+      if (params?.page) qs.set('page', String(params.page));
+      if (params?.pageSize) qs.set('pageSize', String(params.pageSize));
       const q = qs.toString();
       return request<MerchantProductsOverviewDto>(`/api/merchant/products${q ? `?${q}` : ''}`);
     },
@@ -461,11 +483,23 @@ export function createApiClient(baseUrl: string) {
     }) => request<PaymentSettingsDto>('/api/merchant/payments/settings', { method: 'PUT', body: JSON.stringify(body) }),
 
     getDashboard: () => request<MerchantDashboardDto>('/api/merchant/dashboard'),
-    listOrders: (status?: string) =>
-      request<MerchantOrderSummaryDto[]>(`/api/merchant/orders${status ? `?status=${encodeURIComponent(status)}` : ''}`),
+    listOrders: (params?: { status?: string; page?: number; pageSize?: number }) => {
+      const qs = new URLSearchParams();
+      if (params?.status) qs.set('status', params.status);
+      if (params?.page) qs.set('page', String(params.page));
+      if (params?.pageSize) qs.set('pageSize', String(params.pageSize));
+      const q = qs.toString();
+      return request<PagedResult<MerchantOrderSummaryDto>>(`/api/merchant/orders${q ? `?${q}` : ''}`);
+    },
     getOrderDetail: (orderId: string) => request<MerchantOrderDetailDto>(`/api/merchant/orders/${orderId}`),
     prepareOrder: (orderId: string) => request<void>(`/api/merchant/orders/${orderId}/prepare`, { method: 'POST' }),
-    getWallet: () => request<MerchantWalletDto>('/api/merchant/wallet'),
+    getWallet: (params?: { page?: number; pageSize?: number }) => {
+      const qs = new URLSearchParams();
+      if (params?.page) qs.set('page', String(params.page));
+      if (params?.pageSize) qs.set('pageSize', String(params.pageSize));
+      const q = qs.toString();
+      return request<MerchantWalletDto>(`/api/merchant/wallet${q ? `?${q}` : ''}`);
+    },
 
     // Dev Simulator (authenticated merchant, store-scoped)
     listDevShipments: () => request<StoreShipmentDto[]>('/api/dev/shipping/shipments'),

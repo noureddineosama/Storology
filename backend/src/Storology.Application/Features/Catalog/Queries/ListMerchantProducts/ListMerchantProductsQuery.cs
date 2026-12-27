@@ -3,7 +3,13 @@ using Storology.Domain.Common;
 
 namespace Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
 
-public sealed record ListMerchantProductsQuery(Guid StoreId, string? Search, string? Status, string? Sort);
+public sealed record ListMerchantProductsQuery(
+    Guid StoreId,
+    string? Search,
+    string? Status,
+    string? Sort,
+    int Page = 1,
+    int PageSize = 20);
 
 public sealed record GetMerchantProductQuery(Guid StoreId, Guid ProductId);
 

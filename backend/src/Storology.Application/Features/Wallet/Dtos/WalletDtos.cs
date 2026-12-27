@@ -1,3 +1,5 @@
+using Storology.Application.Common.Models;
+
 namespace Storology.Application.Features.Wallet.Dtos;
 
 public sealed record WalletEntryDto(
@@ -14,4 +16,5 @@ public sealed record MerchantWalletDto(
     long TotalCommissionsPiasters,
     decimal CommissionRatePercent,
     string Currency,
-    IReadOnlyList<WalletEntryDto> Entries);
+    IReadOnlyList<WalletEntryDto> Entries,
+    PaginationMeta Pagination);

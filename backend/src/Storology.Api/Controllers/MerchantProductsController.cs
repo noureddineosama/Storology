@@ -23,13 +23,19 @@ public sealed class MerchantProductsController(
     IFileStorageService fileStorage) : ApiControllerBase
 {
     [HttpGet("products")]
-    public async Task<IActionResult> ListProducts([FromQuery] string? search, [FromQuery] string? status, [FromQuery] string? sort, CancellationToken ct)
+    public async Task<IActionResult> ListProducts(
+        [FromQuery] string? search,
+        [FromQuery] string? status,
+        [FromQuery] string? sort,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken ct = default)
     {
         var storeId = await ResolveMerchantStoreIdAsync(stores, ct);
         if (!storeId.HasValue) return StoreNotFoundProblem();
 
         return ToActionResult(await bus.InvokeAsync<Result<MerchantProductsOverviewDto>>(
-            new ListMerchantProductsQuery(storeId.Value, search, status, sort), ct));
+            new ListMerchantProductsQuery(storeId.Value, search, status, sort, page, pageSize), ct));
     }
 
     [HttpGet("products/{productId:guid}")]

@@ -595,4 +595,38 @@ public sealed class FullBackendIntegrationTests(StorologyWebAppFactory factory) 
             Assert.NotEqual(HttpStatusCode.TooManyRequests, otherResp.StatusCode);
         }
     }
+
+    [Fact]
+    public async Task Pagination_SlicesProductsOrdersAndWallet_AndCapsPageSize()
+    {
+        var merchant = await LoginMerchantAsync("mina@baytelqotn.test", "Storology123!");
+
+        // Page 1 with pageSize=2 on seeded store (3+ products)
+        var page1 = await merchant.GetFromJsonAsync<JsonElement>("/api/merchant/products?page=1&pageSize=2", JsonOpts);
+        Assert.Equal(2, page1.GetProperty("items").GetArrayLength());
+        var meta1 = page1.GetProperty("pagination");
+        Assert.Equal(1, meta1.GetProperty("page").GetInt32());
+        Assert.Equal(2, meta1.GetProperty("pageSize").GetInt32());
+        Assert.True(meta1.GetProperty("totalCount").GetInt32() >= 3);
+        Assert.True(meta1.GetProperty("hasNextPage").GetBoolean());
+        Assert.False(meta1.GetProperty("hasPreviousPage").GetBoolean());
+
+        // Page 2 must return remaining items and hasPreviousPage = true
+        var page2 = await merchant.GetFromJsonAsync<JsonElement>("/api/merchant/products?page=2&pageSize=2", JsonOpts);
+        Assert.True(page2.GetProperty("items").GetArrayLength() >= 1);
+        Assert.True(page2.GetProperty("pagination").GetProperty("hasPreviousPage").GetBoolean());
+
+        // Oversized pageSize=500 must be capped at MaxPageSize (100)
+        var capped = await merchant.GetFromJsonAsync<JsonElement>("/api/merchant/orders?page=0&pageSize=500", JsonOpts);
+        Assert.Equal(1, capped.GetProperty("page").GetInt32());
+        Assert.Equal(100, capped.GetProperty("pageSize").GetInt32());
+        Assert.True(capped.TryGetProperty("items", out _));
+        Assert.True(capped.TryGetProperty("totalCount", out _));
+
+        // Wallet pagination returns pagination metadata
+        var wallet = await merchant.GetFromJsonAsync<JsonElement>("/api/merchant/wallet?page=1&pageSize=1", JsonOpts);
+        Assert.Equal(1, wallet.GetProperty("entries").GetArrayLength());
+        Assert.Equal(1, wallet.GetProperty("pagination").GetProperty("pageSize").GetInt32());
+        Assert.True(wallet.GetProperty("pagination").GetProperty("totalCount").GetInt32() >= 1);
+    }
 }
