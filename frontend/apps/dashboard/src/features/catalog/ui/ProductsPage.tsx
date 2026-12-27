@@ -197,7 +197,8 @@ export function ProductsPage() {
                     color: active ? '#fff' : '#111615',
                     fontSize: 13,
                     fontWeight: 500,
-                    cursor: 'pointer'
+                    cursor: 'pointer',
+                    transition: 'background-color 280ms ease, color 280ms ease, border-color 280ms ease'
                   }}
                 >
                   {t.label} ({t.count})

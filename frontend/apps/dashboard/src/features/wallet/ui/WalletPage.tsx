@@ -210,7 +210,8 @@ export function WalletPage() {
                     color: active ? '#fff' : '#111615',
                     fontSize: 13,
                     fontWeight: 500,
-                    cursor: 'pointer'
+                    cursor: 'pointer',
+                    transition: 'background-color 280ms ease, color 280ms ease, border-color 280ms ease'
                   }}
                 >
                   {t.label}
@@ -252,7 +253,7 @@ export function WalletPage() {
             <span>الرصيد</span>
           </div>
 
-          <div key={`${filter}-${currentPage}`} className="st-list-transition">
+          <div key={`${filter}-${currentPage}`} className="st-list-transition" style={{ minHeight: 276 }}>
             {pageEntries.length === 0 ? (
             <p style={{ margin: 0, padding: 36, textAlign: 'center', color: '#56615d', fontSize: 14 }}>
               مفيش عمليات مطابقة.

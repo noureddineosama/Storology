@@ -465,7 +465,8 @@ export function SettingsPage() {
                 fontFamily: 'inherit',
                 fontSize: 14,
                 fontWeight: 500,
-                cursor: 'pointer'
+                cursor: 'pointer',
+                transition: 'background-color 280ms ease, color 280ms ease, border-color 280ms ease'
               }}
             >
               {label}

@@ -119,7 +119,8 @@ export function ShippingSimulatorPage() {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 gap: 10,
-                cursor: 'pointer'
+                cursor: 'pointer',
+                transition: 'background-color 280ms ease, color 280ms ease, border-color 280ms ease'
               }}
             >
               <span style={{ fontSize: 14, fontWeight: 500 }}>{t.label}</span>
