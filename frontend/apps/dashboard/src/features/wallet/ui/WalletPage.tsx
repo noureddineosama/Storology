@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Card, EmptyState, StatTile, formatDateAr, formatEgpValue, formatSignedEgp } from '@storology/ui';
+import { Card, EmptyState, PageHeader, StatTile, formatDateAr, formatEgpValue, formatSignedEgp } from '@storology/ui';
 import { api } from '../../../shared/api';
 
 export function WalletPage() {
@@ -13,10 +13,15 @@ export function WalletPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <div style={{ paddingBottom: 6 }}>
-        <h1 style={{ fontSize: 36, fontWeight: 500 }}>المحفظة</h1>
-        <p style={{ color: '#5B6964', fontSize: 17 }}>عمولة المنصة بتتخصم من هنا مع كل طلب.</p>
-      </div>
+      <PageHeader
+        icon={
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+            <path d="M3 7h16v12H3zM3 7l13-3v3M15 13h4" />
+          </svg>
+        }
+        title="المحفظة"
+        subtitle="عمولة المنصة بتتخصم من هنا مع كل طلب."
+      />
 
       <div className="st-stat-grid">
         <StatTile label="الرصيد الحالي" value={formatEgpValue(data.currentBalancePiasters)} sub="ج.م" />

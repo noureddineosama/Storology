@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, StatTile, StatusBadge, Timeline, formatEgp, orderStatusLabel, paymentStatusLabel, shipmentStatusLabel } from '@storology/ui';
+import { Button, Card, PageHeader, StatTile, StatusBadge, Timeline, formatEgp, orderStatusLabel, paymentStatusLabel, shipmentStatusLabel } from '@storology/ui';
 import { api } from '../../../shared/api';
 
 export function OrderDetailPage() {
@@ -30,24 +30,33 @@ export function OrderDetailPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <h1>الطلب <span className="ltr">{order.orderNumber}</span></h1>
-          <StatusBadge label={os.label} variant={os.variant} />
-          {order.needsRefund && <StatusBadge label="يتطلب استرداد" variant="danger" />}
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          {order.orderStatus === 'Confirmed' && (
-            <Button variant="mint" onClick={() => prepareMutation.mutate()} disabled={prepareMutation.isPending}>
-              بدء التجهيز (Processing)
-            </Button>
-          )}
-          {order.shipmentId && (
-            <Link to="/shipping" className="st-btn st-btn-dark">فتح محاكي الشحن</Link>
-          )}
-          <Link to="/dashboard" className="st-btn st-btn-outline">العودة للطلبات</Link>
-        </div>
-      </div>
+      <PageHeader
+        icon={
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+            <path d="M5 4h14v16H5zM9 9h6M9 13h6" />
+          </svg>
+        }
+        title={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span>الطلب <span className="ltr">{order.orderNumber}</span></span>
+            <StatusBadge label={os.label} variant={os.variant} />
+            {order.needsRefund && <StatusBadge label="يتطلب استرداد" variant="danger" />}
+          </span>
+        }
+        actions={
+          <>
+            {order.orderStatus === 'Confirmed' && (
+              <Button variant="mint" onClick={() => prepareMutation.mutate()} disabled={prepareMutation.isPending}>
+                بدء التجهيز
+              </Button>
+            )}
+            {order.shipmentId && (
+              <Link to="/shipping" className="st-btn st-btn-dark">فتح محاكي الشحن</Link>
+            )}
+            <Link to="/dashboard" className="st-btn st-btn-outline">العودة للطلبات</Link>
+          </>
+        }
+      />
 
       {order.needsRefund && (
         <div className="st-alert st-alert-danger" role="alert">

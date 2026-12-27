@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
-import { Button, Card, EmptyState, Field, StatTile, StatusBadge, formatEgp } from '@storology/ui';
+import { Button, Card, EmptyState, Field, PageHeader, StatTile, StatusBadge, formatEgp } from '@storology/ui';
 import { API_BASE_URL, api } from '../../../shared/api';
 
 export function ProductsPage() {
@@ -78,13 +78,16 @@ export function ProductsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1>المنتجات والمخزون</h1>
-          <p style={{ color: 'var(--st-muted)', margin: 0 }}>أضف منتجاتك ومتغيراتها وأسعارها وكميات المخزون.</p>
-        </div>
-        <Button variant="mint" onClick={() => navigate('/payments')}>التالي: وسائل الدفع ←</Button>
-      </div>
+      <PageHeader
+        icon={
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" />
+          </svg>
+        }
+        title="المنتجات والمخزون"
+        subtitle="أضف منتجاتك ومتغيراتها وأسعارها وكميات المخزون."
+        actions={<Button variant="mint" onClick={() => navigate('/payments')}>التالي: وسائل الدفع ←</Button>}
+      />
 
       <div className="st-stat-grid">
         <StatTile label="إجمالي المنتجات" value={String(data?.totalProducts ?? 0)} />

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, EmptyState, StatusBadge, Stepper, shipmentStatusLabel } from '@storology/ui';
+import { Button, Card, EmptyState, PageHeader, StatusBadge, Stepper, shipmentStatusLabel } from '@storology/ui';
 import { api } from '../../../shared/api';
 
 const STEPS = ['Created', 'PickedUp', 'InTransit', 'OutForDelivery', 'Delivered'];
@@ -27,13 +27,16 @@ export function ShippingSimulatorPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <h1>لوحة الشحن التجريبية (Dev Simulator)</h1>
-          <p style={{ color: 'var(--st-muted)', margin: 0 }}>حرّك شحنات متجرك خطوة بخطوة. عند الوصول إلى «تم التسليم» يكتمل الطلب تلقائيًا.</p>
-        </div>
-        <StatusBadge label="Development Only" variant="warning" />
-      </div>
+      <PageHeader
+        icon={
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+            <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+          </svg>
+        }
+        title="الشحن"
+        subtitle="حرّك شحنات متجرك خطوة بخطوة. عند الوصول إلى «تم التسليم» يكتمل الطلب تلقائيًا."
+        actions={<StatusBadge label="Development Only" variant="warning" />}
+      />
 
       {!shipments || shipments.length === 0 ? (
         <EmptyState title="لا توجد شحنات بعد" description="تُنشأ الشحنة تلقائيًا فور تأكيد دفع أي طلب في متجرك." />

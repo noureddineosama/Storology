@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
-import { Button, Card, Field, StatusBadge } from '@storology/ui';
+import { Button, Card, Field, PageHeader, StatusBadge } from '@storology/ui';
 import { api } from '../../../shared/api';
 
 export function PaymentsPage() {
@@ -49,13 +49,16 @@ export function PaymentsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <h1>وسائل الدفع</h1>
-          <p style={{ color: 'var(--st-muted)', margin: 0 }}>فعّل الدفع بالبطاقات واضبط مفاتيح Paymob Test Mode (الأسرار تُشفّر في الخادم ولا تُعاد للمتصفح).</p>
-        </div>
-        {saved && <StatusBadge label="تم الحفظ" variant="success" />}
-      </div>
+      <PageHeader
+        icon={
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+            <path d="M3 6h18v12H3zM3 10h18M7 15h4" />
+          </svg>
+        }
+        title="وسائل الدفع"
+        subtitle="فعّل الدفع بالبطاقات واضبط مفاتيح Paymob Test Mode (الأسرار تُشفّر في الخادم)."
+        actions={saved ? <StatusBadge label="تم الحفظ" variant="success" /> : undefined}
+      />
 
       {error && <div className="st-alert st-alert-danger" role="alert">{error}</div>}
 

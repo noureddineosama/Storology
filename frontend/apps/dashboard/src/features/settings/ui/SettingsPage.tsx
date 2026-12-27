@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, type CurrentMerchantDto } from '@storology/api-client';
-import { Button, Card, Field, ProductArtwork, StatusBadge, formatEgp } from '@storology/ui';
+import { Button, Card, Field, PageHeader, ProductArtwork, StatusBadge, formatEgp } from '@storology/ui';
 import { api, API_BASE_URL, STOREFRONT_BASE_URL } from '../../../shared/api';
 
 const GOVERNORATES = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية', 'المنوفية', 'الغربية', 'بورسعيد', 'الإسماعيلية', 'السويس', 'المنيا', 'أسيوط', 'الأقصر', 'أسوان'];
@@ -143,19 +143,23 @@ export function SettingsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-        <div>
-          <h1 style={{ fontSize: 36, fontWeight: 500 }}>الإعدادات</h1>
-          <p style={{ color: '#5B6964', fontSize: 17 }}>
-            بيانات المتجر، الحساب والأمان، وربط الدفع والنظام في مكان واحد.
-          </p>
-        </div>
-        {store && (
-          <a href={`${STOREFRONT_BASE_URL}/s/${store.slug}`} target="_blank" rel="noreferrer" className="st-btn st-btn-mint">
-            فتح متجرك الحي ↗
-          </a>
-        )}
-      </div>
+      <PageHeader
+        icon={
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+          </svg>
+        }
+        title="الإعدادات"
+        subtitle="بيانات المتجر، الحساب والأمان، وربط الدفع والنظام في مكان واحد."
+        actions={
+          store ? (
+            <a href={`${STOREFRONT_BASE_URL}/s/${store.slug}`} target="_blank" rel="noreferrer" className="st-btn st-btn-mint">
+              فتح متجرك الحي ↗
+            </a>
+          ) : undefined
+        }
+      />
 
       {/* Section Tabs */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>

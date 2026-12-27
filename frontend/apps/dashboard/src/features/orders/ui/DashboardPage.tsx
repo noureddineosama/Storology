@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
+  PageHeader,
   StatusBadge,
   formatEgp,
   formatEgpValue,
@@ -92,29 +93,35 @@ export function DashboardPage() {
 
   return (
     <div className="st-cockpit">
-      {/* Row 1: Minimal Header */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 600 }}>لوحة التحكم</h1>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {data.needsRefundCount > 0 && (
-            <StatusBadge label={`${data.needsRefundCount} يتطلب استرداد`} variant="danger" />
-          )}
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 7,
-              fontSize: 13,
-              color: '#0A5A43',
-              fontWeight: 500
-            }}
-          >
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#0B6B53' }} />
-            تحديث مباشر
-          </span>
-        </div>
-      </header>
+      {/* Row 1: Unified Header with Icon */}
+      <PageHeader
+        icon={
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+            <path d="M3 3v18h18M7 15v3M12 11v7M17 7v11" />
+          </svg>
+        }
+        title="لوحة التحكم"
+        actions={
+          <>
+            {data.needsRefundCount > 0 && (
+              <StatusBadge label={`${data.needsRefundCount} يتطلب استرداد`} variant="danger" />
+            )}
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+                fontSize: 13,
+                color: '#0A5A43',
+                fontWeight: 500
+              }}
+            >
+              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#0B6B53' }} />
+              تحديث مباشر
+            </span>
+          </>
+        }
+      />
 
       {/* Row 2: 3 Essential KPIs */}
       <div className="st-cockpit-kpis">

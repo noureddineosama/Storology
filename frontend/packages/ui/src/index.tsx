@@ -230,6 +230,46 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
   );
 }
 
+export function PageHeader({
+  icon,
+  title,
+  subtitle,
+  actions
+}: {
+  icon: ReactNode;
+  title: ReactNode;
+  subtitle?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <span
+          aria-hidden="true"
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 14,
+            background: '#0A100F',
+            color: '#57E3B5',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flex: 'none'
+          }}
+        >
+          {icon}
+        </span>
+        <div>
+          <h1 style={{ fontSize: 32, fontWeight: 500, lineHeight: 1.25 }}>{title}</h1>
+          {subtitle && <p style={{ color: '#5B6964', fontSize: 15, marginTop: 2 }}>{subtitle}</p>}
+        </div>
+      </div>
+      {actions && <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>{actions}</div>}
+    </header>
+  );
+}
+
 export function EmptyState({
   title,
   description,
