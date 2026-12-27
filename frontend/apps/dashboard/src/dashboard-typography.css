@@ -754,8 +754,8 @@ b {
 
 /* Settings summary field tiles */
 .st-settings-field-tile {
-  background: #F5FBF8;
-  border: 1.5px solid #B7E4D1;
+  background: #FAFDFB;
+  border: 1.5px solid #D8EDE3;
   border-radius: 16px;
   padding: 12px 16px;
   cursor: pointer;
@@ -763,10 +763,10 @@ b {
 }
 
 .st-settings-field-tile:hover {
-  background: #E8F8F0;
-  border-color: #0B6B4F;
+  background: #F2FAF6;
+  border-color: #6CC7A2;
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px -10px rgba(11, 107, 79, 0.32);
+  box-shadow: 0 8px 18px -12px rgba(11, 107, 79, 0.22);
 }
 
 .st-settings-kv-row {
@@ -775,18 +775,18 @@ b {
   align-items: center;
   gap: 12px;
   padding: 13px 16px;
-  background: #F5FBF8;
-  border: 1.5px solid #B7E4D1;
+  background: #FAFDFB;
+  border: 1.5px solid #D8EDE3;
   border-radius: 14px;
   font-size: 14px;
   transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
 .st-settings-kv-row:hover {
-  background: #E8F8F0;
-  border-color: #0B6B4F;
+  background: #F2FAF6;
+  border-color: #6CC7A2;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px -10px rgba(11, 107, 79, 0.3);
+  box-shadow: 0 6px 16px -12px rgba(11, 107, 79, 0.2);
 }
 
 /* Desktop 1280px+ single-screen fit when height allows (>= 820px) */
