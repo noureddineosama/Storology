@@ -184,181 +184,151 @@ export function DashboardPage() {
             </div>
           </div>
 
-          {/* Expansive 7-Day Smooth Curved SVG Chart with Y-Axis */}
+          {/* Expansive 7-Day Smooth Curved SVG Chart */}
           <div className="st-dash-chart-wrap">
-            <div style={{ display: 'flex', alignItems: 'stretch', gap: '0.625rem', flex: '1 1 0', minHeight: '9.5rem' }}>
-              <div className="st-dash-chart-box">
-                <svg
-                  viewBox="0 0 700 104"
-                  preserveAspectRatio="none"
-                  shapeRendering="geometricPrecision"
-                  style={{ width: '100%', height: '100%', display: 'block', overflow: 'visible' }}
-                >
-                  <defs>
-                    <linearGradient id="stSalesArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#6FE3B6" stopOpacity="0.16" />
-                      <stop offset="85%" stopColor="#6FE3B6" stopOpacity="0.03" />
-                      <stop offset="100%" stopColor="#6FE3B6" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <line x1="16" y1="18" x2="684" y2="18" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                  <line x1="16" y1="55" x2="684" y2="55" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                  <line x1="16" y1="92" x2="684" y2="92" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                  <path d={areaStr} fill="url(#stSalesArea)" />
-                  <path
-                    d={curveStr}
-                    fill="none"
-                    stroke="#6FE3B6"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    vectorEffect="non-scaling-stroke"
+            <div className="st-dash-chart-box">
+              <svg
+                viewBox="0 0 700 104"
+                preserveAspectRatio="none"
+                shapeRendering="geometricPrecision"
+                style={{ width: '100%', height: '100%', display: 'block', overflow: 'visible' }}
+              >
+                <defs>
+                  <linearGradient id="stSalesArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#6FE3B6" stopOpacity="0.16" />
+                    <stop offset="85%" stopColor="#6FE3B6" stopOpacity="0.03" />
+                    <stop offset="100%" stopColor="#6FE3B6" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <line x1="16" y1="18" x2="684" y2="18" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <line x1="16" y1="55" x2="684" y2="55" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <line x1="16" y1="92" x2="684" y2="92" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <path d={areaStr} fill="url(#stSalesArea)" />
+                <path
+                  d={curveStr}
+                  fill="none"
+                  stroke="#6FE3B6"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+
+              <div
+                onMouseLeave={() => setHoveredDay(null)}
+                style={{ position: 'absolute', inset: 0 }}
+              >
+                {activePoint && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: `${(activePoint.x / 700) * 100}%`,
+                      top: `${(activePoint.y / 104) * 100}%`,
+                      bottom: '0.25rem',
+                      width: 1,
+                      borderLeft: '1px dashed rgba(87, 227, 181, 0.45)',
+                      pointerEvents: 'none',
+                      transform: 'translateX(-0.5px)'
+                    }}
                   />
-                </svg>
+                )}
 
-                <div
-                  onMouseLeave={() => setHoveredDay(null)}
-                  style={{ position: 'absolute', inset: 0 }}
-                >
-                  {activePoint && (
+                {chartPoints.map((p) => {
+                  const isActive = hoveredDay === p.idx;
+                  const isToday = p.day.isToday;
+                  const filled = isActive || isToday;
+                  return (
                     <div
+                      key={p.day.key}
+                      onMouseEnter={() => setHoveredDay(p.idx)}
+                      onClick={() => setHoveredDay((cur) => (cur === p.idx ? null : p.idx))}
                       style={{
                         position: 'absolute',
-                        left: `${(activePoint.x / 700) * 100}%`,
-                        top: `${(activePoint.y / 104) * 100}%`,
-                        bottom: '0.25rem',
-                        width: 1,
-                        borderLeft: '1px dashed rgba(87, 227, 181, 0.45)',
-                        pointerEvents: 'none',
-                        transform: 'translateX(-0.5px)'
-                      }}
-                    />
-                  )}
-
-                  {chartPoints.map((p) => {
-                    const isActive = hoveredDay === p.idx;
-                    const isToday = p.day.isToday;
-                    const filled = isActive || isToday;
-                    return (
-                      <div
-                        key={p.day.key}
-                        onMouseEnter={() => setHoveredDay(p.idx)}
-                        onClick={() => setHoveredDay((cur) => (cur === p.idx ? null : p.idx))}
-                        style={{
-                          position: 'absolute',
-                          left: `${(p.x / 700) * 100}%`,
-                          top: 0,
-                          bottom: 0,
-                          width: `${100 / 7}%`,
-                          transform: 'translateX(-50%)',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        <span
-                          style={{
-                            position: 'absolute',
-                            left: '50%',
-                            top: `${(p.y / 104) * 100}%`,
-                            width: filled ? '0.6875rem' : '0.4375rem',
-                            height: filled ? '0.6875rem' : '0.4375rem',
-                            borderRadius: '50%',
-                            background: filled ? '#6FE3B6' : '#0C100F',
-                            border: `2px solid ${isActive ? '#0C100F' : '#6FE3B6'}`,
-                            boxShadow: filled ? '0 0 0 0.25rem rgba(111, 227, 182, 0.22)' : 'none',
-                            transform: 'translate(-50%, -50%)',
-                            transition: 'all 140ms ease',
-                            pointerEvents: 'none'
-                          }}
-                        />
-                      </div>
-                    );
-                  })}
-
-                  {activePoint && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        left: `${Math.min(84, Math.max(16, (activePoint.x / 700) * 100))}%`,
-                        top: `${Math.max(8, (activePoint.y / 104) * 100 - 8)}%`,
-                        transform: 'translate(-50%, -100%)',
-                        background: '#13201C',
-                        border: '1px solid #2A433B',
-                        borderRadius: '0.75rem',
-                        padding: '0.375rem 0.75rem',
-                        boxShadow: '0 0.5rem 1.25rem rgba(0,0,0,0.45)',
-                        pointerEvents: 'none',
-                        whiteSpace: 'nowrap',
-                        zIndex: 5,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.625rem',
-                        fontSize: 'max(13px, 0.8125rem)',
-                        lineHeight: 1.5
+                        left: `${(p.x / 700) * 100}%`,
+                        top: 0,
+                        bottom: 0,
+                        width: `${100 / 7}%`,
+                        transform: 'translateX(-50%)',
+                        cursor: 'pointer'
                       }}
                     >
-                      <span style={{ color: '#9AA8A2', fontWeight: 500 }}>
-                        {activePoint.day.label} {activePoint.day.dateShort}
-                      </span>
-                      <strong style={{ color: '#6FE3B6', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 'max(14px, 0.875rem)' }}>
-                        {formatEgp(activePoint.day.salesPiasters)}
-                      </strong>
-                      <span style={{ color: '#9AA8A2', fontWeight: 400 }}>
-                        {activePoint.day.paidOrderCount} مدفوع
-                      </span>
+                      <span
+                        style={{
+                          position: 'absolute',
+                          left: '50%',
+                          top: `${(p.y / 104) * 100}%`,
+                          width: filled ? '0.6875rem' : '0.4375rem',
+                          height: filled ? '0.6875rem' : '0.4375rem',
+                          borderRadius: '50%',
+                          background: filled ? '#6FE3B6' : '#0C100F',
+                          border: `2px solid ${isActive ? '#0C100F' : '#6FE3B6'}`,
+                          boxShadow: filled ? '0 0 0 0.25rem rgba(111, 227, 182, 0.22)' : 'none',
+                          transform: 'translate(-50%, -50%)',
+                          transition: 'all 140ms ease',
+                          pointerEvents: 'none'
+                        }}
+                      />
                     </div>
-                  )}
-                </div>
-              </div>
+                  );
+                })}
 
-              {/* Y-Axis ticks aligned with the 3 horizontal gridlines */}
-              <div
-                aria-hidden="true"
-                dir="ltr"
-                style={{
-                  position: 'relative',
-                  flex: 'none',
-                  width: '3.25rem',
-                  fontSize: 'max(13px, 0.8125rem)',
-                  color: '#9AA8A2',
-                  textAlign: 'left',
-                  userSelect: 'none'
-                }}
-              >
-                <span style={{ position: 'absolute', left: 0, top: `${(18 / 104) * 100}%`, transform: 'translateY(-50%)', whiteSpace: 'nowrap' }}>
-                  {formatEgpValue(analytics.maxSales)}
-                </span>
-                <span style={{ position: 'absolute', left: 0, top: `${(55 / 104) * 100}%`, transform: 'translateY(-50%)', whiteSpace: 'nowrap' }}>
-                  {formatEgpValue(Math.round(analytics.maxSales / 2))}
-                </span>
-                <span style={{ position: 'absolute', left: 0, top: `${(92 / 104) * 100}%`, transform: 'translateY(-50%)', whiteSpace: 'nowrap' }}>
-                  0
-                </span>
+                {activePoint && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: `${Math.min(84, Math.max(16, (activePoint.x / 700) * 100))}%`,
+                      top: `${Math.max(8, (activePoint.y / 104) * 100 - 8)}%`,
+                      transform: 'translate(-50%, -100%)',
+                      background: '#13201C',
+                      border: '1px solid #2A433B',
+                      borderRadius: '0.75rem',
+                      padding: '0.375rem 0.75rem',
+                      boxShadow: '0 0.5rem 1.25rem rgba(0,0,0,0.45)',
+                      pointerEvents: 'none',
+                      whiteSpace: 'nowrap',
+                      zIndex: 5,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.625rem',
+                      fontSize: 'max(13px, 0.8125rem)',
+                      lineHeight: 1.5
+                    }}
+                  >
+                    <span style={{ color: '#9AA8A2', fontWeight: 500 }}>
+                      {activePoint.day.label} {activePoint.day.dateShort}
+                    </span>
+                    <strong style={{ color: '#6FE3B6', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 'max(14px, 0.875rem)' }}>
+                      {formatEgp(activePoint.day.salesPiasters)}
+                    </strong>
+                    <span style={{ color: '#9AA8A2', fontWeight: 400 }}>
+                      {activePoint.day.paidOrderCount} مدفوع
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.625rem' }}>
-              <div dir="rtl" className="st-dash-days-row" style={{ flex: 1 }}>
-                {analytics.days.map((day, idx) => {
-                  const isToday = day.isToday;
-                  return (
-                    <button
-                      key={day.key}
-                      type="button"
-                      className="st-dash-day-btn"
-                      onMouseEnter={() => setHoveredDay(idx)}
-                      onMouseLeave={() => setHoveredDay(null)}
-                      onClick={() => setHoveredDay((cur) => (cur === idx ? null : idx))}
-                      style={{
-                        fontWeight: isToday ? 600 : 400,
-                        color: isToday || hoveredDay === idx ? '#6FE3B6' : '#9AA8A2'
-                      }}
-                    >
-                      {day.label}
-                    </button>
-                  );
-                })}
-              </div>
-              <span aria-hidden="true" style={{ flex: 'none', width: '3.25rem' }} />
+            <div dir="rtl" className="st-dash-days-row">
+              {analytics.days.map((day, idx) => {
+                const isToday = day.isToday;
+                return (
+                  <button
+                    key={day.key}
+                    type="button"
+                    className="st-dash-day-btn"
+                    onMouseEnter={() => setHoveredDay(idx)}
+                    onMouseLeave={() => setHoveredDay(null)}
+                    onClick={() => setHoveredDay((cur) => (cur === idx ? null : idx))}
+                    style={{
+                      fontWeight: isToday ? 600 : 400,
+                      color: isToday || hoveredDay === idx ? '#6FE3B6' : '#9AA8A2'
+                    }}
+                  >
+                    {day.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
