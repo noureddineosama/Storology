@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import StorefrontHeader from '../../../../components/StorefrontHeader.astro';
+import StorefrontFooter from '../../../../components/StorefrontFooter.astro';
 import { ProductPurchaseIsland } from '../../../../features/catalog/ui/ProductPurchaseIsland';
 import { PUBLIC_API_URL, serverApi } from '../../../../shared/api';
 import { formatEgp } from '@storology/ui';
@@ -13,44 +14,81 @@ try {
 } catch {
   Astro.response.status = 404;
 }
+
+const firstVariant = page?.product.variants[0];
+const colors = page ? Array.from(new Set(page.product.variants.map((v) => v.color).filter(Boolean))) : [];
+const isHoodie = (page?.product.slug ?? '').includes('hoodie') || (page?.product.name ?? '').includes('هودي');
+const isKids = (page?.product.slug ?? '').includes('kids') || (page?.product.name ?? '').includes('أطفال');
+const artBg = isHoodie ? '#E6E9F0' : isKids ? '#F3E9E2' : '#E3EEEA';
+const artFill = isHoodie ? '#1D2B45' : isKids ? '#B4531F' : '#0B5D56';
 ---
 {!page ? (
   <BaseLayout title="المنتج غير موجود">
-    <div class="st-sf-container" style="padding: 64px 16px; text-align: center;">
-      <div class="st-card">
-        <h1>المنتج غير موجود (404)</h1>
+    <main class="st-sf-container" style="padding: 64px 24px; text-align: center;">
+      <section class="st-card" style="align-items: center;">
+        <h1 style="font-size: 32px;">المنتج غير موجود (404)</h1>
         <a href={`/s/${slug}`} class="st-btn st-btn-mint">العودة للمتجر</a>
-      </div>
-    </div>
+      </section>
+    </main>
   </BaseLayout>
 ) : (
   <BaseLayout title={`${page.product.name} — ${page.store.name}`}>
-    <StorefrontHeader storeId={page.store.storeId} storeName={page.store.name} slug={page.store.slug} />
+    <StorefrontHeader
+      storeId={page.store.storeId}
+      storeName={page.store.name}
+      slug={page.store.slug}
+      categories={[page.product.category]}
+    />
 
-    <main class="st-sf-container" style="padding-top: 24px; padding-bottom: 48px;">
-      <div style="margin-bottom: 16px; font-size: 14px; color: var(--st-muted);">
-        <a href={`/s/${page.store.slug}`}>{page.store.name}</a> / {page.product.name}
-      </div>
+    <main class="st-sf-container">
+      <p style="color: #5B6964; font-size: 14px;">
+        <a href={`/s/${page.store.slug}`} style="color: #5B6964;">الرئيسية</a> / {page.product.category} / {page.product.name}
+      </p>
 
-      <div class="st-two-col">
-        <div class="st-card" style="padding: 20px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start;">
+        <div style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 14px;">
           {page.product.primaryImageUrl ? (
-            <img
-              src={`${PUBLIC_API_URL}${page.product.primaryImageUrl}`}
-              alt={page.product.name}
-              style="width: 100%; max-height: 460px; object-fit: cover; border-radius: 20px;"
-            />
+            <div style="height: 500px; border-radius: 20px; overflow: hidden; background: #E3EEEA;">
+              <img
+                src={`${PUBLIC_API_URL}${page.product.primaryImageUrl}`}
+                alt={page.product.name}
+                style="width: 100%; height: 100%; object-fit: cover; display: block;"
+              />
+            </div>
           ) : (
-            <div style="height: 360px; border-radius: 20px; background: var(--st-bg); display: grid; place-items: center; color: var(--st-muted); font-size: 18px;">
-              {page.product.name}
+            <div style={`height: 500px; border-radius: 20px; background: ${artBg}; display: flex; align-items: center; justify-content: center;`}>
+              <svg aria-hidden="true" width="410" height="410" style="max-width: 100%; height: auto;" viewBox="0 0 100 104">
+                <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
+                <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill={artFill}></path>
+                <path d="M42 11 Q50 19 58 11 M27 40 L31 27 M73 40 L69 27 M28 87 Q50 91 72 87" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width=".8"></path>
+              </svg>
             </div>
           )}
+
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;">
+            <div style="height: 130px; border-radius: 20px; background: #E3EEEA; display: flex; align-items: center; justify-content: center;">
+              <svg aria-hidden="true" width="106" height="106" style="max-width: 100%; height: auto;" viewBox="0 0 100 104">
+                <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
+                <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill="#0B5D56"></path>
+              </svg>
+            </div>
+            <div style="height: 130px; border-radius: 20px; background: #E6E9F0; display: flex; align-items: center; justify-content: center;">
+              <svg aria-hidden="true" width="106" height="106" style="max-width: 100%; height: auto;" viewBox="0 0 100 104">
+                <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
+                <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill="#1D2B45"></path>
+              </svg>
+            </div>
+            <div style="height: 130px; border-radius: 20px; background: #F3E9E2; display: flex; align-items: center; justify-content: center;">
+              <svg aria-hidden="true" width="106" height="106" style="max-width: 100%; height: auto;" viewBox="0 0 100 104">
+                <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
+                <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill="#B4531F"></path>
+              </svg>
+            </div>
+          </div>
         </div>
 
-        <div class="st-card" style="display: flex; flex-direction: column; gap: 18px;">
-          <span class="st-badge st-badge-neutral" style="width: fit-content;">{page.product.category}</span>
-          <h1>{page.product.name}</h1>
-          {page.product.description && <p style="color: var(--st-muted); margin: 0;">{page.product.description}</p>}
+        <div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 20px;">
+          <h1 style="font-size: 40px;">{page.product.name}</h1>
 
           <ProductPurchaseIsland
             client:load
@@ -59,12 +97,57 @@ try {
             product={page.product}
           />
 
-          <div style="border-top: 1px solid var(--st-border); padding-top: 14px; font-size: 14px; color: var(--st-muted);">
-            <div>الشحن الثابت: <strong>{formatEgp(page.store.flatShippingFeePiasters)}</strong> · {page.store.deliveryEta}</div>
-            {page.store.returnPolicy && <div style="margin-top: 4px;">{page.store.returnPolicy}</div>}
-          </div>
+          <section class="st-card">
+            <div><h2 style="font-size: 20px;">المواصفات</h2></div>
+            <div class="st-kv"><span class="st-kv-label">التصنيف</span><span>{page.product.category}</span></div>
+            {firstVariant && (
+              <div class="st-kv"><span class="st-kv-label">الوزن</span><span>{firstVariant.weightGrams} جم</span></div>
+            )}
+            {colors.length > 0 && (
+              <div class="st-kv"><span class="st-kv-label">الألوان</span><span>{colors.join('، ')}</span></div>
+            )}
+            {firstVariant && (
+              <div class="st-kv"><span class="st-kv-label">SKU</span><span class="ltr">{firstVariant.sku}</span></div>
+            )}
+          </section>
+
+          <section class="st-card">
+            <div><h2 style="font-size: 20px;">الشحن والاسترجاع</h2></div>
+            <div class="st-kv"><span class="st-kv-label">سعر الشحن</span><span>{formatEgp(page.store.flatShippingFeePiasters)}</span></div>
+            <div class="st-kv"><span class="st-kv-label">مدة التوصيل</span><span>{page.store.deliveryEta}</span></div>
+            <div class="st-kv"><span class="st-kv-label">الاسترجاع</span><span>{page.store.returnPolicy || 'استبدال واسترجاع خلال 14 يومًا'}</span></div>
+          </section>
         </div>
       </div>
+
+      <section class="st-card">
+        <div><h2 style="font-size: 20px;">دليل المقاسات</h2></div>
+        <div class="st-table-wrap">
+          <table class="st-table" style="min-width: 380px;">
+            <thead>
+              <tr>
+                <th scope="col" style="width: 34%;">المقاس</th>
+                <th scope="col" style="width: 33%;">عرض الصدر</th>
+                <th scope="col" style="width: 33%;">الطول</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">S</th><td>48 سم</td><td>68 سم</td></tr>
+              <tr><th scope="row">M</th><td>51 سم</td><td>70 سم</td></tr>
+              <tr><th scope="row">L</th><td>54 سم</td><td>72 سم</td></tr>
+              <tr><th scope="row">XL</th><td>57 سم</td><td>74 سم</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
+
+    <StorefrontFooter
+      storeName={page.store.name}
+      tagline={page.store.tagline}
+      governorate={page.store.governorate}
+      contactPhone={page.store.contactPhone}
+      contactEmail={page.store.contactEmail}
+    />
   </BaseLayout>
 )}

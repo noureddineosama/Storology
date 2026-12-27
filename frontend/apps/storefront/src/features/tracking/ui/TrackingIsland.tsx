@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { ApiError, type PublicTrackingDto } from '@storology/api-client';
-import { Button, Card, Field, StatusBadge, Stepper, Timeline, formatEgp, shipmentStatusLabel } from '@storology/ui';
+import { Button, Card, Field, ProductArtwork, Timeline, formatEgp, shipmentStatusLabel } from '@storology/ui';
 import { PUBLIC_API_URL, browserApi } from '../../../shared/api';
 
 const STEPS = ['Created', 'PickedUp', 'InTransit', 'OutForDelivery', 'Delivered'];
@@ -59,7 +59,7 @@ export function TrackingIsland({ slug }: { slug: string }) {
       setToken(res.trackingToken);
       window.history.replaceState({}, '', `/s/${slug}/track?token=${encodeURIComponent(res.trackingToken)}`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'لم نجد طلبًا بهذه البيانات.');
+      setError(err instanceof ApiError ? err.message : 'مفيش طلب بالبيانات دي.');
     } finally {
       setBusy(false);
     }
@@ -67,18 +67,15 @@ export function TrackingIsland({ slug }: { slug: string }) {
 
   if (!token || !tracking) {
     return (
-      <div style={{ maxWidth: 520, margin: '24px auto' }}>
+      <div style={{ maxWidth: 620, width: '100%', margin: '0 auto' }}>
         <Card>
-          <h1 style={{ marginBottom: 8 }}>فين طلبك؟</h1>
-          <p style={{ color: 'var(--st-muted)', marginTop: 0 }}>
-            أدخل رقم الطلب أو رقم التتبع <strong>مع رقم الهاتف</strong> المستخدم في الطلب.
-          </p>
-          {error && <div className="st-alert st-alert-danger" role="alert" style={{ marginBottom: 12 }}>{error}</div>}
-          <form onSubmit={handleLookup} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <Field label="رقم الطلب أو التتبع" ltr value={code} onChange={(e) => setCode(e.target.value)} required placeholder="ST-1001 أو MSH-20261227-0001" />
-            <Field label="رقم الهاتف" ltr value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="01000000000" />
-            <Button type="submit" variant="mint" fullWidth disabled={busy}>
-              {busy ? 'جاري البحث...' : 'اعرض حالة الشحنة ←'}
+          <div><h2 style={{ fontSize: 20 }}>فين طلبك؟</h2></div>
+          <form onSubmit={handleLookup} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <Field label="رقم الطلب أو رقم التتبع" ltr value={code} onChange={(e) => setCode(e.target.value)} required placeholder="ST-1001" />
+            <Field label="رقم الموبايل المسجل في الطلب" ltr value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="01000000000" />
+            {error && <p role="alert" style={{ color: '#8C2317' }}>{error}</p>}
+            <Button type="submit" variant="dark" disabled={busy}>
+              {busy ? 'جاري البحث...' : 'بحث'}
             </Button>
           </form>
         </Card>
@@ -90,61 +87,93 @@ export function TrackingIsland({ slug }: { slug: string }) {
   const activeIndex = Math.max(0, STEPS.indexOf(tracking.shipmentStatus));
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <Card dark>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <StatusBadge label={badge.label} variant={badge.variant} />
-            <h1 className="ltr" style={{ marginTop: 10, color: 'var(--st-mint)' }}>{tracking.trackingNumber}</h1>
-            <div style={{ color: 'var(--st-dark-muted)', marginTop: 4 }}>
-              الطلب <strong className="ltr">{tracking.orderNumber}</strong> · {tracking.carrier}
-            </div>
-          </div>
-          <Button variant="outline" onClick={() => { setToken(null); setTracking(null); }}>بحث عن طلب آخر</Button>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <section style={{ background: '#0A100F', color: '#FFFFFF', borderRadius: 36, padding: 40, display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'space-between', alignItems: 'center' }}>
+        <div>
+          <p style={{ color: '#AEBDB8' }}>الحالة الحالية</p>
+          <h1 style={{ fontSize: 40, color: '#57E3B5' }}>{badge.label}</h1>
         </div>
-      </Card>
+        <div>
+          <p style={{ color: '#AEBDB8' }}>رقم التتبع</p>
+          <strong dir="ltr" style={{ font: "500 24px 'Readex Pro', sans-serif" }}>{tracking.trackingNumber}</strong>
+        </div>
+        <div>
+          <p style={{ color: '#AEBDB8' }}>شركة الشحن</p>
+          <strong style={{ fontSize: 22 }}>{tracking.carrier}</strong>
+        </div>
+      </section>
 
       <Card>
-        <Stepper steps={STEP_LABELS} activeIndex={activeIndex} />
+        <div><h2 style={{ fontSize: 20 }}>مسار الشحنة</h2></div>
+        <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          {STEP_LABELS.map((label, k) => (
+            <li
+              key={label}
+              style={{
+                flex: '1 1 130px',
+                borderTop: `6px solid ${k <= activeIndex ? '#0B6B53' : '#D5DDDA'}`,
+                paddingTop: 12
+              }}
+            >
+              <strong style={{ color: k <= activeIndex ? '#0B1210' : '#5B6964' }}>{label}</strong>
+              <p style={{ color: '#5B6964', fontSize: 13 }}>{k <= activeIndex ? 'تم' : 'لسه'}</p>
+            </li>
+          ))}
+        </ol>
       </Card>
 
       <div className="st-two-col">
-        <Card>
-          <h2 style={{ marginBottom: 12 }}>سجل التحديثات</h2>
-          <Timeline
-            items={tracking.events.map((e) => ({
-              title: e.titleAr,
-              detail: e.descriptionAr,
-              occurredAtUtc: e.occurredAtUtc
-            }))}
-          />
-        </Card>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="st-two-col-main">
           <Card>
-            <h3 style={{ marginBottom: 10 }}>تفاصيل الشحنة</h3>
-            <div style={{ fontSize: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div>المستلم: <strong>{tracking.recipientName}</strong></div>
-              <div>المحافظة: {tracking.governorate}</div>
-              <div>الوزن الإجمالي: {tracking.totalWeightGrams} جم</div>
-              <div>دعم المتجر: <span className="ltr">{tracking.storeContactPhone}</span></div>
-            </div>
+            <div><h2 style={{ fontSize: 20 }}>سجل التحديثات</h2></div>
+            <Timeline
+              items={tracking.events.map((e) => ({
+                title: e.titleAr,
+                detail: e.descriptionAr,
+                occurredAtUtc: e.occurredAtUtc
+              }))}
+            />
+          </Card>
+        </div>
+
+        <aside className="st-two-col-aside">
+          <Card>
+            <div><h2 style={{ fontSize: 20 }}>تفاصيل الشحنة</h2></div>
+            <div className="st-kv"><span className="st-kv-label">شركة الشحن</span><span>{tracking.carrier}</span></div>
+            <div className="st-kv"><span className="st-kv-label">رقم الطلب</span><span className="ltr">{tracking.orderNumber}</span></div>
+            <div className="st-kv"><span className="st-kv-label">الوزن</span><span>{tracking.totalWeightGrams} جم</span></div>
+            <div className="st-kv"><span className="st-kv-label">المستلم</span><span>{tracking.recipientName}</span></div>
+            <div className="st-kv"><span className="st-kv-label">المدينة</span><span>{tracking.governorate}</span></div>
           </Card>
 
           <Card>
-            <h3 style={{ marginBottom: 10 }}>محتويات الطلب</h3>
+            <div><h2 style={{ fontSize: 20 }}>محتوى الطلب</h2></div>
             {tracking.items.map((i, idx) => (
-              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, padding: '6px 0' }}>
-                <span>{i.productName} ({i.variantLabel}) × {i.quantity}</span>
-                <span>{formatEgp(i.lineTotalPiasters)}</span>
+              <div key={idx} style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+                <div style={{ width: 72, flex: 'none' }}>
+                  <ProductArtwork alt={i.productName} hint={i.productName} height={72} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <strong>{i.productName}</strong>
+                  <p style={{ color: '#5B6964', fontSize: 14 }}>{i.variantLabel} · الكمية {i.quantity}</p>
+                </div>
+                <strong style={{ whiteSpace: 'nowrap' }}>{formatEgp(i.lineTotalPiasters)}</strong>
               </div>
             ))}
-            <div style={{ borderTop: '1px solid var(--st-border)', marginTop: 8, paddingTop: 8, display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
-              <span>الإجمالي</span>
+            <div className="st-kv-total">
+              <span>الإجمالي مع الشحن</span>
               <span>{formatEgp(tracking.totalPiasters)}</span>
             </div>
           </Card>
-        </div>
+
+          <Card>
+            <div><h2 style={{ fontSize: 20 }}>محتاج مساعدة؟</h2></div>
+            <p style={{ color: '#5B6964' }}>
+              كلّم المتجر على <span dir="ltr">{tracking.storeContactPhone}</span>
+            </p>
+            <Button variant="outline" onClick={() => { setToken(null); setTracking(null); }}>بحث عن طلب آخر</Button>
+          </Card>
+        </aside>
       </div>
     </div>
   );

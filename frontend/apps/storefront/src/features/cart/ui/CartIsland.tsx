@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, EmptyState, Stepper, formatEgp } from '@storology/ui';
+import { Button, Card, EmptyState, ProductArtwork, Stepper, formatEgp } from '@storology/ui';
 import { type CartItem, readCart, writeCart } from '../../../shared/cart';
 
 export function CartIsland({
@@ -48,16 +48,17 @@ export function CartIsland({
   const total = subtotal + (items.length > 0 ? flatShippingFeePiasters : 0);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Stepper steps={['السلة', 'بيانات الشحن', 'الدفع', 'تأكيد الطلب']} activeIndex={0} />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <Stepper steps={['السلة', 'البيانات والشحن', 'الدفع', 'التأكيد']} activeIndex={0} />
+      <h1 style={{ fontSize: 34 }}>سلة المشتريات</h1>
 
       {items.length === 0 ? (
         <EmptyState
           title="السلة فاضية"
-          description="أضف منتجات من المتجر للبدء في إتمام طلبك."
+          description="لسه ما ضفتش أي منتج."
           action={
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-              <a href={`/s/${slug}`} className="st-btn st-btn-mint">تصفّح المنتجات</a>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <a href={`/s/${slug}`} className="st-btn st-btn-dark">تصفّح المنتجات</a>
               {lastRemoved && (
                 <Button variant="outline" onClick={undoRemove}>تراجع عن الحذف</Button>
               )}
@@ -66,47 +67,44 @@ export function CartIsland({
         />
       ) : (
         <div className="st-two-col">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {items.map((item) => (
-              <Card key={item.variantId}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                  <div>
-                    <h3 style={{ marginBottom: 4 }}>{item.productName}</h3>
-                    <div style={{ fontSize: 13, color: 'var(--st-muted)' }}>{item.variantLabel} · <span className="ltr">{item.sku}</span></div>
-                    <div style={{ fontWeight: 600, marginTop: 6 }}>{formatEgp(item.unitPricePiasters)} للقطعة</div>
+          <div className="st-two-col-main">
+            <Card>
+              <div><h2 style={{ fontSize: 20 }}>المنتجات</h2></div>
+              {items.map((item) => (
+                <div key={item.variantId} style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 16, borderBottom: '1px solid var(--st-border)' }}>
+                  <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+                    <div style={{ width: 72, flex: 'none' }}>
+                      <ProductArtwork imageUrl={item.imageUrl} alt={item.productName} hint={item.productSlug} height={72} />
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <strong>{item.productName}</strong>
+                      <p style={{ color: 'var(--st-muted)', fontSize: 14 }}>
+                        {item.variantLabel} · {formatEgp(item.unitPricePiasters)} للقطعة
+                      </p>
+                    </div>
+                    <strong style={{ whiteSpace: 'nowrap' }}>{formatEgp(item.unitPricePiasters * item.quantity)}</strong>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Button variant="outline" onClick={() => updateQty(item.variantId, -1)} aria-label="تقليل الكمية">−</Button>
-                    <strong style={{ minWidth: 28, textAlign: 'center' }}>{item.quantity}</strong>
-                    <Button variant="outline" onClick={() => updateQty(item.variantId, 1)} aria-label="زيادة الكمية">+</Button>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+                    <Button variant="outline" style={{ padding: '0 20px' }} onClick={() => updateQty(item.variantId, -1)} aria-label="قلل الكمية">−</Button>
+                    <strong>{item.quantity}</strong>
+                    <Button variant="outline" style={{ padding: '0 20px' }} onClick={() => updateQty(item.variantId, 1)} aria-label="زود الكمية">+</Button>
                     <Button variant="danger-soft" onClick={() => removeItem(item.variantId)}>حذف</Button>
                   </div>
                 </div>
-              </Card>
-            ))}
+              ))}
+            </Card>
           </div>
 
-          <Card>
-            <h2 style={{ marginBottom: 16 }}>ملخص الطلب</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>المنتجات</span>
-                <span>{formatEgp(subtotal)}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>الشحن الثابت</span>
-                <span>{formatEgp(flatShippingFeePiasters)}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 20, borderTop: '1px solid var(--st-border)', paddingTop: 12 }}>
-                <span>الإجمالي</span>
-                <span style={{ color: 'var(--st-primary)' }}>{formatEgp(total)}</span>
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20 }}>
-              <a href={`/s/${slug}/checkout`} className="st-btn st-btn-mint st-btn-full">إتمام الشراء ←</a>
+          <aside className="st-two-col-aside">
+            <Card>
+              <div><h2 style={{ fontSize: 20 }}>الملخص</h2></div>
+              <div className="st-kv"><span className="st-kv-label">المنتجات</span><span>{formatEgp(subtotal)}</span></div>
+              <div className="st-kv"><span className="st-kv-label">الشحن</span><span>{formatEgp(flatShippingFeePiasters)}</span></div>
+              <div className="st-kv-total"><span>الإجمالي</span><span>{formatEgp(total)}</span></div>
+              <a href={`/s/${slug}/checkout`} className="st-btn st-btn-mint st-btn-full">إتمام الشراء</a>
               <a href={`/s/${slug}`} className="st-btn st-btn-outline st-btn-full">كمّل تسوّق</a>
-            </div>
-          </Card>
+            </Card>
+          </aside>
         </div>
       )}
     </div>

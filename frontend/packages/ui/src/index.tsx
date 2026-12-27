@@ -5,17 +5,22 @@ export function formatEgp(piasters: number): string {
   return `${major.toLocaleString('en-US', { minimumFractionDigits: major % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })} ج.م`;
 }
 
+export function formatEgpValue(piasters: number): string {
+  const major = piasters / 100;
+  return major.toLocaleString('en-US', { minimumFractionDigits: major % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+}
+
 export function formatSignedEgp(piasters: number): string {
   const sign = piasters >= 0 ? '+' : '−';
   const abs = Math.abs(piasters) / 100;
-  return `${sign}${abs.toFixed(2)} ج.م`;
+  return `${sign}${abs.toFixed(2)}`;
 }
 
 export function formatDateAr(iso: string): string {
   try {
     return new Date(iso).toLocaleString('ar-EG', {
-      day: 'numeric',
-      month: 'short',
+      day: '2-digit',
+      month: '2-digit',
       hour: '2-digit',
       minute: '2-digit'
     });
@@ -31,7 +36,7 @@ export function orderStatusLabel(status: string): { label: string; variant: Badg
     case 'PendingPayment': return { label: 'في انتظار الدفع', variant: 'warning' };
     case 'Confirmed': return { label: 'مؤكد', variant: 'success' };
     case 'Processing': return { label: 'قيد التجهيز', variant: 'warning' };
-    case 'Shipped': return { label: 'تم الشحن', variant: 'neutral' };
+    case 'Shipped': return { label: 'قيد الشحن', variant: 'neutral' };
     case 'Completed': return { label: 'مكتمل', variant: 'success' };
     case 'Cancelled': return { label: 'ملغي', variant: 'danger' };
     default: return { label: status, variant: 'neutral' };
@@ -42,7 +47,7 @@ export function paymentStatusLabel(status: string): { label: string; variant: Ba
   switch (status) {
     case 'Paid': return { label: 'مدفوع', variant: 'success' };
     case 'Failed': return { label: 'فشل الدفع', variant: 'danger' };
-    default: return { label: 'قيد الانتظار', variant: 'warning' };
+    default: return { label: 'في انتظار الدفع', variant: 'warning' };
   }
 }
 
@@ -57,8 +62,82 @@ export function shipmentStatusLabel(status: string): { label: string; variant: B
   }
 }
 
+export type ArtVariant = 'tee-green' | 'hoodie-navy' | 'tee-terra';
+
+export function pickArtVariant(hint?: string | null): ArtVariant {
+  const s = (hint ?? '').toLowerCase();
+  if (s.includes('hoodie') || s.includes('هودي') || s.includes('hd') || s.includes('كحلي') || s.includes('backpack') || s.includes('شنطة')) {
+    return 'hoodie-navy';
+  }
+  if (s.includes('kids') || s.includes('أطفال') || s.includes('kd') || s.includes('mug') || s.includes('مج')) {
+    return 'tee-terra';
+  }
+  return 'tee-green';
+}
+
+export function ProductArtwork({
+  imageUrl,
+  alt,
+  hint,
+  height = 320,
+  radius = 20
+}: {
+  imageUrl?: string | null;
+  alt: string;
+  hint?: string | null;
+  height?: number;
+  radius?: number;
+}) {
+  if (imageUrl) {
+    return (
+      <div style={{ height, borderRadius: radius, overflow: 'hidden', background: '#E3EEEA' }}>
+        <img src={imageUrl} alt={alt} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+      </div>
+    );
+  }
+
+  const variant = pickArtVariant(hint ?? alt);
+  const bg = variant === 'hoodie-navy' ? '#E6E9F0' : variant === 'tee-terra' ? '#F3E9E2' : '#E3EEEA';
+  const fill = variant === 'hoodie-navy' ? '#1D2B45' : variant === 'tee-terra' ? '#B4531F' : '#0B5D56';
+  const svgSize = Math.round(height * 0.82);
+
+  return (
+    <div
+      style={{
+        height,
+        borderRadius: radius,
+        background: bg,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+    >
+      <svg aria-hidden="true" width={svgSize} height={svgSize} style={{ maxWidth: '100%', height: 'auto' }} viewBox="0 0 100 104">
+        <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12" />
+        <path
+          d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z"
+          fill={fill}
+        />
+        <path
+          d="M42 11 Q50 19 58 11 M27 40 L31 27 M73 40 L69 27 M28 87 Q50 91 72 87"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeOpacity=".22"
+          strokeWidth=".8"
+        />
+        {variant === 'hoodie-navy' && (
+          <>
+            <path d="M38 17 Q50 -1 62 17 Q56 27 50 27 Q44 27 38 17 Z" fill="#141F33" />
+            <path d="M36 62 L64 62 L69 78 L31 78 Z" fill="none" stroke="#FFFFFF" strokeOpacity=".18" />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'dark' | 'mint' | 'outline' | 'danger-soft' | 'danger-solid';
+  variant?: 'dark' | 'mint' | 'white' | 'outline' | 'ghost-dark' | 'danger-soft' | 'danger-solid';
   fullWidth?: boolean;
 }
 
@@ -104,25 +183,25 @@ export function StatusBadge({ label, variant = 'neutral' }: { label: string; var
 export function StatTile({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: boolean }) {
   return (
     <div className="st-stat-tile">
-      <div className="st-stat-label">{label}</div>
-      <div className="st-stat-value" style={accent ? { color: 'var(--st-primary)' } : undefined}>{value}</div>
-      {sub && <div className="st-stat-sub">{sub}</div>}
+      <p className="st-stat-label">{label}</p>
+      <strong className="st-stat-value" style={accent ? { color: 'var(--st-primary)' } : undefined}>{value}</strong>
+      {sub && <p className="st-stat-sub">{sub}</p>}
     </div>
   );
 }
 
 export function Stepper({ steps, activeIndex }: { steps: string[]; activeIndex: number }) {
   return (
-    <div className="st-stepper">
+    <ol className="st-stepper">
       {steps.map((label, idx) => {
         const cls = idx < activeIndex ? 'st-step st-step-done' : idx === activeIndex ? 'st-step st-step-active' : 'st-step';
         return (
-          <div key={label} className={cls}>
-            <div>{idx + 1}. {label}</div>
-          </div>
+          <li key={label} className={cls}>
+            {idx + 1}. {label}
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }
 
@@ -134,22 +213,20 @@ export interface TimelineItem {
 
 export function Timeline({ items }: { items: TimelineItem[] }) {
   return (
-    <div className="st-timeline">
+    <ul className="st-timeline">
       {items.map((item, idx) => (
-        <div key={`${item.title}-${idx}`} className="st-timeline-row">
-          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-            <span className="st-timeline-dot" />
-            <div>
-              <div style={{ fontWeight: 600 }}>{item.title}</div>
-              <div style={{ fontSize: 13, color: 'var(--st-muted)' }}>{item.detail}</div>
-            </div>
+        <li key={`${item.title}-${idx}`} className="st-timeline-row">
+          <span aria-hidden="true" className="st-timeline-dot" />
+          <div style={{ flex: 1 }}>
+            <strong>{item.title}</strong>
+            <p style={{ color: 'var(--st-muted)', fontSize: 14 }}>{item.detail}</p>
           </div>
-          <div style={{ fontSize: 13, color: 'var(--st-muted)', whiteSpace: 'nowrap' }}>
+          <span style={{ color: 'var(--st-muted)', fontSize: 13, whiteSpace: 'nowrap' }}>
             {formatDateAr(item.occurredAtUtc)}
-          </div>
-        </div>
+          </span>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -164,10 +241,10 @@ export function EmptyState({
 }) {
   return (
     <Card>
-      <div style={{ textAlign: 'center', padding: '24px 8px', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
-        <h2>{title}</h2>
-        <p style={{ color: 'var(--st-muted)', margin: 0 }}>{description}</p>
-        {action && <div style={{ marginTop: 8 }}>{action}</div>}
+      <div style={{ textAlign: 'center', padding: '24px 8px', display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
+        <h2 style={{ fontSize: 22 }}>{title}</h2>
+        <p style={{ color: 'var(--st-muted)' }}>{description}</p>
+        {action && <div style={{ marginTop: 6 }}>{action}</div>}
       </div>
     </Card>
   );

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiError } from '@storology/api-client';
-import { Button, Card, Field, StatusBadge } from '@storology/ui';
-import { api } from '../../../shared/api';
+import { Button, Field } from '@storology/ui';
+import { api, STOREFRONT_BASE_URL } from '../../../shared/api';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -28,10 +28,10 @@ export function LoginPage() {
       } else {
         await api.register({ fullName, email, password });
         setStep('otp');
-        setInfo('تم إرسال كود تحقق من 6 أرقام إلى بريدك الإلكتروني (تحقق من Mailpit في وضع التطوير على المنفذ 8025).');
+        setInfo('بعتنا كود من 6 أرقام إلى بريدك (وفي وضع التطوير بيظهر في console السيرفر).');
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'حدث خطأ غير متوقع.');
+      setError(err instanceof ApiError ? err.message : 'راجع البيانات: بريد صحيح وكلمة سر 8 خانات على الأقل.');
     } finally {
       setBusy(false);
     }
@@ -45,7 +45,7 @@ export function LoginPage() {
       const res = await api.verifyEmail({ email, code });
       navigate(res.storeId ? '/dashboard' : '/setup', { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'كود التحقق غير صحيح.');
+      setError(err instanceof ApiError ? err.message : 'الكود لازم يكون 6 أرقام صحيحة.');
     } finally {
       setBusy(false);
     }
@@ -63,76 +63,98 @@ export function LoginPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, padding: 16, maxWidth: 1120, margin: '0 auto', alignItems: 'center' }}>
-      <Card dark>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: '16px 8px' }}>
-          <div className="st-heading ltr" style={{ fontSize: 32 }}>
-            Storology<span style={{ color: 'var(--st-mint)' }}>.</span>
-          </div>
-          <h1 style={{ fontSize: 36, lineHeight: 1.3 }}>ابدأ متجرك الإلكتروني في دقائق بعمولة 1% فقط</h1>
-          <p style={{ color: 'var(--st-dark-muted)', margin: 0 }}>
-            بلا اشتراك شهري. أنشئ متجرك، أضف منتجاتك، استقبل مدفوعات البطاقات، وتابع شحناتك وعمولاتك من لوحة واحدة.
-          </p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <StatusBadge label="عمولة 1% فقط" variant="success" />
-            <StatusBadge label="متجر عربي سريع" variant="neutral" />
-            <StatusBadge label="تتبع لحظي" variant="warning" />
-          </div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, padding: 12, minHeight: '100vh', background: '#F6F7F7' }}>
+      <div
+        style={{
+          flex: '1 1 420px',
+          background: '#0A100F',
+          color: '#FFFFFF',
+          borderRadius: 32,
+          padding: 48,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          gap: 40
+        }}
+      >
+        <a
+          href={STOREFRONT_BASE_URL}
+          dir="ltr"
+          style={{ color: '#FFFFFF', font: "600 24px 'Readex Pro', sans-serif", textAlign: 'right' }}
+        >
+          Storology<span style={{ color: '#57E3B5' }}>.</span>
+        </a>
+        <div>
+          <h2 style={{ fontSize: 40, lineHeight: 1.4 }}>
+            متجرك يبدأ<br />من هنا.
+          </h2>
+          <p style={{ color: '#AEBDB8', marginTop: 10 }}>من غير اشتراك شهري. بتدفع لما تبيع.</p>
         </div>
-      </Card>
+        <p style={{ color: '#AEBDB8', fontSize: 14 }}>متجر · منتجات · دفع · شحن</p>
+      </div>
 
-      <Card>
-        {step === 'form' ? (
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Button type="button" variant={mode === 'login' ? 'dark' : 'outline'} onClick={() => { setMode('login'); setError(null); }}>
-                تسجيل الدخول
-              </Button>
-              <Button type="button" variant={mode === 'signup' ? 'dark' : 'outline'} onClick={() => { setMode('signup'); setEmail(''); setPassword(''); setError(null); }}>
-                إنشاء حساب تاجر
-              </Button>
-            </div>
+      <main style={{ flex: '1 1 420px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px' }}>
+        <div style={{ width: '100%', maxWidth: 440, display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {step === 'form' ? (
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <h1 style={{ fontSize: 32 }}>{mode === 'signup' ? 'إنشاء حساب تاجر' : 'تسجيل الدخول'}</h1>
 
-            <h2>{mode === 'login' ? 'أهلًا بعودتك' : 'أنشئ حساب التاجر'}</h2>
-            {error && <div className="st-alert st-alert-danger" role="alert">{error}</div>}
-            {info && <div className="st-alert st-alert-success">{info}</div>}
-
-            {mode === 'signup' && (
-              <Field label="الاسم بالكامل" value={fullName} onChange={(e) => setFullName(e.target.value)} required placeholder="مثال: مينا عازر" />
-            )}
-            <Field label="البريد الإلكتروني" type="email" ltr value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <Field label="كلمة المرور (8 أحرف على الأقل)" type="password" ltr value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
-
-            <Button type="submit" variant="mint" fullWidth disabled={busy}>
-              {busy ? 'جاري المعالجة...' : mode === 'login' ? 'دخول للوحة التاجر' : 'إنشاء الحساب وإرسال كود التحقق'}
-            </Button>
-
-            {mode === 'login' && (
-              <div style={{ fontSize: 13, color: 'var(--st-muted)', background: 'var(--st-bg)', padding: 12, borderRadius: 12 }}>
-                حسابات تجريبية جاهزة:<br />
-                <span className="ltr">mina@baytelqotn.test / Storology123!</span> (بيت القطن)<br />
-                <span className="ltr">demo@storology.test / Storology123!</span> (متجر ديمو)
+              <div style={{ display: 'flex', gap: 10 }}>
+                <Button
+                  type="button"
+                  variant={mode === 'signup' ? 'dark' : 'outline'}
+                  onClick={() => { setMode('signup'); setEmail(''); setPassword(''); setError(null); }}
+                >
+                  حساب جديد
+                </Button>
+                <Button
+                  type="button"
+                  variant={mode === 'login' ? 'dark' : 'outline'}
+                  onClick={() => { setMode('login'); setError(null); }}
+                >
+                  دخول
+                </Button>
               </div>
-            )}
-          </form>
-        ) : (
-          <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <h2>تأكيد البريد الإلكتروني</h2>
-            <p style={{ color: 'var(--st-muted)', margin: 0 }}>أدخل كود التحقق المكون من 6 أرقام المرسل إلى <strong className="ltr">{email}</strong>.</p>
-            {error && <div className="st-alert st-alert-danger" role="alert">{error}</div>}
-            {info && <div className="st-alert st-alert-success">{info}</div>}
 
-            <Field label="كود التحقق (6 أرقام)" ltr value={code} onChange={(e) => setCode(e.target.value)} pattern="[0-9]{6}" maxLength={6} required placeholder="123456" />
-            <Button type="submit" variant="mint" fullWidth disabled={busy}>
-              {busy ? 'جاري التحقق...' : 'تأكيد الكود والدخول'}
-            </Button>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-              <Button type="button" variant="outline" onClick={handleResend}>إعادة إرسال الكود</Button>
-              <Button type="button" variant="outline" onClick={() => setStep('form')}>رجوع</Button>
-            </div>
-          </form>
-        )}
-      </Card>
+              {mode === 'signup' && (
+                <Field label="اسمك" value={fullName} onChange={(e) => setFullName(e.target.value)} required placeholder="مثال: مينا عازر" />
+              )}
+              <Field label="البريد الإلكتروني" type="email" ltr value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <Field label="كلمة السر (8 خانات على الأقل)" type="password" ltr value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+
+              {error && <p role="alert" style={{ color: '#8C2317' }}>{error}</p>}
+              {info && <p style={{ color: '#0A5A43' }}>{info}</p>}
+
+              <Button type="submit" variant="dark" disabled={busy}>
+                {busy ? 'جاري المعالجة...' : mode === 'signup' ? 'إنشاء الحساب' : 'دخول'}
+              </Button>
+
+              {mode === 'login' && (
+                <div style={{ fontSize: 13, color: '#5B6964', background: '#FFFFFF', border: '1px solid #E4E9E7', padding: 14, borderRadius: 16 }}>
+                  <strong>حسابات تجريبية جاهزة:</strong><br />
+                  <span className="ltr">mina@baytelqotn.test / Storology123!</span> (بيت القطن)<br />
+                  <span className="ltr">demo@storology.test / Storology123!</span> (متجر ديمو)
+                </div>
+              )}
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <h1 style={{ fontSize: 32 }}>أكّد بريدك</h1>
+              <p style={{ color: '#5B6964' }}>بعتنا كود من 6 أرقام إلى <strong className="ltr">{email}</strong>.</p>
+              <Field label="كود التأكيد" ltr value={code} onChange={(e) => setCode(e.target.value)} pattern="[0-9]{6}" maxLength={6} required placeholder="123456" />
+              {error && <p role="alert" style={{ color: '#8C2317' }}>{error}</p>}
+              {info && <p style={{ color: '#0A5A43' }}>{info}</p>}
+              <Button type="submit" variant="dark" disabled={busy}>
+                {busy ? 'جاري التحقق...' : 'تأكيد'}
+              </Button>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <Button type="button" variant="outline" onClick={handleResend}>إعادة إرسال الكود</Button>
+                <Button type="button" variant="outline" onClick={() => setStep('form')}>رجوع</Button>
+              </div>
+            </form>
+          )}
+        </div>
+      </main>
     </div>
   );
 }

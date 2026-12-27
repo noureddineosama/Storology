@@ -5,18 +5,46 @@ interface Props {
   storeId: string;
   storeName: string;
   slug: string;
+  categories?: string[];
+  rightLabel?: string;
+  rightBadge?: string;
 }
-const { storeId, storeName, slug } = Astro.props;
+const { storeId, storeName, slug, categories = [], rightLabel, rightBadge } = Astro.props;
+const uniqueCategories = Array.from(new Set(categories)).slice(0, 4);
 ---
 <header class="st-sf-header">
-  <div class="st-sf-container st-sf-header-inner">
-    <a href={`/s/${slug}`} class="st-heading" style="font-size: 22px; color: var(--st-ink); font-weight: 600;">
+  <div class="st-sf-header-inner">
+    <a href={`/s/${slug}`} style="font: 600 24px 'Readex Pro', sans-serif; color: #0B1210;">
       {storeName}
     </a>
-    <nav style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-      <a href={`/s/${slug}`} style="font-weight: 500;">المنتجات</a>
-      <a href={`/s/${slug}/track`} style="font-weight: 600; color: var(--st-primary);">تتبّع طلبك</a>
-      <CartBadgeIsland client:load storeId={storeId} slug={slug} />
+    <nav class="st-sf-nav">
+      <a href={`/s/${slug}`}>الرئيسية</a>
+      {uniqueCategories.map((cat) => (
+        <a href={`/s/${slug}#catalog`}>{cat}</a>
+      ))}
+      <a href={`/s/${slug}/track`} class="st-sf-track">تتبّع طلبك</a>
     </nav>
+    {rightBadge ? (
+      <span class="st-badge st-badge-warning">{rightBadge}</span>
+    ) : rightLabel ? (
+      <span style="color: #0B1210; font-weight: 500;">{rightLabel}</span>
+    ) : (
+      <CartBadgeIsland client:load storeId={storeId} slug={slug} />
+    )}
+    <details class="st-nav-m">
+      <summary aria-label="القائمة">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1210" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </summary>
+      <div>
+        <a href={`/s/${slug}`}>الرئيسية</a>
+        {uniqueCategories.map((cat) => (
+          <a href={`/s/${slug}#catalog`}>{cat}</a>
+        ))}
+        <a href={`/s/${slug}/track`}>تتبّع طلبك</a>
+        <a href={`/s/${slug}/cart`}>السلة</a>
+      </div>
+    </details>
   </div>
 </header>

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Card, EmptyState, StatTile, StatusBadge, formatDateAr, formatEgp, formatSignedEgp } from '@storology/ui';
+import { Card, EmptyState, StatTile, formatDateAr, formatEgpValue, formatSignedEgp } from '@storology/ui';
 import { api } from '../../../shared/api';
 
 export function WalletPage() {
@@ -8,53 +8,48 @@ export function WalletPage() {
     queryFn: () => api.getWallet()
   });
 
-  if (isLoading) return <div>جاري تحميل المحفظة...</div>;
+  if (isLoading) return <div style={{ color: '#5B6964' }}>جاري تحميل المحفظة...</div>;
   if (isError || !data) return <div className="st-alert st-alert-danger">تعذر تحميل بيانات المحفظة.</div>;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1>محفظة التاجر والعمولات</h1>
-        <p style={{ color: 'var(--st-muted)', margin: 0 }}>سجل شفاف لرصيدك التجريبي وعمولة 1% المخصومة على كل طلب مؤكد.</p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div style={{ paddingBottom: 6 }}>
+        <h1 style={{ fontSize: 36, fontWeight: 500 }}>المحفظة</h1>
+        <p style={{ color: '#5B6964', fontSize: 17 }}>عمولة المنصة بتتخصم من هنا مع كل طلب.</p>
       </div>
 
       <div className="st-stat-grid">
-        <StatTile label="الرصيد الحالي" value={formatEgp(data.currentBalancePiasters)} accent />
-        <StatTile label="إجمالي العمولات" value={formatEgp(data.totalCommissionsPiasters)} />
-        <StatTile label="نسبة العمولة" value={`${data.commissionRatePercent}%`} sub="متجر عادي (بلا اشتراك شهري)" />
+        <StatTile label="الرصيد الحالي" value={formatEgpValue(data.currentBalancePiasters)} sub="ج.م" />
+        <StatTile label="إجمالي العمولات" value={formatEgpValue(data.totalCommissionsPiasters)} sub="ج.م" />
+        <StatTile label="نسبة العمولة" value={`${data.commissionRatePercent}%`} sub="متجر عادي" />
       </div>
 
       <Card>
-        <h2 style={{ marginBottom: 16 }}>سجل الحركات المالية</h2>
+        <div><h2 style={{ fontSize: 20 }}>حركة المحفظة</h2></div>
         {data.entries.length === 0 ? (
           <EmptyState title="لا توجد حركات بعد" description="ستظهر هنا كل حركة رصيد أو عمولة 1% على طلباتك." />
         ) : (
           <div className="st-table-wrap">
-            <table className="st-table">
+            <table className="st-table" style={{ minWidth: 520 }}>
               <thead>
                 <tr>
-                  <th>العملية</th>
-                  <th>النوع</th>
-                  <th>التاريخ</th>
-                  <th>المبلغ</th>
-                  <th>الرصيد بعد العملية</th>
+                  <th scope="col" style={{ width: '40%' }}>العملية</th>
+                  <th scope="col" style={{ width: '20%' }}>التاريخ</th>
+                  <th scope="col" style={{ width: '20%' }}>المبلغ</th>
+                  <th scope="col" style={{ width: '20%' }}>الرصيد</th>
                 </tr>
               </thead>
               <tbody>
                 {data.entries.map((e) => (
                   <tr key={e.entryId}>
-                    <td style={{ fontWeight: 500 }}>{e.descriptionAr}</td>
+                    <th scope="row">{e.descriptionAr}</th>
+                    <td style={{ color: '#5B6964' }}>{formatDateAr(e.createdAtUtc)}</td>
                     <td>
-                      <StatusBadge
-                        label={e.entryType === 'SeedCredit' ? 'رصيد مبدئي' : 'عمولة طلب'}
-                        variant={e.entryType === 'SeedCredit' ? 'success' : 'neutral'}
-                      />
+                      <span dir="ltr" style={{ fontWeight: 600, color: e.amountPiasters >= 0 ? '#0B6B53' : '#8C2317' }}>
+                        {formatSignedEgp(e.amountPiasters)}
+                      </span>
                     </td>
-                    <td style={{ fontSize: 13, color: 'var(--st-muted)' }}>{formatDateAr(e.createdAtUtc)}</td>
-                    <td className="ltr" style={{ fontWeight: 600, color: e.amountPiasters >= 0 ? 'var(--st-primary)' : 'var(--st-danger-fg)' }}>
-                      {formatSignedEgp(e.amountPiasters)}
-                    </td>
-                    <td style={{ fontWeight: 600 }}>{formatEgp(e.balanceAfterPiasters)}</td>
+                    <td>{formatEgpValue(e.balanceAfterPiasters)}</td>
                   </tr>
                 ))}
               </tbody>

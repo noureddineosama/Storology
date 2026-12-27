@@ -1,0 +1,29 @@
+---
+interface Props {
+  storeName: string;
+  tagline?: string | null;
+  governorate?: string | null;
+  contactPhone?: string | null;
+  contactEmail?: string | null;
+}
+const { storeName, tagline, governorate, contactPhone, contactEmail } = Astro.props;
+---
+<footer class="st-footer">
+  <div class="st-footer-inner">
+    <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px;">
+      <strong style="color: #FFFFFF;">{storeName}</strong>
+      <span>{tagline || 'متجر إلكتروني على Storology'}</span>
+      <span>{governorate || 'القاهرة'}</span>
+    </div>
+    <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px;">
+      <strong style="color: #FFFFFF;">خدمة العملاء</strong>
+      <span class="ltr" style="text-align: right;">{contactPhone || '010 0000 0000'}</span>
+      <span class="ltr" style="text-align: right;">{contactEmail || 'help@storology.local'}</span>
+    </div>
+    <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px;">
+      <strong style="color: #FFFFFF;">السياسات</strong>
+      <span>الاستبدال والاسترجاع</span>
+      <span>الخصوصية</span>
+    </div>
+  </div>
+</footer>

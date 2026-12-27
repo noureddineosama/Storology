@@ -19,7 +19,7 @@ export function CartBadgeIsland({ storeId, slug }: { storeId: string; slug: stri
   }, [storeId]);
 
   return (
-    <a href={`/s/${slug}/cart`} className="st-btn st-btn-dark" style={{ minHeight: 42, padding: '0 20px', fontSize: 14 }}>
+    <a href={`/s/${slug}/cart`} className="st-btn st-btn-outline">
       السلة ({count})
     </a>
   );
