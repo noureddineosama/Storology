@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { api, STOREFRONT_BASE_URL } from '../shared/api';
 import { ProfileAvatarButton } from '../shared/ProfileAvatarButton';
 import { useMerchantRealtime } from '../shared/useMerchantRealtime';
@@ -8,7 +8,6 @@ import { useMerchantRealtime } from '../shared/useMerchantRealtime';
 export function MerchantLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const queryClient = useQueryClient();
 
   const [hovered, setHovered] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -58,12 +57,6 @@ export function MerchantLayout() {
     navigate('/login', { replace: true });
     return null;
   }
-
-  const handleLogout = async () => {
-    await api.logout();
-    queryClient.clear();
-    navigate('/login', { replace: true });
-  };
 
   return (
     <div className="st-merchant-shell">
@@ -189,20 +182,6 @@ export function MerchantLayout() {
             </svg>
             <span className="st-sidebar-label">الإعدادات</span>
           </NavLink>
-
-          {(!collapsed || mobileOpen) && <div className="st-sidebar-user" style={{ fontSize: '0.8125rem', color: '#55645E', padding: '0 0.375rem' }}>{me.fullName}</div>}
-          <button
-            type="button"
-            onClick={handleLogout}
-            title="تسجيل الخروج"
-            className="st-btn st-btn-ghost-dark st-btn-full st-sidebar-logout"
-            style={{ minHeight: '2.75rem', padding: collapsed && !mobileOpen ? 0 : '0 1.25rem', fontSize: '0.875rem' }}
-          >
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
-              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
-            </svg>
-            <span className="st-sidebar-label">تسجيل الخروج</span>
-          </button>
         </div>
       </nav>
 
