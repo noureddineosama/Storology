@@ -1,15 +1,14 @@
-﻿using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
+using Storology.Application.Common.Interfaces;
 using Storology.Domain.Primitives;
 using Wolverine.EntityFrameworkCore;
 
-namespace Storology.Infrastructure.Persistence;
+namespace Storology.Infrastructure.Persistence.Outbox;
 
 /// <summary>
-/// Single owner of transactional commit and Wolverine EF Core Outbox dispatch.
-/// Domain entity changes and outgoing outbox messages commit together in one PostgreSQL transaction.
+/// Transactional Outbox + Unit of Work implementation backed by Wolverine EF Core Outbox.
+/// Domain entity changes and outgoing domain/integration events commit atomically in one PostgreSQL transaction.
 /// </summary>
-public sealed class WolverineUnitOfWork(IDbContextOutbox<StorologyDbContext> outbox) : IUnitOfWork
+public sealed class WolverineOutboxUnitOfWork(IDbContextOutbox<StorologyDbContext> outbox) : IUnitOfWork
 {
     public async Task PublishAsync<TMessage>(TMessage message, CancellationToken ct = default)
         where TMessage : class

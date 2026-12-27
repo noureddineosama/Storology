@@ -16,6 +16,9 @@ using Storology.Infrastructure.BackgroundJobs;
 using Storology.Infrastructure.Options;
 using Storology.Infrastructure.Payments;
 using Storology.Infrastructure.Persistence;
+using Storology.Infrastructure.Persistence.Inbox;
+using Storology.Infrastructure.Persistence.Outbox;
+using Storology.Infrastructure.Persistence.Repositories;
 using Storology.Infrastructure.Services;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
@@ -86,9 +89,9 @@ public static class DependencyInjection
         services.AddSingleton<ITrackingTokenService, HmacTrackingTokenService>();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<IIdentityAuthService, IdentityAuthService>();
-        services.AddScoped<IUnitOfWork, WolverineUnitOfWork>();
+        services.AddScoped<IUnitOfWork, WolverineOutboxUnitOfWork>();
 
-        // Repositories
+        // Repositories (1 per aggregate root)
         services.AddScoped<IMerchantRepository, MerchantRepository>();
         services.AddScoped<IStoreRepository, StoreRepository>();
         services.AddScoped<IStorePaymentSettingsRepository, StorePaymentSettingsRepository>();
@@ -97,10 +100,12 @@ public static class DependencyInjection
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IPaymentAttemptRepository, PaymentAttemptRepository>();
-        services.AddScoped<IPaymentCallbackRepository, PaymentCallbackRepository>();
         services.AddScoped<IShipmentRepository, ShipmentRepository>();
         services.AddScoped<IStoreWalletRepository, StoreWalletRepository>();
         services.AddScoped<IIdempotencyRepository, IdempotencyRepository>();
+
+        // Idempotent Inbox for external payment callbacks
+        services.AddScoped<IPaymentCallbackRepository, PaymentCallbackInboxRepository>();
 
         // Query services
         services.AddScoped<IMerchantIdentityQueryService, MerchantIdentityQueryService>();
@@ -144,6 +149,7 @@ public static class DependencyInjection
             opts.UseEntityFrameworkCoreTransactions();
             opts.UseFluentValidation();
             opts.Policies.UseDurableLocalQueues();
+            opts.Policies.UseDurableOutboxOnAllSendingEndpoints();
         });
 
         return hostBuilder;
