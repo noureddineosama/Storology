@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
 import { api } from '../../../shared/api';
+import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 
 export function PaymentsPage() {
   const queryClient = useQueryClient();
@@ -93,18 +94,21 @@ export function PaymentsPage() {
             فعّل الدفع بالبطاقات واضبط مفاتيح Paymob Test Mode (الأسرار تُشفَّر في الخادم).
           </p>
         </div>
-        <span
-          style={{
-            padding: '10px 16px',
-            borderRadius: 22,
-            background: '#fdf0cf',
-            color: '#6e4c00',
-            fontSize: 13,
-            fontWeight: 600
-          }}
-        >
-          وضع الاختبار
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span
+            style={{
+              padding: '10px 16px',
+              borderRadius: 22,
+              background: '#fdf0cf',
+              color: '#6e4c00',
+              fontSize: 13,
+              fontWeight: 600
+            }}
+          >
+            وضع الاختبار
+          </span>
+          <ProfileAvatarButton />
+        </div>
       </header>
 
       {error && (

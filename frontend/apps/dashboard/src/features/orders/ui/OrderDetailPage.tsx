@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, PageHeader, StatTile, StatusBadge, Timeline, formatEgp, orderStatusLabel, paymentStatusLabel, shipmentStatusLabel } from '@storology/ui';
 import { api } from '../../../shared/api';
+import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 
 export function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>();
@@ -45,7 +46,7 @@ export function OrderDetailPage() {
         }
         subtitle="تفاصيل المنتجات، حالة الدفع والشحن، وسجل تحديثات الطلب."
         actions={
-          <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             {order.orderStatus === 'Confirmed' && (
               <Button variant="mint" onClick={() => prepareMutation.mutate()} disabled={prepareMutation.isPending}>
                 بدء التجهيز
@@ -55,7 +56,8 @@ export function OrderDetailPage() {
               <Link to="/shipping" className="st-btn st-btn-dark">فتح محاكي الشحن</Link>
             )}
             <Link to="/dashboard" className="st-btn st-btn-outline">العودة للطلبات</Link>
-          </>
+            <ProfileAvatarButton />
+          </div>
         }
       />
 

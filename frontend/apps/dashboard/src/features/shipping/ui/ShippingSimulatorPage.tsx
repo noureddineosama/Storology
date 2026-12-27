@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../../shared/api';
+import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 
 const STEPS = ['Created', 'PickedUp', 'InTransit', 'OutForDelivery', 'Delivered'] as const;
 const STEP_LABELS = ['تم إنشاء الشحنة', 'استلمتها شركة الشحن', 'في الطريق', 'خرجت للتسليم', 'تم التسليم'] as const;
@@ -79,18 +80,21 @@ export function ShippingSimulatorPage() {
             حرّك شحنات متجرك خطوة بخطوة. عند الوصول إلى «تم التسليم» يكتمل الطلب تلقائيًا.
           </p>
         </div>
-        <span
-          style={{
-            padding: '10px 16px',
-            borderRadius: 22,
-            background: '#fdf0cf',
-            color: '#6e4c00',
-            fontSize: 13,
-            fontWeight: 600
-          }}
-        >
-          Development Only
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span
+            style={{
+              padding: '10px 16px',
+              borderRadius: 22,
+              background: '#fdf0cf',
+              color: '#6e4c00',
+              fontSize: 13,
+              fontWeight: 600
+            }}
+          >
+            Development Only
+          </span>
+          <ProfileAvatarButton />
+        </div>
       </header>
 
       {/* 4 Filter KPI Tabs */}

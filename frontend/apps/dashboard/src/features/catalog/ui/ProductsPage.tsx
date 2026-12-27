@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { formatEgp } from '@storology/ui';
 import { API_BASE_URL, api } from '../../../shared/api';
+import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 import { ProductAddModal } from './ProductAddModal';
 import { ProductEditModal } from './ProductEditModal';
 
@@ -112,7 +113,7 @@ export function ProductsPage() {
             أضف منتجاتك ومتغيراتها وأسعارها وكميات المخزون.
           </p>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
@@ -147,6 +148,7 @@ export function ProductsPage() {
           >
             التالي: وسائل الدفع ←
           </button>
+          <ProfileAvatarButton />
         </div>
       </header>
 
