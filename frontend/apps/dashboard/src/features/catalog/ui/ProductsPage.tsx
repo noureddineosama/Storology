@@ -13,6 +13,8 @@ export function ProductsPage() {
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [name, setName] = useState('');
   const [category, setCategory] = useState('تيشيرتات');
   const [description, setDescription] = useState('');
@@ -37,9 +39,22 @@ export function ProductsPage() {
   }, [showAddModal]);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['products', search, statusFilter],
-    queryFn: () => api.listProducts({ search: search || undefined, status: statusFilter || undefined })
+    queryKey: ['products', search, statusFilter, page, pageSize],
+    queryFn: () =>
+      api.listProducts({
+        search: search || undefined,
+        status: statusFilter || undefined,
+        page,
+        pageSize
+      })
   });
+
+  const pagination = data?.pagination;
+  const totalCount = pagination?.totalCount ?? data?.items.length ?? 0;
+  const totalPages = Math.max(1, pagination?.totalPages ?? 1);
+  const currentPage = Math.min(page, totalPages);
+  const rangeStart = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const rangeEnd = Math.min(currentPage * pageSize, totalCount);
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -117,13 +132,47 @@ export function ProductsPage() {
       </div>
 
       <Card>
-        <div style={{ display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
-          <input className="st-input" style={{ maxWidth: 280 }} placeholder="ابحث بالاسم أو SKU..." value={search} onChange={(e) => setSearch(e.target.value)} />
-          <select className="st-select" style={{ maxWidth: 200 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">كل الحالات</option>
-            <option value="published">منشور</option>
-            <option value="draft">مسودة</option>
-            <option value="out_of_stock">نفد المخزون</option>
+        <div style={{ display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', flex: 1 }}>
+            <input
+              className="st-input"
+              style={{ maxWidth: 280 }}
+              placeholder="ابحث بالاسم أو SKU..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+            <select
+              className="st-select"
+              style={{ maxWidth: 200 }}
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">كل الحالات</option>
+              <option value="published">منشور</option>
+              <option value="draft">مسودة</option>
+              <option value="out_of_stock">نفد المخزون</option>
+            </select>
+          </div>
+
+          <select
+            aria-label="عدد العناصر في الصفحة"
+            className="st-select"
+            style={{ width: 'auto', minWidth: 120 }}
+            value={pageSize}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setPage(1);
+            }}
+          >
+            <option value={5}>5 / صفحة</option>
+            <option value={10}>10 / صفحة</option>
+            <option value={20}>20 / صفحة</option>
           </select>
         </div>
 
@@ -197,6 +246,56 @@ export function ProductsPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {!isLoading && data && totalCount > 0 && (
+          <div className="st-dash-orders-footer" style={{ paddingTop: 14, borderTop: '1px solid #EEF1F0', marginTop: 8 }}>
+            <span>
+              عرض {rangeStart}–{rangeEnd} من {totalCount} منتج
+            </span>
+            <div className="st-dash-pagination">
+              <button
+                type="button"
+                className="st-dash-page-btn"
+                disabled={currentPage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                style={{
+                  background: '#F3F5F4',
+                  color: currentPage <= 1 ? '#B5C0BC' : '#0B1210',
+                  cursor: currentPage <= 1 ? 'not-allowed' : 'pointer'
+                }}
+              >
+                السابق
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  className="st-dash-page-num"
+                  onClick={() => setPage(n)}
+                  style={{
+                    background: n === currentPage ? '#0A100F' : '#F3F5F4',
+                    color: n === currentPage ? '#FFFFFF' : '#5B6964'
+                  }}
+                >
+                  {n}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="st-dash-page-btn"
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                style={{
+                  background: '#F3F5F4',
+                  color: currentPage >= totalPages ? '#B5C0BC' : '#0B1210',
+                  cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer'
+                }}
+              >
+                التالي
+              </button>
+            </div>
           </div>
         )}
       </Card>
