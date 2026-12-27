@@ -8,23 +8,149 @@ import { DASHBOARD_URL } from '../shared/api';
       scroll-behavior: smooth;
     }
 
+    .lp-root {
+      background: #EEF2F0;
+      color: #0C100F;
+      min-height: 100vh;
+      font-family: 'Alexandria', system-ui, -apple-system, sans-serif;
+      font-synthesis: none;
+    }
+
+    /* Sticky frosted topbar */
+    .lp-topbar-wrap {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px 0;
+    }
+
+    .lp-topbar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid #DDE7E2;
+      border-radius: 99px;
+      padding: 10px 14px 10px 14px;
+      padding-inline: 24px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 14px 32px -24px rgba(11, 107, 79, 0.22);
+    }
+
+    .lp-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      font-size: 14.5px;
+      font-weight: 500;
+    }
+
+    .lp-nav-link {
+      position: relative;
+      color: #55645E;
+      padding: 6px 0;
+      text-decoration: none;
+      transition: color 260ms ease;
+    }
+
+    .lp-nav-link::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: #0B6B4F;
+      border-radius: 99px;
+      transition: width 320ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    .lp-nav-link:hover {
+      color: #0B6B4F;
+    }
+
+    .lp-nav-link:hover::after {
+      width: 100%;
+    }
+
+    .lp-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 24px;
+      border-radius: 99px;
+      background: #0B6B4F;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      box-shadow: 0 12px 26px -14px rgba(11, 107, 79, 0.55);
+      transition: background-color 280ms ease, transform 280ms ease, box-shadow 280ms ease;
+    }
+
+    .lp-btn-primary:hover {
+      background: #095840;
+      color: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow: 0 18px 32px -14px rgba(11, 107, 79, 0.65);
+    }
+
+    .lp-btn-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: 99px;
+      background: #FFFFFF;
+      color: #0C100F;
+      font-size: 14.5px;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1.5px solid #D5E3DD;
+      transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease, transform 280ms ease;
+    }
+
+    .lp-btn-soft:hover {
+      background: #F2FAF6;
+      border-color: #0B6B4F;
+      color: #0B6B4F;
+      transform: translateY(-2px);
+    }
+
+    /* Hero Card */
+    .lp-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
     .lp-hero-shell {
       position: relative;
       overflow: hidden;
-      background: #0A100F;
-      color: #FFFFFF;
-      margin: 12px;
+      background: linear-gradient(155deg, #FAFCFB 0%, #E8F6EF 100%);
+      border: 1px solid #D6EAE0;
       border-radius: 36px;
+      padding: 56px 36px 40px;
+      box-shadow: 0 26px 60px -42px rgba(11, 107, 79, 0.25);
       isolation: isolate;
     }
 
     .lp-hero-glow {
       position: absolute;
-      inset: -20% -10% auto -10%;
-      height: 560px;
+      inset: -18% -8% auto -8%;
+      height: 460px;
       background:
-        radial-gradient(600px 320px at 50% 25%, rgba(87, 227, 181, 0.16), transparent 70%),
-        radial-gradient(460px 260px at 80% 10%, rgba(11, 107, 83, 0.24), transparent 72%);
+        radial-gradient(560px 300px at 50% 20%, rgba(125, 227, 185, 0.3), transparent 72%),
+        radial-gradient(420px 240px at 82% 12%, rgba(11, 107, 79, 0.1), transparent 72%);
       pointer-events: none;
       z-index: -1;
       animation: lpGlowPulse 8s ease-in-out infinite alternate;
@@ -32,190 +158,248 @@ import { DASHBOARD_URL } from '../shared/api';
 
     @keyframes lpGlowPulse {
       0% { opacity: 0.78; transform: scale(1) translateY(0); }
-      100% { opacity: 1; transform: scale(1.06) translateY(-10px); }
+      100% { opacity: 1; transform: scale(1.05) translateY(-8px); }
     }
 
     @keyframes lpFadeUp {
-      from { opacity: 0; transform: translateY(24px); }
+      from { opacity: 0; transform: translateY(20px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes lpBarGrow {
-      from { transform: scaleY(0); opacity: 0.3; }
-      to { transform: scaleY(1); opacity: 1; }
-    }
-
     @keyframes lpPulseDot {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(87, 227, 181, 0.65); }
-      50% { box-shadow: 0 0 0 8px rgba(87, 227, 181, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(11, 107, 79, 0.45); }
+      50% { box-shadow: 0 0 0 7px rgba(11, 107, 79, 0); }
     }
 
     .lp-enter {
       opacity: 0;
-      animation: lpFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: lpFadeUp 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
     }
-    .lp-d1 { animation-delay: 0.08s; }
-    .lp-d2 { animation-delay: 0.16s; }
-    .lp-d3 { animation-delay: 0.24s; }
-    .lp-d4 { animation-delay: 0.34s; }
-    .lp-d5 { animation-delay: 0.44s; }
-
-    .lp-nav-link {
-      position: relative;
-      color: #AEBDB8;
-      padding: 10px 0;
-      transition: color 0.2s ease;
-    }
-    .lp-nav-link::after {
-      content: '';
-      position: absolute;
-      right: 0;
-      bottom: 4px;
-      width: 0;
-      height: 2px;
-      background: #57E3B5;
-      border-radius: 99px;
-      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .lp-nav-link:hover {
-      color: #FFFFFF;
-    }
-    .lp-nav-link:hover::after {
-      width: 100%;
-    }
-
-    .lp-cta-mint {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.2s ease;
-    }
-    .lp-cta-mint:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 32px -10px rgba(87, 227, 181, 0.55);
-      opacity: 1 !important;
-    }
-    .lp-cta-ghost {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
-    }
-    .lp-cta-ghost:hover {
-      transform: translateY(-2px);
-      border-color: #57E3B5 !important;
-      background: rgba(87, 227, 181, 0.08) !important;
-      opacity: 1 !important;
-    }
+    .lp-d1 { animation-delay: 0.06s; }
+    .lp-d2 { animation-delay: 0.14s; }
+    .lp-d3 { animation-delay: 0.22s; }
+    .lp-d4 { animation-delay: 0.30s; }
+    .lp-d5 { animation-delay: 0.40s; }
 
     .lp-live-dot {
       display: inline-block;
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #57E3B5;
+      background: #0B6B4F;
       animation: lpPulseDot 2.2s ease-in-out infinite;
     }
 
-    .lp-bar {
-      flex: 1;
-      border-radius: 8px;
-      transform-origin: bottom;
-      transform: scaleY(0);
-      animation: lpBarGrow 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      transition: filter 0.2s ease, transform 0.25s ease;
-    }
-    .lp-bar:hover {
-      filter: brightness(1.25);
-    }
-
-    .lp-order-preview {
-      flex: 1 1 280px;
-      background: #FFFFFF;
-      color: #0B1210;
-      border-radius: 22px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-    }
-    .lp-order-preview:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.45);
-    }
-    .lp-order-preview svg {
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .lp-order-preview:hover svg {
-      transform: scale(1.07) rotate(-2deg);
+    .lp-hero-art-frame {
+      position: relative;
+      max-width: 1020px;
+      margin: 40px auto 0;
+      border-radius: 30px;
+      overflow: hidden;
+      border: 1px solid #D2E7DC;
+      background: #F4FAF7;
+      box-shadow: 0 28px 64px -36px rgba(11, 107, 79, 0.28);
+      transition: transform 420ms cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 420ms ease;
     }
 
-    .lp-bento-card {
+    .lp-hero-art-frame:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 36px 72px -34px rgba(11, 107, 79, 0.34);
+    }
+
+    .lp-hero-art-frame img {
+      width: 100%;
+      height: auto;
+      max-height: 490px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lp-hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .lp-hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 99px;
       background: #FFFFFF;
-      color: #0B1210;
-      border: 1px solid #E4E9E7;
-      border-radius: 32px;
-      padding: 36px;
+      border: 1px solid #D8EAE1;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #0C100F;
+      box-shadow: 0 8px 20px -16px rgba(11, 107, 79, 0.25);
+    }
+
+    /* Section spacing */
+    .lp-section {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 72px 20px 0;
+    }
+
+    /* 4-step Bento Cards */
+    .lp-bento-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 36px;
+    }
+
+    .lp-step-card {
+      background: #FFFFFF;
+      color: #0C100F;
+      border: 1px solid #E3E9E6;
+      border-radius: 26px;
+      padding: 28px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      min-height: 250px;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.25s ease;
+      gap: 12px;
+      text-decoration: none;
+      transition: transform 320ms cubic-bezier(0.25, 0.1, 0.25, 1), border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease;
     }
-    .lp-bento-card:hover {
-      transform: translateY(-6px);
-      border-color: #9FB3AD;
-      box-shadow: 0 24px 46px -26px rgba(10, 16, 15, 0.25);
-      color: #0B1210;
+
+    .lp-step-card:hover {
+      transform: translateY(-4px);
+      border-color: #A8DEC6;
+      background: #FAFDFB;
+      box-shadow: 0 22px 42px -28px rgba(11, 107, 79, 0.26);
+      color: #0C100F;
     }
-    .lp-bento-card-dark {
-      background: linear-gradient(145deg, #0E1B18 0%, #0A100F 100%);
-      color: #FFFFFF;
-      border: 1px solid #1E2E29;
-      border-radius: 32px;
-      padding: 36px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-height: 250px;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.25s ease;
-    }
-    .lp-bento-card-dark:hover {
-      transform: translateY(-6px);
-      border-color: #57E3B5;
-      box-shadow: 0 24px 48px -22px rgba(10, 16, 15, 0.45);
-      color: #FFFFFF;
+
+    .lp-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: #DEF5EA;
+      border: 1px solid #B7E4D1;
+      color: #0B6B4F;
+      font-size: 14px;
+      font-weight: 700;
     }
 
     .lp-pill-chip {
-      border: 1px solid #CBD5D1;
+      border: 1px solid #D8EDE3;
+      background: #F5FBF8;
+      color: #0B6B4F;
       border-radius: 99px;
-      padding: 8px 18px;
-      font-size: 14px;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-    .lp-bento-card:hover .lp-pill-chip {
-      border-color: #0B6B53;
-      background: #F3F9F7;
+      padding: 5px 13px;
+      font-size: 12.5px;
+      font-weight: 500;
     }
 
-    .lp-pricing-card {
+    /* Visual Feature Split Cards */
+    .lp-feature-card {
       background: #FFFFFF;
-      border: 1px solid #E4E9E7;
-      border-radius: 36px;
-      padding: 48px;
+      border: 1px solid #E3E9E6;
+      border-radius: 32px;
+      padding: 28px;
       display: flex;
       flex-wrap: wrap;
-      gap: 40px;
       align-items: center;
-      box-shadow: 0 18px 40px -28px rgba(10, 16, 15, 0.22);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      gap: 32px;
+      transition: transform 320ms cubic-bezier(0.25, 0.1, 0.25, 1), border-color 300ms ease, box-shadow 300ms ease;
     }
-    .lp-pricing-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 26px 52px -28px rgba(10, 16, 15, 0.28);
+
+    .lp-feature-card:hover {
+      transform: translateY(-3px);
+      border-color: #B7E4D1;
+      box-shadow: 0 24px 50px -32px rgba(11, 107, 79, 0.22);
+    }
+
+    .lp-feature-media {
+      flex: 1 1 380px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid #D8EAE1;
+      background: #F4FAF7;
+    }
+
+    .lp-feature-media img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      display: block;
+      transition: transform 520ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    .lp-feature-card:hover .lp-feature-media img {
+      transform: scale(1.03);
+    }
+
+    .lp-feature-copy {
+      flex: 1 1 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 8px;
+    }
+
+    /* Pricing & Demo Stores */
+    .lp-pricing-card {
+      background: #FFFFFF;
+      border: 1px solid #E3E9E6;
+      border-radius: 32px;
+      padding: 40px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 20px 46px -34px rgba(11, 107, 79, 0.2);
+    }
+
+    .lp-tier-tile {
+      flex: 1 1 200px;
+      background: #FAFDFB;
+      border: 1.5px solid #D8EDE3;
+      border-radius: 22px;
+      padding: 24px;
+      transition: background-color 280ms ease, border-color 280ms ease, transform 280ms ease;
+    }
+
+    .lp-tier-tile:hover {
+      background: #F1FAF5;
+      border-color: #0B6B4F;
+      transform: translateY(-2px);
+    }
+
+    .lp-demo-card {
+      flex: 1 1 320px;
+      background: #FFFFFF;
+      border: 1px solid #E3E9E6;
+      border-radius: 24px;
+      padding: 24px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      text-decoration: none;
+      color: #0C100F;
+      transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease;
+    }
+
+    .lp-demo-card:hover {
+      transform: translateY(-3px);
+      border-color: #0B6B4F;
+      background: #FAFDFB;
+      box-shadow: 0 20px 40px -28px rgba(11, 107, 79, 0.25);
+      color: #0C100F;
     }
 
     /* Scroll reveal */
     .lp-reveal {
       opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(22px);
+      transition: opacity 650ms cubic-bezier(0.25, 0.1, 0.25, 1), transform 650ms cubic-bezier(0.25, 0.1, 0.25, 1);
     }
     .lp-reveal.is-visible {
       opacity: 1;
@@ -223,7 +407,7 @@ import { DASHBOARD_URL } from '../shared/api';
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .lp-hero-glow, .lp-enter, .lp-bar, .lp-live-dot {
+      .lp-hero-glow, .lp-enter, .lp-live-dot {
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
@@ -234,145 +418,253 @@ import { DASHBOARD_URL } from '../shared/api';
         transition: none !important;
       }
     }
+
+    @media (max-width: 768px) {
+      .lp-topbar {
+        border-radius: 24px;
+        padding: 14px 18px;
+      }
+      .lp-hero-shell {
+        padding: 36px 20px 28px;
+        border-radius: 28px;
+      }
+      .lp-pricing-card {
+        padding: 28px 20px;
+      }
+    }
   </style>
 
-  <div style="background: #F6F7F7; color: #0B1210; min-height: 100vh;">
-    <div class="lp-hero-shell">
-      <div class="lp-hero-glow" aria-hidden="true"></div>
+  <div class="lp-root">
+    <!-- Floating Sticky Navigation -->
+    <div class="lp-topbar-wrap">
+      <header class="lp-topbar">
+        <a href="/" dir="ltr" style="font-size: 24px; font-weight: 700; color: #0C100F; text-decoration: none; letter-spacing: -0.02em;">
+          Storology<span style="color: #0B6B4F;">.</span>
+        </a>
 
-      <header style="max-width: 1200px; margin: 0 auto; padding: 28px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
-        <div dir="ltr" style="font: 600 24px 'Readex Pro', sans-serif;">
-          Storology<span style="color: #57E3B5;">.</span>
-        </div>
-        <nav style="display: flex; flex-wrap: wrap; gap: 34px; font-size: 15px;">
+        <nav class="lp-nav" aria-label="التنقل الرئيسي">
           <a href="#steps" class="lp-nav-link">إزاي بتشتغل</a>
+          <a href="#features" class="lp-nav-link">المميزات</a>
           <a href="#pricing" class="lp-nav-link">العمولة</a>
           <a href="/s/bayt-elqotn" class="lp-nav-link">متجر بيت القطن</a>
-          <a href="/s/demo-store" class="lp-nav-link">متجر ديمو</a>
         </nav>
-        <a href={`${DASHBOARD_URL}/login?mode=signup`} class="st-btn st-btn-white lp-cta-mint">ابدأ متجرك</a>
-      </header>
 
-      <section style="max-width: 900px; margin: 0 auto; padding: 64px 28px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px;">
-        <span class="lp-enter lp-d1" style="display: inline-flex; align-items: center; gap: 8px; border: 1px solid #2A3A35; background: rgba(255,255,255,0.03); border-radius: 99px; padding: 7px 20px; font-size: 14px; color: #AEBDB8;">
-          <span class="lp-live-dot" aria-hidden="true"></span>
-          بدون اشتراك شهري · عمولة 1% فقط عند البيع
-        </span>
-        <h1 class="lp-enter lp-d2" style="font-size: clamp(36px, 6vw, 68px); font-weight: 500; line-height: 1.32;">
-          التجارة بتاعتك،<br /><span style="color: #57E3B5;">في مستوى تاني.</span>
-        </h1>
-        <p class="lp-enter lp-d3" style="font-size: 20px; color: #AEBDB8; max-width: 600px; font-weight: 300;">
-          متجر أنيق، دفع آمن، وشحن تقدر تتابعه. كل ده من لوحة تحكم واحدة.
-        </p>
-        <div class="lp-enter lp-d4" style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;">
-          <a href={`${DASHBOARD_URL}/login?mode=signup`} class="st-btn st-btn-mint lp-cta-mint">أنشئ متجرك مجانًا ←</a>
-          <a href="/s/bayt-elqotn" class="st-btn st-btn-ghost-dark lp-cta-ghost">جرّب الشراء كعميل</a>
-        </div>
-      </section>
-
-      <section class="lp-enter lp-d5" style="max-width: 1100px; margin: 0 auto; padding: 0 28px 64px;">
-        <div style="background: rgba(17, 26, 24, 0.88); border: 1px solid #24322E; border-radius: 32px; padding: 22px; display: flex; flex-wrap: wrap; gap: 18px; backdrop-filter: blur(8px);">
-          <div style="flex: 2 1 460px; background: #0A100F; border: 1px solid #1B2925; border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 22px;">
-            <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-end;">
-              <div>
-                <p style="color: #AEBDB8; font-size: 14px;">إجمالي المبيعات · مثال توضيحي</p>
-                <strong style="font: 500 40px 'Readex Pro', sans-serif;">760 ج.م</strong>
-              </div>
-              <span style="display: inline-flex; align-items: center; gap: 8px; color: #57E3B5; font-size: 14px;">
-                <span class="lp-live-dot" aria-hidden="true"></span>
-                طلب مكتمل
-              </span>
-            </div>
-            <div aria-hidden="true" style="display: flex; gap: 10px; align-items: flex-end; height: 130px;">
-              <div class="lp-bar" style="height: 30px; background: #1D2B27; animation-delay: 0.45s;"></div>
-              <div class="lp-bar" style="height: 52px; background: #1D2B27; animation-delay: 0.52s;"></div>
-              <div class="lp-bar" style="height: 44px; background: #1D2B27; animation-delay: 0.59s;"></div>
-              <div class="lp-bar" style="height: 74px; background: #1D2B27; animation-delay: 0.66s;"></div>
-              <div class="lp-bar" style="height: 62px; background: #1D2B27; animation-delay: 0.73s;"></div>
-              <div class="lp-bar" style="height: 96px; background: #1D2B27; animation-delay: 0.80s;"></div>
-              <div class="lp-bar" style="height: 130px; background: linear-gradient(180deg, #57E3B5 0%, #0B6B53 100%); animation-delay: 0.88s;"></div>
-            </div>
-          </div>
-
-          <a href="/s/bayt-elqotn/products/egyptian-cotton-tee" class="lp-order-preview">
-            <div style="height: 150px; border-radius: 20px; background: #E3EEEA; display: flex; align-items: center; justify-content: center;">
-              <svg aria-hidden="true" width="122" height="122" viewBox="0 0 100 104">
-                <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
-                <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill="#0B5D56"></path>
-                <path d="M42 11 Q50 19 58 11 M27 40 L31 27 M73 40 L69 27 M28 87 Q50 91 72 87" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width=".8"></path>
-              </svg>
-            </div>
-            <div style="display: flex; justify-content: space-between; gap: 10px; align-items: center;">
-              <strong>ST-1001</strong>
-              <span class="st-badge st-badge-success">تم التسليم</span>
-            </div>
-            <p style="color: #5B6964; font-size: 14px;">تيشيرت قطن مصري × 2 · القاهرة</p>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <a href={`${DASHBOARD_URL}/login`} class="lp-btn-soft" style="min-height: 40px; padding: 0 18px; font-size: 13.5px;">
+            دخول التاجر
           </a>
+          <a href={`${DASHBOARD_URL}/login?mode=signup`} class="lp-btn-primary" style="min-height: 40px; padding: 0 20px; font-size: 13.5px;">
+            ابدأ متجرك ←
+          </a>
+        </div>
+      </header>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="lp-container">
+      <section class="lp-hero-shell">
+        <div class="lp-hero-glow" aria-hidden="true"></div>
+
+        <div style="max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px;">
+          <span
+            class="lp-enter lp-d1"
+            style="display: inline-flex; align-items: center; gap: 8px; background: #DEF5EA; border: 1px solid #B7E4D1; border-radius: 99px; padding: 7px 18px; font-size: 13.5px; font-weight: 600; color: #0B6B4F;"
+          >
+            <span class="lp-live-dot" aria-hidden="true"></span>
+            بدون اشتراك شهري · عمولة 1% فقط عند البيع
+          </span>
+
+          <h1 class="lp-enter lp-d2" style="margin: 0; font-size: clamp(34px, 5.4vw, 60px); font-weight: 700; line-height: 1.28; color: #0C100F;">
+            التجارة بتاعتك،<br /><span style="color: #0B6B4F;">في مستوى تاني.</span>
+          </h1>
+
+          <p class="lp-enter lp-d3" style="margin: 0; font-size: 18px; color: #55645E; max-width: 580px; line-height: 1.75; font-weight: 400;">
+            متجر أنيق، مخزون دقيق، دفع آمن، وشحن تقدر تتابعه لحظة بلحظة. كل ده من لوحة تحكم واحدة.
+          </p>
+
+          <div class="lp-enter lp-d4" style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 4px;">
+            <a href={`${DASHBOARD_URL}/login?mode=signup`} class="lp-btn-primary" style="min-height: 52px; padding: 0 28px; font-size: 15px;">
+              أنشئ متجرك مجانًا ←
+            </a>
+            <a href="/s/bayt-elqotn" class="lp-btn-soft" style="min-height: 52px; padding: 0 26px; font-size: 15px;">
+              جرّب الشراء كعميل
+            </a>
+          </div>
+        </div>
+
+        <!-- Generated 3D Hero Ecosystem Illustration -->
+        <div class="lp-hero-art-frame lp-enter lp-d5">
+          <img src="/landing-hero.jpg" alt="منظومة Storology المتكاملة للمتجر والمبيعات والدفع والشحن" />
+        </div>
+
+        <div class="lp-hero-badges lp-enter lp-d5">
+          <span class="lp-hero-chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0B6B4F;"></span>إعداد المتجر في دقيقتين</span>
+          <span class="lp-hero-chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0B6B4F;"></span>تحقق دفع موقّع بـ HMAC-SHA512</span>
+          <span class="lp-hero-chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0B6B4F;"></span>تتبع شحنات لحظي عبر SignalR</span>
         </div>
       </section>
     </div>
 
-    <section id="steps" style="max-width: 1200px; margin: 0 auto; padding: 100px 24px 90px; display: flex; flex-direction: column; gap: 44px;">
+    <!-- 4-Step Journey -->
+    <section id="steps" class="lp-section">
       <div class="lp-reveal" style="text-align: center; display: flex; flex-direction: column; gap: 10px;">
-        <h2 style="font-size: 42px; font-weight: 500;">من أول منتج لآخر توصيلة</h2>
-        <p style="color: #5B6964; font-size: 17px;">أربع خطوات واضحة تبدأ بيها البيع أونلاين في نفس اليوم.</p>
+        <span style="align-self: center; font-size: 13px; font-weight: 600; color: #0B6B4F; background: #DEF5EA; border: 1px solid #B7E4D1; border-radius: 99px; padding: 4px 14px;">
+          كيف تعمل المنصة
+        </span>
+        <h2 style="margin: 0; font-size: clamp(28px, 3.6vw, 40px); font-weight: 600;">من أول منتج لآخر توصيلة</h2>
+        <p style="margin: 0; color: #55645E; font-size: 16px;">أربع خطوات واضحة تبدأ بيها البيع أونلاين في نفس اليوم.</p>
       </div>
 
-      <div style="display: flex; flex-wrap: wrap; gap: 18px;">
-        <a href={`${DASHBOARD_URL}/setup`} class="lp-bento-card lp-reveal" style="flex: 1 1 320px; transition-delay: 0.05s;">
-          <span style="font: 400 15px 'Readex Pro', sans-serif; color: #0B6B53;">01</span>
-          <h3 style="font-size: 26px; font-weight: 500;">جهّز المتجر</h3>
-          <p style="color: #5B6964;">اسم ورابط مستقل وبيانات التواصل وسياسات الشحن.</p>
+      <div class="lp-bento-grid">
+        <a href={`${DASHBOARD_URL}/login?mode=signup`} class="lp-step-card lp-reveal" style="transition-delay: 0.04s;">
+          <span class="lp-step-num">01</span>
+          <h3 style="margin: 0; font-size: 21px; font-weight: 600;">جهّز المتجر</h3>
+          <p style="margin: 0; color: #55645E; font-size: 14.5px; line-height: 1.7;">اسم ورابط مستقل وبيانات التواصل وسياسات الشحن والاسترجاع.</p>
         </a>
 
-        <a href={`${DASHBOARD_URL}/products`} class="lp-bento-card lp-reveal" style="flex: 2 1 440px; transition-delay: 0.12s;">
-          <span style="font: 400 15px 'Readex Pro', sans-serif; color: #0B6B53;">02</span>
-          <h3 style="font-size: 26px; font-weight: 500;">اعرض منتجاتك</h3>
-          <p style="color: #5B6964;">صور وسعر ووصف ومخزون ذري، في صفحة واحدة.</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto;">
+        <a href={`${DASHBOARD_URL}/products`} class="lp-step-card lp-reveal" style="transition-delay: 0.1s;">
+          <span class="lp-step-num">02</span>
+          <h3 style="margin: 0; font-size: 21px; font-weight: 600;">اعرض منتجاتك</h3>
+          <p style="margin: 0; color: #55645E; font-size: 14.5px; line-height: 1.7;">صور ومتغيرات (مقاسات وألوان) ومخزون ذري مضبوط تلقائيًا.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px;">
             <span class="lp-pill-chip">الصور</span>
-            <span class="lp-pill-chip">السعر</span>
+            <span class="lp-pill-chip">المتغيرات</span>
             <span class="lp-pill-chip">المخزون</span>
           </div>
         </a>
 
-        <a href={`${DASHBOARD_URL}/payments`} class="lp-bento-card lp-reveal" style="flex: 2 1 440px; transition-delay: 0.18s;">
-          <span style="font: 400 15px 'Readex Pro', sans-serif; color: #0B6B53;">03</span>
-          <h3 style="font-size: 26px; font-weight: 500;">استقبل الدفع</h3>
-          <p style="color: #5B6964;">تحقق خادم موقّع بـ HMAC-SHA512 واختار الوسائل المتاحة لعملائك.</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto;">
+        <a href={`${DASHBOARD_URL}/settings?tab=payments`} class="lp-step-card lp-reveal" style="transition-delay: 0.16s;">
+          <span class="lp-step-num">03</span>
+          <h3 style="margin: 0; font-size: 21px; font-weight: 600;">استقبل الدفع</h3>
+          <p style="margin: 0; color: #55645E; font-size: 14.5px; line-height: 1.7;">ربط آمن بالبطاقات وتحقق خادم موقّع بـ HMAC مع عمولة 1%.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px;">
             <span class="lp-pill-chip">بطاقة بنكية</span>
             <span class="lp-pill-chip">Paymob الآمن</span>
           </div>
         </a>
 
-        <a href="/s/bayt-elqotn/track" class="lp-bento-card-dark lp-reveal" style="flex: 1 1 320px; transition-delay: 0.24s;">
-          <span style="font: 400 15px 'Readex Pro', sans-serif; color: #57E3B5;">04</span>
-          <h3 style="font-size: 26px; font-weight: 500;">اشحن وتابع</h3>
-          <p style="color: #AEBDB8;">رقم تتبع وتحديثات لحظية عبر SignalR لحد التسليم.</p>
+        <a href="/s/bayt-elqotn/track" class="lp-step-card lp-reveal" style="transition-delay: 0.22s;">
+          <span class="lp-step-num">04</span>
+          <h3 style="margin: 0; font-size: 21px; font-weight: 600;">اشحن وتابع</h3>
+          <p style="margin: 0; color: #55645E; font-size: 14.5px; line-height: 1.7;">رقم تتبع لكل طلب وتحديثات لحظية للعميل لحد التسليم.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px;">
+            <span class="lp-pill-chip">تتبع مباشر</span>
+            <span class="lp-pill-chip">SignalR</span>
+          </div>
         </a>
       </div>
     </section>
 
-    <section id="pricing" style="max-width: 1200px; margin: 0 auto; padding: 0 24px 100px;">
+    <!-- Editorial Feature Showcases with Custom Generated Images -->
+    <section id="features" class="lp-section" style="display: flex; flex-direction: column; gap: 24px;">
+      <!-- Feature 1: Payments & Wallet -->
+      <article class="lp-feature-card lp-reveal">
+        <div class="lp-feature-copy">
+          <span style="align-self: flex-start; font-size: 13px; font-weight: 600; color: #0B6B4F; background: #DEF5EA; border: 1px solid #B7E4D1; border-radius: 99px; padding: 4px 14px;">
+            الدفع والمحفظة
+          </span>
+          <h2 style="margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 600; line-height: 1.35;">
+            دفع إلكتروني آمن وشفافية كاملة في كل معاملة.
+          </h2>
+          <p style="margin: 0; color: #55645E; font-size: 15.5px; line-height: 1.8;">
+            كل عملية دفع يتم التحقق منها على الخادم بتوقيع HMAC-SHA512 قبل تأكيد الطلب، مع خصم تلقائي لعمولة المنصة 1% وسجل محفظة لحظي واضح لكل تاجر.
+          </p>
+          <div style="margin-top: 6px;">
+            <a href={`${DASHBOARD_URL}/login?mode=signup`} class="lp-btn-soft">
+              ابدأ استقبال المدفوعات ←
+            </a>
+          </div>
+        </div>
+        <div class="lp-feature-media">
+          <img src="/landing-payments.jpg" alt="الدفع الإلكتروني الآمن والمحفظة الرقمية" />
+        </div>
+      </article>
+
+      <!-- Feature 2: Shipping & Live Tracking -->
+      <article class="lp-feature-card lp-reveal" style="flex-direction: row-reverse;">
+        <div class="lp-feature-copy">
+          <span style="align-self: flex-start; font-size: 13px; font-weight: 600; color: #0B6B4F; background: #DEF5EA; border: 1px solid #B7E4D1; border-radius: 99px; padding: 4px 14px;">
+            الشحن والتتبع اللحظي
+          </span>
+          <h2 style="margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 600; line-height: 1.35;">
+            عميلك يتابع شحنته خطوة بخطوة بدون ما يسألك.
+          </h2>
+          <p style="margin: 0; color: #55645E; font-size: 15.5px; line-height: 1.8;">
+            فور تأكيد الدفع تُنشأ الشحنة تلقائيًا برقم تتبع، ومع كل مرحلة من الاستلام وحتى التسليم تصل التحديثات فورًا لصفحة التتبع وللوحة التاجر.
+          </p>
+          <div style="margin-top: 6px;">
+            <a href="/s/bayt-elqotn/track" class="lp-btn-soft">
+              جرّب صفحة تتبع الطلبات ←
+            </a>
+          </div>
+        </div>
+        <div class="lp-feature-media">
+          <img src="/landing-shipping.jpg" alt="الشحن والتتبع اللحظي للشحنات" />
+        </div>
+      </article>
+    </section>
+
+    <!-- Transparent Pricing -->
+    <section id="pricing" class="lp-section">
       <div class="lp-pricing-card lp-reveal">
-        <div style="flex: 2 1 340px; display: flex; flex-direction: column; gap: 10px;">
-          <h2 style="font-size: 34px; font-weight: 500;">بتدفع لما تبيع بس.</h2>
-          <p style="color: #5B6964; font-size: 17px;">نسبة واضحة من قيمة كل طلب مؤكد، من غير أي التزام شهري.</p>
+        <div style="flex: 2 1 340px; display: flex; flex-direction: column; gap: 12px;">
+          <span style="align-self: flex-start; font-size: 13px; font-weight: 600; color: #0B6B4F; background: #DEF5EA; border: 1px solid #B7E4D1; border-radius: 99px; padding: 4px 14px;">
+            عمولة بسيطة وواضحة
+          </span>
+          <h2 style="margin: 0; font-size: clamp(28px, 3.4vw, 38px); font-weight: 600;">بتدفع لما تبيع بس.</h2>
+          <p style="margin: 0; color: #55645E; font-size: 16px; line-height: 1.7;">
+            نسبة واضحة من قيمة كل طلب مؤكد، بدون أي مصاريف تأسيس أو اشتراك شهري.
+          </p>
+          <div style="margin-top: 6px;">
+            <a href={`${DASHBOARD_URL}/login?mode=signup`} class="lp-btn-primary">
+              أنشئ متجرك مجانًا الآن ←
+            </a>
+          </div>
         </div>
-        <div style="flex: 1 1 200px;">
-          <div style="font: 300 76px 'Readex Pro', sans-serif; color: #0B6B53; line-height: 1.1;">1%</div>
-          <p style="font-weight: 500;">المتجر العادي</p>
+
+        <div class="lp-tier-tile">
+          <div style="font-size: 64px; font-weight: 700; color: #0B6B4F; line-height: 1.1;">1%</div>
+          <div style="font-size: 16px; font-weight: 600; margin-top: 8px;">المتجر العادي</div>
+          <div style="font-size: 13px; color: #55645E; margin-top: 4px;">لكل طلب مؤكد بالكامل</div>
         </div>
-        <div style="flex: 1 1 200px;">
-          <div style="font: 300 76px 'Readex Pro', sans-serif; color: #0B6B53; line-height: 1.1;">2%</div>
-          <p style="font-weight: 500;">متعدد البائعين</p>
+
+        <div class="lp-tier-tile">
+          <div style="font-size: 64px; font-weight: 700; color: #0B6B4F; line-height: 1.1;">2%</div>
+          <div style="font-size: 16px; font-weight: 600; margin-top: 8px;">متعدد البائعين</div>
+          <div style="font-size: 13px; color: #55645E; margin-top: 4px;">للمنصات والمتاجر المشتركة</div>
         </div>
       </div>
     </section>
 
-    <footer class="st-footer" style="text-align: center; padding: 40px 24px; font-size: 14px;">
-      Storology · الدورة التجارية الأولى
+    <!-- Live Storefronts Showcase -->
+    <section class="lp-section" style="padding-bottom: 72px;">
+      <div class="lp-reveal" style="display: flex; flex-wrap: wrap; gap: 16px;">
+        <a href="/s/bayt-elqotn" class="lp-demo-card">
+          <div>
+            <span style="font-size: 12.5px; font-weight: 600; color: #0B6B4F;">متجر تجريبي حي</span>
+            <h3 style="margin: 4px 0 4px; font-size: 20px; font-weight: 600;">متجر بيت القطن</h3>
+            <span style="font-size: 13.5px; color: #55645E;">قطن مصري لكل يوم · /s/bayt-elqotn</span>
+          </div>
+          <span style="width: 44px; height: 44px; border-radius: 50%; background: #DEF5EA; color: #0B6B4F; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; flex: none;">
+            ←
+          </span>
+        </a>
+
+        <a href="/s/demo-store" class="lp-demo-card">
+          <div>
+            <span style="font-size: 12.5px; font-weight: 600; color: #0B6B4F;">متجر تجريبي حي</span>
+            <h3 style="margin: 4px 0 4px; font-size: 20px; font-weight: 600;">متجر ديمو</h3>
+            <span style="font-size: 13.5px; color: #55645E;">تصفح تجربة شراء كاملة · /s/demo-store</span>
+          </div>
+          <span style="width: 44px; height: 44px; border-radius: 50%; background: #DEF5EA; color: #0B6B4F; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; flex: none;">
+            ←
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <footer style="border-top: 1px solid #DDE7E2; background: #F5F7F6; text-align: center; padding: 32px 24px; font-size: 14px; color: #55645E;">
+      <strong dir="ltr" style="color: #0C100F;">Storology<span style="color: #0B6B4F;">.</span></strong> · منصة التجارة الإلكترونية المتكاملة
     </footer>
   </div>
 
@@ -388,7 +680,7 @@ import { DASHBOARD_URL } from '../shared/api';
             }
           });
         },
-        { threshold: 0.14 }
+        { threshold: 0.12 }
       );
       els.forEach((el) => io.observe(el));
     } else {
