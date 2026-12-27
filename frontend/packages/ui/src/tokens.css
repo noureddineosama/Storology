@@ -440,57 +440,48 @@ a:hover { color: var(--st-link-hover); }
   gap: 18px;
 }
 
-/* Single-screen zero-scroll executive dashboard cockpit on desktop */
+/* Single-screen minimal executive dashboard cockpit on desktop */
 .st-cockpit {
   display: grid;
-  grid-template-rows: auto auto minmax(220px, 1.15fr) minmax(180px, 1fr);
-  gap: 14px;
-  height: calc(100vh - 64px);
+  grid-template-rows: auto auto minmax(200px, 1fr) minmax(200px, 1.15fr);
+  gap: 18px;
+  height: calc(100vh - 56px);
   width: 100%;
   overflow: hidden;
 }
 .st-cockpit-kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-.st-cockpit-charts {
-  display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
-  min-height: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
 .st-cockpit-card {
   background: var(--st-surface);
   border: 1px solid var(--st-border);
-  border-radius: 22px;
-  padding: 18px 20px;
+  border-radius: 24px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-height: 0;
   overflow: hidden;
-  box-shadow: 0 12px 30px -24px rgba(10, 16, 15, 0.25);
+  box-shadow: 0 12px 28px -24px rgba(10, 16, 15, 0.2);
 }
 .st-cockpit-table th,
 .st-cockpit-table td {
-  padding: 10px 12px !important;
+  padding: 12px 14px !important;
   font-size: 14px;
 }
-@media (max-width: 1100px) {
+@media (max-width: 1024px) {
   .st-cockpit {
     height: auto;
     overflow: visible;
     grid-template-rows: auto;
   }
   .st-cockpit-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .st-cockpit-charts {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   .st-cockpit-kpis {
     grid-template-columns: 1fr;
   }
