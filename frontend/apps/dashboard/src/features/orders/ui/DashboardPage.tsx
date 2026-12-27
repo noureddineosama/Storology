@@ -11,6 +11,8 @@ import {
 import { api } from '../../../shared/api';
 
 const DAY_NAMES_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+// RTL Egyptian week order: Saturday (rightmost) -> Friday (leftmost)
+const WEEK_ORDER_SAT_TO_FRI = [6, 0, 1, 2, 3, 4, 5];
 const TICK_COUNT = 34;
 
 export function DashboardPage() {
@@ -40,7 +42,8 @@ export function DashboardPage() {
     const paymentSuccessRate = finalizedCount > 0 ? Math.round((paidCount / finalizedCount) * 100) : 0;
 
     const today = new Date();
-    const days = Array.from({ length: 7 }, (_, idx) => {
+    const todayKey = today.toISOString().slice(0, 10);
+    const rollingDays = Array.from({ length: 7 }, (_, idx) => {
       const d = new Date(today);
       d.setDate(today.getDate() - (6 - idx));
       const key = d.toISOString().slice(0, 10);
@@ -50,12 +53,16 @@ export function DashboardPage() {
         .reduce((s, o) => s + o.totalPiasters, 0);
       return {
         key,
+        dow: d.getDay(),
+        isToday: key === todayKey,
         label: DAY_NAMES_AR[d.getDay()],
         dateShort: `${d.getDate()}/${d.getMonth() + 1}`,
         salesPiasters,
         orderCount: dayOrders.length
       };
     });
+
+    const days = WEEK_ORDER_SAT_TO_FRI.map((dow) => rollingDays.find((d) => d.dow === dow)!);
 
     const weekSalesPiasters = days.reduce((s, d) => s + d.salesPiasters, 0);
     const maxSales = Math.max(...days.map((d) => d.salesPiasters), 10_000);
@@ -114,10 +121,10 @@ export function DashboardPage() {
   const inStockPct = totalProducts > 0 ? Math.round((inStockProducts / totalProducts) * 100) : 0;
   const outStockPct = totalProducts > 0 ? 100 - inStockPct : 0;
 
-  // Build SVG polyline points for the 7-day sales chart (viewBox 700 x 110)
+  // Build SVG polyline points for the 7-day sales chart (viewBox 700 x 104)
+  // RTL order: idx 0 (Saturday) is rightmost at x=650, idx 6 (Friday) is leftmost at x=50
   const chartPoints = analytics.days.map((day, idx) => {
-    // RTL visual order: rightmost is earliest (idx 0), leftmost is today (idx 6)
-    const x = 660 - idx * 103.3;
+    const x = 650 - idx * 100;
     const ratio = day.salesPiasters > 0 ? day.salesPiasters / analytics.maxSales : 0;
     const y = 96 - ratio * 76;
     return { x, y, day, idx };
@@ -227,9 +234,9 @@ export function DashboardPage() {
               ))}
             </svg>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', textAlign: 'center' }}>
+            <div dir="rtl" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', textAlign: 'center' }}>
               {analytics.days.map((day, idx) => {
-                const isToday = idx === 6;
+                const isToday = day.isToday;
                 return (
                   <button
                     key={day.key}
