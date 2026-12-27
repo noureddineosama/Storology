@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ProductDetailDto } from '@storology/api-client';
 import { Button, StatusBadge, formatEgp } from '@storology/ui';
 import { addToCart } from '../../../shared/cart';
+import { resolveProductImage } from '../../../shared/productImages';
 
 export function ProductPurchaseIsland({
   storeId,
@@ -31,7 +32,7 @@ export function ProductPurchaseIsland({
       sku: selected.sku,
       unitPricePiasters: selected.pricePiasters,
       maxStock: selected.availableStock,
-      imageUrl: product.primaryImageUrl
+      imageUrl: resolveProductImage(product.primaryImageUrl, `${product.slug} ${product.name} ${product.category}`)
     }, 1);
 
     if (redirectToCart) {

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { ApiError, type PublicTrackingDto } from '@storology/api-client';
-import { Button, Card, Field, ProductArtwork, Timeline, formatEgp, shipmentStatusLabel } from '@storology/ui';
+import { Button, Card, Field, Timeline, formatEgp, shipmentStatusLabel } from '@storology/ui';
 import { PUBLIC_API_URL, browserApi } from '../../../shared/api';
+import { resolveProductImage } from '../../../shared/productImages';
 
 const STEPS = ['Created', 'PickedUp', 'InTransit', 'OutForDelivery', 'Delivered'];
 const STEP_LABELS = ['تم إنشاء الشحنة', 'استلمتها شركة الشحن', 'في الطريق', 'خرجت للتسليم', 'تم التسليم'];
@@ -195,8 +196,12 @@ export function TrackingIsland({ slug }: { slug: string }) {
             <div><h2 style={{ fontSize: 20 }}>محتوى الطلب</h2></div>
             {tracking.items.map((i, idx) => (
               <div key={idx} style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-                <div style={{ width: 72, flex: 'none' }}>
-                  <ProductArtwork alt={i.productName} hint={i.productName} height={72} />
+                <div style={{ width: 72, height: 72, borderRadius: 14, overflow: 'hidden', border: '1px solid #DDE7E2', flex: 'none' }}>
+                  <img
+                    src={resolveProductImage(null, i.productName)}
+                    alt={i.productName}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
                 </div>
                 <div style={{ flex: 1 }}>
                   <strong>{i.productName}</strong>

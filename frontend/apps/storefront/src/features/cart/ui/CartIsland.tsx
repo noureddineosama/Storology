@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, EmptyState, ProductArtwork, Stepper, formatEgp } from '@storology/ui';
+import { Button, Card, EmptyState, Stepper, formatEgp } from '@storology/ui';
 import { type CartItem, readCart, writeCart } from '../../../shared/cart';
+import { resolveProductImage } from '../../../shared/productImages';
 
 export function CartIsland({
   storeId,
@@ -73,8 +74,12 @@ export function CartIsland({
               {items.map((item) => (
                 <div key={item.variantId} style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 16, borderBottom: '1px solid var(--st-border)' }}>
                   <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-                    <div style={{ width: 72, flex: 'none' }}>
-                      <ProductArtwork imageUrl={item.imageUrl} alt={item.productName} hint={item.productSlug} height={72} />
+                    <div style={{ width: 72, height: 72, borderRadius: 14, overflow: 'hidden', border: '1px solid #DDE7E2', flex: 'none' }}>
+                      <img
+                        src={resolveProductImage(item.imageUrl, `${item.productSlug} ${item.productName}`)}
+                        alt={item.productName}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      />
                     </div>
                     <div style={{ flex: 1 }}>
                       <strong>{item.productName}</strong>

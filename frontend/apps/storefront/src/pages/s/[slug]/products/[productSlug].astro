@@ -3,7 +3,8 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import StorefrontHeader from '../../../../components/StorefrontHeader.astro';
 import StorefrontFooter from '../../../../components/StorefrontFooter.astro';
 import { ProductPurchaseIsland } from '../../../../features/catalog/ui/ProductPurchaseIsland';
-import { PUBLIC_API_URL, serverApi } from '../../../../shared/api';
+import { serverApi } from '../../../../shared/api';
+import { resolveProductImage } from '../../../../shared/productImages';
 import { formatEgp } from '@storology/ui';
 
 const slug = Astro.params.slug ?? '';
@@ -17,10 +18,9 @@ try {
 
 const firstVariant = page?.product.variants[0];
 const colors = page ? Array.from(new Set(page.product.variants.map((v) => v.color).filter(Boolean))) : [];
-const isHoodie = (page?.product.slug ?? '').includes('hoodie') || (page?.product.name ?? '').includes('هودي');
-const isKids = (page?.product.slug ?? '').includes('kids') || (page?.product.name ?? '').includes('أطفال');
-const artBg = isHoodie ? '#E6E9F0' : isKids ? '#F3E9E2' : '#E3EEEA';
-const artFill = isHoodie ? '#1D2B45' : isKids ? '#B4531F' : '#0B5D56';
+const mainPhoto = page
+  ? resolveProductImage(page.product.primaryImageUrl, `${page.product.slug} ${page.product.name} ${page.product.category}`)
+  : '/product-tee.jpg';
 ---
 {!page ? (
   <BaseLayout title="المنتج غير موجود">
@@ -47,42 +47,23 @@ const artFill = isHoodie ? '#1D2B45' : isKids ? '#B4531F' : '#0B5D56';
 
       <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start;">
         <div style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 14px;">
-          {page.product.primaryImageUrl ? (
-            <div style="height: 500px; border-radius: 20px; overflow: hidden; background: #E3EEEA;">
-              <img
-                src={`${PUBLIC_API_URL}${page.product.primaryImageUrl}`}
-                alt={page.product.name}
-                style="width: 100%; height: 100%; object-fit: cover; display: block;"
-              />
-            </div>
-          ) : (
-            <div style={`height: 500px; border-radius: 20px; background: ${artBg}; display: flex; align-items: center; justify-content: center;`}>
-              <svg aria-hidden="true" width="410" height="410" style="max-width: 100%; height: auto;" viewBox="0 0 100 104">
-                <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
-                <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill={artFill}></path>
-                <path d="M42 11 Q50 19 58 11 M27 40 L31 27 M73 40 L69 27 M28 87 Q50 91 72 87" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width=".8"></path>
-              </svg>
-            </div>
-          )}
+          <div style="height: 500px; border-radius: 26px; overflow: hidden; border: 1px solid #DDE7E2; background: #F2F5F3;">
+            <img
+              src={mainPhoto}
+              alt={page.product.name}
+              style="width: 100%; height: 100%; object-fit: cover; display: block;"
+            />
+          </div>
 
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;">
-            <div style="height: 130px; border-radius: 20px; background: #E3EEEA; display: flex; align-items: center; justify-content: center;">
-              <svg aria-hidden="true" width="106" height="106" style="max-width: 100%; height: auto;" viewBox="0 0 100 104">
-                <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
-                <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill="#0B5D56"></path>
-              </svg>
+            <div style="height: 130px; border-radius: 20px; overflow: hidden; border: 1px solid #DDE7E2;">
+              <img src="/product-tee.jpg" alt="تيشيرت قطن مصري" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
             </div>
-            <div style="height: 130px; border-radius: 20px; background: #E6E9F0; display: flex; align-items: center; justify-content: center;">
-              <svg aria-hidden="true" width="106" height="106" style="max-width: 100%; height: auto;" viewBox="0 0 100 104">
-                <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
-                <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill="#1D2B45"></path>
-              </svg>
+            <div style="height: 130px; border-radius: 20px; overflow: hidden; border: 1px solid #DDE7E2;">
+              <img src="/product-hoodie.jpg" alt="هودي شتوي" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
             </div>
-            <div style="height: 130px; border-radius: 20px; background: #F3E9E2; display: flex; align-items: center; justify-content: center;">
-              <svg aria-hidden="true" width="106" height="106" style="max-width: 100%; height: auto;" viewBox="0 0 100 104">
-                <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
-                <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill="#B4531F"></path>
-              </svg>
+            <div style="height: 130px; border-radius: 20px; overflow: hidden; border: 1px solid #DDE7E2;">
+              <img src="/product-kids.jpg" alt="تيشيرت أطفال" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
             </div>
           </div>
         </div>

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { StorefrontProductCardDto } from '@storology/api-client';
-import { ProductArtwork, formatEgp } from '@storology/ui';
+import { formatEgp } from '@storology/ui';
 import { addToCart } from '../../../shared/cart';
-import { PUBLIC_API_URL } from '../../../shared/api';
+import { resolveProductImage } from '../../../shared/productImages';
 
 interface Props {
   storeId: string;
@@ -51,7 +51,7 @@ export function StorefrontCatalogIsland({ storeId, slug, products }: Props) {
         sku: p.slug.toUpperCase(),
         unitPricePiasters: p.minPricePiasters,
         maxStock: p.totalAvailableStock,
-        imageUrl: p.primaryImageUrl ? `${PUBLIC_API_URL}${p.primaryImageUrl}` : null
+        imageUrl: resolveProductImage(p.primaryImageUrl, `${p.slug} ${p.name} ${p.category}`)
       },
       1
     );
@@ -150,13 +150,12 @@ export function StorefrontCatalogIsland({ storeId, slug, products }: Props) {
                 <a
                   href={`/s/${slug}/products/${p.slug}`}
                   aria-label={`تفاصيل ${p.name}`}
-                  style={{ display: 'block', borderRadius: 20, overflow: 'hidden', position: 'relative' }}
+                  style={{ display: 'block', height: 300, borderRadius: 20, overflow: 'hidden', position: 'relative', background: '#F2F5F3' }}
                 >
-                  <ProductArtwork
-                    imageUrl={p.primaryImageUrl ? `${PUBLIC_API_URL}${p.primaryImageUrl}` : null}
+                  <img
+                    src={resolveProductImage(p.primaryImageUrl, `${p.slug} ${p.name} ${p.category}`)}
                     alt={p.name}
-                    hint={`${p.slug} ${p.name} ${p.category}`}
-                    height={300}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
                   <span
                     style={{
