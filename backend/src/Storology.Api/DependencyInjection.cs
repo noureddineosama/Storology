@@ -63,11 +63,18 @@ public static class DependencyInjection
         });
 
         var urls = configuration.GetSection(UrlOptions.SectionName).Get<UrlOptions>() ?? new UrlOptions();
+        var allowedOrigins = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            urls.StorefrontBaseUrl,
+            urls.DashboardBaseUrl,
+            urls.StorefrontBaseUrl.Replace("127.0.0.1", "localhost", StringComparison.OrdinalIgnoreCase),
+            urls.DashboardBaseUrl.Replace("127.0.0.1", "localhost", StringComparison.OrdinalIgnoreCase)
+        };
         services.AddCors(opts =>
         {
             opts.AddPolicy(SecurityPolicies.FrontendCors, policy =>
             {
-                policy.WithOrigins(urls.StorefrontBaseUrl, urls.DashboardBaseUrl)
+                policy.WithOrigins([.. allowedOrigins])
                     .AllowAnyHeader()
                     .AllowAnyMethod()
                     .AllowCredentials();

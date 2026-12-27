@@ -7,7 +7,7 @@ export default defineConfig({
   adapter: node({ mode: 'standalone' }),
   integrations: [react()],
   server: {
-    port: 4321,
-    host: true
+    port: 7200,
+    host: '127.0.0.1'
   }
 });

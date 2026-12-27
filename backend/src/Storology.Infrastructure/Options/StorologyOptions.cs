@@ -38,13 +38,13 @@ public sealed class UrlOptions
     public const string SectionName = "Urls";
 
     [Required]
-    public string PublicApiBaseUrl { get; set; } = "http://localhost:5000";
+    public string PublicApiBaseUrl { get; set; } = "http://127.0.0.1:7100";
 
     [Required]
-    public string StorefrontBaseUrl { get; set; } = "http://localhost:4321";
+    public string StorefrontBaseUrl { get; set; } = "http://127.0.0.1:7200";
 
     [Required]
-    public string DashboardBaseUrl { get; set; } = "http://localhost:5173";
+    public string DashboardBaseUrl { get; set; } = "http://127.0.0.1:7300";
 }
 
 public sealed class PaymobOptions

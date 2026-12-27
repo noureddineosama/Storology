@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: './tests',
   timeout: 60_000,
   use: {
-    baseURL: process.env.STOREFRONT_URL ?? 'http://localhost:4321',
+    baseURL: process.env.STOREFRONT_URL ?? 'http://127.0.0.1:7200',
     trace: 'on-first-retry'
   },
   projects: [
