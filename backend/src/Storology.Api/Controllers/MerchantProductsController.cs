@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Storology.Api.Common;
 using Storology.Api.Contracts;
 using Storology.Api.Security;
@@ -14,6 +15,7 @@ using Wolverine;
 namespace Storology.Api.Controllers;
 
 [Authorize(Policy = SecurityPolicies.RequireStoreOwner)]
+[EnableRateLimiting(SecurityPolicies.MerchantApiRateLimit)]
 [Route("api/merchant")]
 public sealed class MerchantProductsController(
     IMessageBus bus,
@@ -74,6 +76,7 @@ public sealed class MerchantProductsController(
     }
 
     [HttpPost("uploads/images")]
+    [EnableRateLimiting(SecurityPolicies.UploadRateLimit)]
     public async Task<IActionResult> UploadImage(IFormFile file, CancellationToken ct)
     {
         var storeId = await ResolveMerchantStoreIdAsync(stores, ct);

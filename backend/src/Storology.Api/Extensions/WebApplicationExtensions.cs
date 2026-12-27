@@ -46,9 +46,9 @@ public static class WebApplicationExtensions
         });
 
         app.UseCors(SecurityPolicies.FrontendCors);
-        app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseRateLimiter();
 
         return app;
     }

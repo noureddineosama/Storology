@@ -74,7 +74,7 @@ public static class DependencyInjection
             });
         });
 
-        services.AddStorologyRateLimiting(environment.IsDevelopment());
+        services.AddStorologyRateLimiting(configuration, environment.IsDevelopment());
 
         services.AddOpenTelemetry()
             .WithTracing(tracing => tracing

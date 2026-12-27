@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Storology.Api.Common;
 using Storology.Api.Contracts;
 using Storology.Api.Extensions;
@@ -13,6 +14,7 @@ using Wolverine;
 namespace Storology.Api.Controllers;
 
 [Authorize(Policy = SecurityPolicies.RequireMerchant)]
+[EnableRateLimiting(SecurityPolicies.MerchantApiRateLimit)]
 [Route("api/merchant/store")]
 public sealed class MerchantStoreController(IMessageBus bus, IHostEnvironment env) : ApiControllerBase
 {

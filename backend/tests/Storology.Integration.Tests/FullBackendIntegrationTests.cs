@@ -550,4 +550,49 @@ public sealed class FullBackendIntegrationTests(StorologyWebAppFactory factory) 
         var lockedBody = await lockedResp.Content.ReadAsStringAsync();
         Assert.Contains("auth.account_locked", lockedBody);
     }
+
+    [Fact]
+    public async Task RateLimiting_EnforcesPerIpPartitions_Returns429ProblemDetailsAndRetryAfter()
+    {
+        var ipA = $"198.51.100.{Random.Shared.Next(10, 120)}";
+        var ipB = $"198.51.100.{Random.Shared.Next(130, 240)}";
+        var client = CreateCookieClient();
+
+        // Tracking lookup has a 30 req/min per-IP fixed window; send 30 requests from IP A
+        for (var i = 0; i < 30; i++)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Post, "/api/storefront/bayt-elqotn/track/lookup")
+            {
+                Content = JsonContent.Create(new { code = "ST-9999", phone = "01000000099" })
+            };
+            req.Headers.Add("X-Forwarded-For", ipA);
+            var resp = await client.SendAsync(req);
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, resp.StatusCode);
+        }
+
+        // 31st request from IP A must be rejected with 429 + Retry-After + RFC 9457 ProblemDetails
+        using (var blockedReq = new HttpRequestMessage(HttpMethod.Post, "/api/storefront/bayt-elqotn/track/lookup")
+        {
+            Content = JsonContent.Create(new { code = "ST-9999", phone = "01000000099" })
+        })
+        {
+            blockedReq.Headers.Add("X-Forwarded-For", ipA);
+            var blockedResp = await client.SendAsync(blockedReq);
+            Assert.Equal(HttpStatusCode.TooManyRequests, blockedResp.StatusCode);
+            Assert.True(blockedResp.Headers.Contains("Retry-After"));
+            var problemJson = await blockedResp.Content.ReadAsStringAsync();
+            Assert.Contains("rate_limit.exceeded", problemJson);
+        }
+
+        // Meanwhile, IP B has its own partition and is NOT rate-limited
+        using (var otherIpReq = new HttpRequestMessage(HttpMethod.Post, "/api/storefront/bayt-elqotn/track/lookup")
+        {
+            Content = JsonContent.Create(new { code = "ST-9999", phone = "01000000099" })
+        })
+        {
+            otherIpReq.Headers.Add("X-Forwarded-For", ipB);
+            var otherResp = await client.SendAsync(otherIpReq);
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, otherResp.StatusCode);
+        }
+    }
 }
