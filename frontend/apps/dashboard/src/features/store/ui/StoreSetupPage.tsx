@@ -91,7 +91,7 @@ export function StoreSetupPage() {
   if (isLoading) return <div style={{ color: '#5B6964' }}>جاري تحميل إعدادات المتجر...</div>;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 1280, width: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
         <div>
           <h1 style={{ fontSize: 36, fontWeight: 500 }}>بيانات المتجر</h1>
