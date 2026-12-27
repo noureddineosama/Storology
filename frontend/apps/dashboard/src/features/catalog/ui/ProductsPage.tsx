@@ -257,7 +257,7 @@ export function ProductsPage() {
         </div>
 
         {/* Rows Container */}
-        <div style={{ flex: 1, overflowX: 'auto', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, overflowX: 'auto', overflowY: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <div className="st-prod-row" style={{ padding: '12px 14px', borderRadius: 14, background: '#f3f6f5', fontSize: 13, color: '#56615d', fontWeight: 500 }}>
             <span>المنتج</span>
             <span>SKU</span>

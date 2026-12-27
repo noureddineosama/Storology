@@ -245,7 +245,7 @@ export function WalletPage() {
           />
         </div>
 
-        <div style={{ overflowX: 'auto', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ overflowX: 'auto', overflowY: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <div className="st-wallet-row" style={{ padding: '12px 14px', borderRadius: 14, background: '#f3f6f5', fontSize: 13, color: '#56615d', fontWeight: 500 }}>
             <span>العملية</span>
             <span>التاريخ</span>
