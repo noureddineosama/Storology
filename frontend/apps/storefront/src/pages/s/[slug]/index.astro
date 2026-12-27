@@ -73,17 +73,16 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
         </div>
 
         <div class="st-sf-hero-media">
-          {featuredProduct?.primaryImageUrl ? (
-            <img
-              src={`${PUBLIC_API_URL}${featuredProduct.primaryImageUrl}`}
-              alt={featuredProduct.name}
-            />
-          ) : (
-            <img
-              src="/store-hero.jpg"
-              alt={catalog.store.name}
-            />
-          )}
+          <img
+            src={
+              catalog.store.coverUrl
+                ? catalog.store.coverUrl.startsWith('http')
+                  ? catalog.store.coverUrl
+                  : `${PUBLIC_API_URL}${catalog.store.coverUrl}`
+                : '/store-hero.jpg'
+            }
+            alt={catalog.store.name}
+          />
         </div>
       </section>
 
