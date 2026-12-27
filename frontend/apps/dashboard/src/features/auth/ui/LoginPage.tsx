@@ -82,7 +82,7 @@ export function LoginPage() {
         <a
           href={STOREFRONT_BASE_URL}
           dir="ltr"
-          style={{ color: '#FFFFFF', font: "600 26px 'Readex Pro', sans-serif", textAlign: 'right' }}
+          style={{ color: '#FFFFFF', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 26, textAlign: 'right' }}
         >
           Storology<span style={{ color: '#57E3B5' }}>.</span>
         </a>
@@ -160,7 +160,9 @@ export function LoginPage() {
                     borderRadius: 99,
                     border: 'none',
                     cursor: 'pointer',
-                    font: "500 15px 'Readex Pro', sans-serif",
+                    fontFamily: 'inherit',
+                    fontWeight: 500,
+                    fontSize: 15,
                     background: mode === 'login' ? '#0A100F' : 'transparent',
                     color: mode === 'login' ? '#FFFFFF' : '#5B6964'
                   }}
@@ -175,7 +177,9 @@ export function LoginPage() {
                     borderRadius: 99,
                     border: 'none',
                     cursor: 'pointer',
-                    font: "500 15px 'Readex Pro', sans-serif",
+                    fontFamily: 'inherit',
+                    fontWeight: 500,
+                    fontSize: 15,
                     background: mode === 'signup' ? '#0A100F' : 'transparent',
                     color: mode === 'signup' ? '#FFFFFF' : '#5B6964'
                   }}

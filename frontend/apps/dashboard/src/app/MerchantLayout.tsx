@@ -70,7 +70,7 @@ export function MerchantLayout() {
         <a
           href={STOREFRONT_BASE_URL}
           dir="ltr"
-          style={{ color: '#FFFFFF', font: "600 20px 'Readex Pro', sans-serif" }}
+          style={{ color: '#FFFFFF', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '1.25rem' }}
         >
           Storology<span style={{ color: '#57E3B5' }}>.</span>
         </a>
@@ -105,7 +105,7 @@ export function MerchantLayout() {
           <a
             href={STOREFRONT_BASE_URL}
             dir="ltr"
-            style={{ color: '#FFFFFF', font: "600 22px 'Readex Pro', sans-serif" }}
+            style={{ color: '#FFFFFF', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '1.375rem' }}
             title="Storology"
           >
             {collapsed && !mobileOpen ? 'S' : 'Storology'}

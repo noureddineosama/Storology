@@ -308,17 +308,17 @@ export function DashboardPage() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.625rem',
-                      fontSize: '0.8125rem',
+                      fontSize: 'max(13px, 0.8125rem)',
                       lineHeight: 1.5
                     }}
                   >
                     <span style={{ color: '#9FB0AA', fontWeight: 500 }}>
                       {activePoint.day.label} {activePoint.day.dateShort}
                     </span>
-                    <strong style={{ color: '#57E3B5', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '0.875rem' }}>
+                    <strong style={{ color: '#57E3B5', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 'max(14px, 0.875rem)' }}>
                       {formatEgp(activePoint.day.salesPiasters)}
                     </strong>
-                    <span style={{ color: '#9FB0AA' }}>
+                    <span style={{ color: '#9FB0AA', fontWeight: 400 }}>
                       {activePoint.day.paidOrderCount} مدفوع
                     </span>
                   </div>
@@ -354,33 +354,33 @@ export function DashboardPage() {
         <div className="st-dash-side-stack">
           <Link to="/wallet" className="st-dash-wallet-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.875rem', fontWeight: 600, lineHeight: 1.5 }}>رصيد المحفظة</span>
+              <span style={{ fontSize: 'max(14px, 0.875rem)', fontWeight: 500, lineHeight: 1.5 }}>رصيد المحفظة</span>
               <svg aria-hidden="true" style={{ width: '1.125rem', height: '1.125rem', flex: 'none' }} viewBox="0 0 24 24" fill="none" stroke="#04201A" strokeWidth="1.8" strokeLinejoin="round">
                 <path d="M3 7h16v12H3zM3 7l13-3v3M15 13h4" />
               </svg>
             </div>
 
-            <div style={{ textAlign: 'left' }}>
+            <div style={{ textAlign: 'left', whiteSpace: 'nowrap' }}>
               <strong className="st-dash-wallet-amount">
                 {formatEgpValue(data.walletBalancePiasters)}
               </strong>{' '}
-              <span style={{ fontSize: '0.875rem', fontWeight: 500 }}>ج.م</span>
+              <span style={{ fontSize: 'max(14px, 0.875rem)', fontWeight: 500 }}>ج.م</span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8125rem', lineHeight: 1.5, borderTop: '1px solid rgba(4,32,26,0.12)', paddingTop: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'max(13px, 0.8125rem)', fontWeight: 500, lineHeight: 1.5, borderTop: '1px solid rgba(4,32,26,0.12)', paddingTop: '0.5rem', gap: '0.5rem' }}>
               <span>عمولة المنصة 1%</span>
-              <strong style={{ fontWeight: 600 }}>{formatEgp(data.totalCommissionPiasters)}</strong>
+              <strong style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{formatEgp(data.totalCommissionPiasters)}</strong>
             </div>
           </Link>
 
           <div className="st-cockpit-card st-dash-orders-kpi">
             <div>
-              <span style={{ fontSize: '0.8125rem', color: '#5B6964', lineHeight: 1.6, display: 'block' }}>إجمالي الطلبات</span>
+              <span style={{ fontSize: 'max(13px, 0.8125rem)', fontWeight: 500, color: '#5B6964', lineHeight: 1.6, display: 'block' }}>إجمالي الطلبات</span>
               <strong className="st-dash-orders-count">
                 {data.totalOrdersCount}
               </strong>
             </div>
-            <div style={{ textAlign: 'left', fontSize: '0.8125rem', color: '#5B6964', lineHeight: 1.6 }}>
+            <div style={{ textAlign: 'left', fontSize: 'max(13px, 0.8125rem)', fontWeight: 400, color: '#5B6964', lineHeight: 1.6, whiteSpace: 'nowrap' }}>
               <div>{data.completedOrdersCount} مكتمل</div>
               <div>{analytics.inProgressCount} قيد الشحن</div>
             </div>
@@ -562,7 +562,7 @@ export function DashboardPage() {
                         {o.orderNumber}
                       </Link>
                       <span className="st-dash-order-customer">{o.customerName}</span>
-                      <strong className="st-dash-order-total" style={{ fontWeight: 600 }}>{formatEgp(o.totalPiasters)}</strong>
+                      <strong className="st-dash-order-total">{formatEgp(o.totalPiasters)}</strong>
                       <span className="st-dash-order-pay"><StatusBadge label={ps.label} variant={ps.variant} /></span>
                       <span className="st-dash-order-ship">
                         {ss ? (

@@ -9,8 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
-    "@fontsource/readex-pro": "^6.0.0",
+    "@fontsource-variable/alexandria": "^6.0.0",
     "@microsoft/signalr": "^10.0.0",
     "@storology/api-client": "workspace:*",
     "@storology/ui": "workspace:*",
