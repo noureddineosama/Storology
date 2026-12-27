@@ -1,19 +1,194 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, type CurrentMerchantDto } from '@storology/api-client';
-import { Button, Card, Field, ProductArtwork, StatusBadge, formatEgp } from '@storology/ui';
+import { formatEgp } from '@storology/ui';
 import { api, API_BASE_URL, STOREFRONT_BASE_URL } from '../../../shared/api';
-import { PaymentsPage } from '../../payments/ui/PaymentsPage';
 
-const GOVERNORATES = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية', 'المنوفية', 'الغربية', 'بورسعيد', 'الإسماعيلية', 'السويس', 'المنيا', 'أسيوط', 'الأقصر', 'أسوان'];
-const CATEGORIES = ['ملابس وأزياء', 'إكسسوارات', 'إلكترونيات', 'منزل ومطبخ', 'جمال وعناية', 'صيدلية', 'سوبر ماركت', 'أخرى'];
+const GOVERNORATES = [
+  'القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية',
+  'الشرقية', 'المنوفية', 'الغربية', 'بورسعيد', 'الإسماعيلية',
+  'السويس', 'المنيا', 'أسيوط', 'الأقصر', 'أسوان'
+];
+
+const CATEGORIES = [
+  'ملابس وأزياء', 'إكسسوارات', 'إلكترونيات', 'منزل ومطبخ',
+  'جمال وعناية', 'صيدلية', 'سوبر ماركت', 'أخرى'
+];
 
 type SettingsTab = 'store' | 'account' | 'system';
+type ActiveModal = null | 'identity' | 'contact' | 'shipping' | 'password' | 'paymob';
+
+const cardStyle: React.CSSProperties = {
+  background: '#FFFFFF',
+  borderRadius: 24,
+  padding: '16px 22px',
+  border: '1px solid #E3E9E6'
+};
+
+const inputStyle: React.CSSProperties = {
+  fontFamily: 'inherit',
+  fontSize: 14,
+  fontWeight: 400,
+  border: '1px solid #D5DEDB',
+  borderRadius: 14,
+  background: '#FAFCFB',
+  padding: '11px 14px',
+  minWidth: 0,
+  width: '100%',
+  boxSizing: 'border-box',
+  color: '#0C0F0E'
+};
+
+const labelStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 6,
+  fontSize: 13,
+  fontWeight: 600,
+  color: '#0C0F0E'
+};
+
+const rowStyle: React.CSSProperties = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  gap: 12
+};
+
+const kvRowStyle: React.CSSProperties = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  gap: 12,
+  padding: '13px 0',
+  borderTop: '1px solid #EEF2F1',
+  fontSize: 14
+};
+
+function SettingsModal({
+  title,
+  onClose,
+  children
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 120,
+        background: 'rgba(12, 15, 14, 0.52)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 16
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        style={{
+          width: 'min(640px, 100%)',
+          maxHeight: '90dvh',
+          overflowY: 'auto',
+          background: '#FFFFFF',
+          borderRadius: 28,
+          padding: 28,
+          boxShadow: '0 24px 60px rgba(12, 15, 14, 0.22)'
+        }}
+      >
+        <div style={rowStyle}>
+          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600, color: '#0C0F0E' }}>{title}</h2>
+          <button
+            type="button"
+            aria-label="إغلاق"
+            onClick={onClose}
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 14,
+              border: 0,
+              background: '#EEF2F1',
+              color: '#0C0F0E',
+              fontSize: 22,
+              lineHeight: 1,
+              cursor: 'pointer'
+            }}
+          >
+            ×
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function ToggleSwitch({
+  checked,
+  label,
+  disabled,
+  onChange
+}: {
+  checked: boolean;
+  label: string;
+  disabled?: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      style={{
+        width: 52,
+        height: 30,
+        flex: 'none',
+        borderRadius: 99,
+        border: 0,
+        background: checked ? '#1E6B55' : '#C8D3CF',
+        padding: '0 4px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: checked ? 'flex-end' : 'flex-start',
+        cursor: disabled ? 'wait' : 'pointer',
+        transition: 'background-color 140ms ease'
+      }}
+    >
+      <span
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: 99,
+          background: '#FFFFFF',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.18)'
+        }}
+      />
+    </button>
+  );
+}
 
 export function SettingsPage() {
   const me = useOutletContext<CurrentMerchantDto>();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -21,6 +196,7 @@ export function SettingsPage() {
   const [tab, setTab] = useState<SettingsTab>(
     initialTab === 'account' ? 'account' : initialTab === 'payments' || initialTab === 'system' ? 'system' : 'store'
   );
+  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
 
   useEffect(() => {
     const t = searchParams.get('tab');
@@ -31,12 +207,22 @@ export function SettingsPage() {
 
   const selectTab = (next: SettingsTab) => {
     setTab(next);
+    setActiveModal(null);
     setSearchParams(next === 'store' ? {} : { tab: next === 'system' ? 'payments' : next }, { replace: true });
   };
 
-  const { data: store, isLoading: storeLoading } = useQuery({ queryKey: ['store'], queryFn: () => api.getStore() });
+  // Queries
+  const { data: store, isLoading: storeLoading } = useQuery({
+    queryKey: ['store'],
+    queryFn: () => api.getStore()
+  });
+  const { data: paymentSettings, isLoading: paymentLoading } = useQuery({
+    queryKey: ['payment-settings'],
+    queryFn: () => api.getPaymentSettings(),
+    enabled: Boolean(me.store)
+  });
 
-  // Store Setup form state (moved from StoreSetupPage)
+  // Store state
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [category, setCategory] = useState('ملابس وأزياء');
@@ -51,16 +237,31 @@ export function SettingsPage() {
   const [shippingEgp, setShippingEgp] = useState('60');
   const [deliveryEta, setDeliveryEta] = useState('2 إلى 4 أيام عمل');
   const [returnPolicy, setReturnPolicy] = useState('استبدال واسترجاع خلال 14 يومًا.');
-  const [privacyPolicy, setPrivacyPolicy] = useState('بياناتك محمية ومشفرة.');
+  const [privacyPolicy, setPrivacyPolicy] = useState('نحافظ على خصوصية بياناتك.');
   const [storeMsg, setStoreMsg] = useState<string | null>(null);
   const [storeErr, setStoreErr] = useState<string | null>(null);
 
-  // Change password state
+  // Password state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwdError, setPwdError] = useState<string | null>(null);
   const [pwdSuccess, setPwdSuccess] = useState<string | null>(null);
+
+  // Payments state
+  const [paymobCardEnabled, setPaymobCardEnabled] = useState(true);
+  const [useFakeGateway, setUseFakeGateway] = useState(true);
+  const [publicKey, setPublicKey] = useState('');
+  const [secretKey, setSecretKey] = useState('');
+  const [hmacSecret, setHmacSecret] = useState('');
+  const [cardIntegrationId, setCardIntegrationId] = useState('');
+  const [showSecretKey, setShowSecretKey] = useState(false);
+  const [showHmacSecret, setShowHmacSecret] = useState(false);
+  const [goodsEgp, setGoodsEgp] = useState('700');
+  const [shipEgp, setShipEgp] = useState('60');
+  const [copiedMsg, setCopiedMsg] = useState('');
+  const [payMsg, setPayMsg] = useState<string | null>(null);
+  const [payErr, setPayErr] = useState<string | null>(null);
 
   useEffect(() => {
     if (!store) return;
@@ -81,35 +282,41 @@ export function SettingsPage() {
     setPrivacyPolicy(store.privacyPolicy ?? '');
   }, [store]);
 
+  useEffect(() => {
+    if (!paymentSettings) return;
+    setPaymobCardEnabled(paymentSettings.paymobCardEnabled);
+    setUseFakeGateway(paymentSettings.useFakeGateway);
+    setPublicKey(paymentSettings.publicKey ?? '');
+    setCardIntegrationId(paymentSettings.cardIntegrationId ?? '');
+  }, [paymentSettings]);
+
   const storeMutation = useMutation({
-    mutationFn: (goNext: boolean) =>
-      api
-        .upsertStore({
-          name,
-          slug,
-          category,
-          tagline,
-          description,
-          logoUrl: store?.logoUrl ?? null,
-          coverUrl: store?.coverUrl ?? null,
-          ownerName,
-          contactEmail,
-          contactPhone,
-          whatsApp,
-          governorate,
-          pickupAddress,
-          flatShippingFeePiasters: Math.round(Number(shippingEgp || 0) * 100),
-          deliveryEta,
-          returnPolicy,
-          privacyPolicy
-        })
-        .then(() => goNext),
-    onSuccess: async (goNext) => {
+    mutationFn: () =>
+      api.upsertStore({
+        name,
+        slug,
+        category,
+        tagline,
+        description,
+        logoUrl: store?.logoUrl ?? null,
+        coverUrl: store?.coverUrl ?? null,
+        ownerName,
+        contactEmail,
+        contactPhone,
+        whatsApp,
+        governorate,
+        pickupAddress,
+        flatShippingFeePiasters: Math.round(Number(shippingEgp || 0) * 100),
+        deliveryEta,
+        returnPolicy,
+        privacyPolicy
+      }),
+    onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['store'] });
       await queryClient.invalidateQueries({ queryKey: ['me'] });
-      setStoreMsg('تم حفظ بيانات المتجر بنجاح.');
+      setStoreMsg('تم حفظ التغييرات بنجاح.');
       setStoreErr(null);
-      if (goNext) navigate('/products');
+      setActiveModal(null);
     },
     onError: (err) => {
       setStoreErr(err instanceof ApiError ? err.message : 'تعذر حفظ بيانات المتجر.');
@@ -120,15 +327,40 @@ export function SettingsPage() {
   const changePwdMutation = useMutation({
     mutationFn: () => api.changePassword({ currentPassword, newPassword }),
     onSuccess: () => {
-      setPwdSuccess('تم تغيير كلمة المرور بنجاح.');
+      setPwdSuccess('تم تحديث كلمة المرور بنجاح.');
       setPwdError(null);
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      setActiveModal(null);
     },
     onError: (err) => {
       setPwdError(err instanceof ApiError ? err.message : 'تعذر تغيير كلمة المرور. تأكد من كلمة المرور الحالية.');
       setPwdSuccess(null);
+    }
+  });
+
+  const paymentMutation = useMutation({
+    mutationFn: (override?: { paymobCardEnabled?: boolean; useFakeGateway?: boolean }) =>
+      api.updatePaymentSettings({
+        paymobCardEnabled: override?.paymobCardEnabled ?? paymobCardEnabled,
+        useFakeGateway: override?.useFakeGateway ?? useFakeGateway,
+        publicKey: publicKey || null,
+        secretKey: secretKey || null,
+        hmacSecret: hmacSecret || null,
+        cardIntegrationId: cardIntegrationId || null
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['payment-settings'] });
+      setSecretKey('');
+      setHmacSecret('');
+      setPayMsg('تم حفظ إعدادات الدفع بنجاح.');
+      setPayErr(null);
+      setActiveModal((cur) => (cur === 'paymob' ? null : cur));
+    },
+    onError: (err) => {
+      setPayErr(err instanceof ApiError ? err.message : 'تعذر حفظ إعدادات الدفع.');
+      setPayMsg(null);
     }
   });
 
@@ -147,18 +379,66 @@ export function SettingsPage() {
     changePwdMutation.mutate();
   };
 
+  const handleCopyWebhook = () => {
+    if (!paymentSettings) return;
+    if (!navigator.clipboard) {
+      setCopiedMsg('حدد الرابط وانسخه يدويًا');
+      return;
+    }
+    navigator.clipboard.writeText(paymentSettings.webhookUrl).then(
+      () => {
+        setCopiedMsg('تم نسخ الرابط');
+        window.setTimeout(() => setCopiedMsg(''), 2500);
+      },
+      () => setCopiedMsg('حدد الرابط وانسخه يدويًا')
+    );
+  };
+
+  const filledKeys = paymentSettings
+    ? [
+        publicKey.trim().length > 0,
+        secretKey.trim().length > 0 || paymentSettings.hasSecretKey,
+        hmacSecret.trim().length > 0 || paymentSettings.hasHmacSecret,
+        cardIntegrationId.trim().length > 0
+      ].filter(Boolean).length
+    : 0;
+
+  const orderTotal = (Number(goodsEgp) || 0) + (Number(shipEgp) || 0);
+  const commissionFee = (orderTotal / 100).toFixed(2);
+
+  const apiHostLabel = API_BASE_URL.replace(/^https?:\/\//, '');
+  const storefrontHostLabel = STOREFRONT_BASE_URL.replace(/^https?:\/\//, '');
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%', minWidth: 0 }}>
+      {/* Header */}
       <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600 }}>الإعدادات</h1>
-          <p style={{ margin: 0, fontSize: 14, color: '#56615d' }}>
+          <p style={{ margin: 0, fontSize: 14, color: '#56605D' }}>
             بيانات المتجر، الحساب والأمان، وربط الدفع والنظام في مكان واحد.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {store && (
-            <a href={`${STOREFRONT_BASE_URL}/s/${store.slug}`} target="_blank" rel="noreferrer" className="st-btn st-btn-mint">
+            <a
+              href={`${STOREFRONT_BASE_URL}/s/${store.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                minHeight: 44,
+                padding: '0 22px',
+                borderRadius: 99,
+                background: '#7DE3B9',
+                color: '#0C0F0E',
+                fontSize: 14,
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                textDecoration: 'none'
+              }}
+            >
               فتح متجرك الحي ↗
             </a>
           )}
@@ -171,254 +451,839 @@ export function SettingsPage() {
           ['store', 'بيانات المتجر والشحن'],
           ['account', 'الحساب والأمان'],
           ['system', 'الدفع والنظام والحسابات']
-        ].map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => selectTab(key as SettingsTab)}
-            className={`st-btn ${tab === key ? 'st-btn-dark' : 'st-btn-outline'}`}
-            style={{ minHeight: 46, padding: '0 24px', fontSize: 15 }}
-          >
-            {label}
-          </button>
-        ))}
+        ].map(([key, label]) => {
+          const active = tab === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => selectTab(key as SettingsTab)}
+              style={{
+                minHeight: 44,
+                padding: '0 22px',
+                borderRadius: 99,
+                border: `1px solid ${active ? '#0C0F0E' : '#C9D3D0'}`,
+                background: active ? '#0C0F0E' : '#FFFFFF',
+                color: active ? '#FFFFFF' : '#0C0F0E',
+                fontFamily: 'inherit',
+                fontSize: 14,
+                fontWeight: 500,
+                cursor: 'pointer'
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* TAB 1: Full Editable Store Setup */}
+      {/* TAB 1: Store & Shipping (Summary Cards + Edit Modals) */}
       {tab === 'store' && (
         storeLoading ? (
-          <div style={{ color: '#5B6964' }}>جاري تحميل بيانات المتجر...</div>
+          <div style={{ color: '#56605D', padding: 16 }}>جاري تحميل بيانات المتجر...</div>
         ) : (
-          <div className="st-two-col">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                storeMutation.mutate(false);
-              }}
-              className="st-two-col-main"
-            >
-              {storeErr && <div className="st-alert st-alert-danger" role="alert">{storeErr}</div>}
-              {storeMsg && <div className="st-alert st-alert-success">{storeMsg}</div>}
+          <>
+            {storeMsg && <div className="st-alert st-alert-success">{storeMsg}</div>}
+            {storeErr && !activeModal && <div className="st-alert st-alert-danger" role="alert">{storeErr}</div>}
 
-              <Card>
-                <div>
-                  <h2 style={{ fontSize: 20 }}>هوية المتجر</h2>
-                  <p style={{ color: '#5B6964', fontSize: 14 }}>بتظهر في أعلى متجرك وفي الفواتير.</p>
-                </div>
-                <div className="st-row">
-                  <Field label="اسم المتجر" value={name} onChange={(e) => setName(e.target.value)} required placeholder="بيت القطن" />
-                  <Field label="رابط المتجر (Slug)" ltr value={slug} onChange={(e) => setSlug(e.target.value)} required placeholder="bayt-elqotn" />
-                </div>
-                <div className="st-row">
-                  <div className="st-field">
-                    <label className="st-label" htmlFor="st-cat">نوع النشاط</label>
-                    <select id="st-cat" className="st-select" value={category} onChange={(e) => setCategory(e.target.value)}>
-                      {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 20 }}>
+              {/* Main Summary Cards */}
+              <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {/* Card 1: Store Identity */}
+                <section style={cardStyle}>
+                  <div style={rowStyle}>
+                    <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>هوية المتجر</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStoreErr(null);
+                        setStoreMsg(null);
+                        setActiveModal('identity');
+                      }}
+                      style={{
+                        minHeight: 44,
+                        padding: '0 22px',
+                        borderRadius: 99,
+                        border: 0,
+                        background: '#E2F6ED',
+                        color: '#0C0F0E',
+                        fontFamily: 'inherit',
+                        fontSize: 14,
+                        fontWeight: 500,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      تعديل
+                    </button>
                   </div>
-                  <Field label="الشعار النصي" value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="قطن مصري لكل يوم" />
-                </div>
-                <div className="st-field">
-                  <label className="st-label" htmlFor="st-desc">وصف المتجر</label>
-                  <textarea id="st-desc" className="st-textarea" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
-                </div>
-              </Card>
-
-              <Card>
-                <div><h2 style={{ fontSize: 20 }}>التواصل والعنوان</h2></div>
-                <div className="st-row">
-                  <Field label="اسم صاحب المتجر" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
-                  <Field label="البريد الإلكتروني" type="email" ltr value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} required />
-                </div>
-                <div className="st-row">
-                  <Field label="رقم التواصل" ltr value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} required />
-                  <Field label="واتساب" ltr value={whatsApp} onChange={(e) => setWhatsApp(e.target.value)} />
-                </div>
-                <div className="st-row">
-                  <div className="st-field">
-                    <label className="st-label" htmlFor="st-gov">المحافظة</label>
-                    <select id="st-gov" className="st-select" value={governorate} onChange={(e) => setGovernorate(e.target.value)}>
-                      {GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}
-                    </select>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginTop: 12 }}>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>اسم المتجر</div>
+                      <div style={{ marginTop: 4, fontSize: 14, fontWeight: 500 }}>{name || '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>رابط المتجر</div>
+                      <div dir="ltr" style={{ marginTop: 4, fontSize: 14, textAlign: 'right' }}>{slug || '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>نوع النشاط</div>
+                      <div style={{ marginTop: 4, fontSize: 14 }}>{category || '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>الشعار النصي</div>
+                      <div style={{ marginTop: 4, fontSize: 14 }}>{tagline || '—'}</div>
+                    </div>
+                    <div style={{ gridColumn: '1 / -1' }}>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>وصف المتجر</div>
+                      <div style={{ marginTop: 4, fontSize: 14, lineHeight: 1.6 }}>{description || '—'}</div>
+                    </div>
                   </div>
-                  <Field label="عنوان الاستلام" value={pickupAddress} onChange={(e) => setPickupAddress(e.target.value)} placeholder="المعادي، القاهرة" />
-                </div>
-              </Card>
+                </section>
 
-              <Card>
-                <div><h2 style={{ fontSize: 20 }}>الشحن والسياسات</h2></div>
-                <div className="st-row">
-                  <div className="st-field">
-                    <label className="st-label" htmlFor="st-cur">العملة</label>
-                    <select id="st-cur" className="st-select" value="EGP" disabled>
-                      <option value="EGP">الجنيه المصري (EGP)</option>
-                    </select>
+                {/* Card 2: Contact & Address */}
+                <section style={cardStyle}>
+                  <div style={rowStyle}>
+                    <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>التواصل والعنوان</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStoreErr(null);
+                        setStoreMsg(null);
+                        setActiveModal('contact');
+                      }}
+                      style={{
+                        minHeight: 44,
+                        padding: '0 22px',
+                        borderRadius: 99,
+                        border: 0,
+                        background: '#E2F6ED',
+                        color: '#0C0F0E',
+                        fontFamily: 'inherit',
+                        fontSize: 14,
+                        fontWeight: 500,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      تعديل
+                    </button>
                   </div>
-                  <Field label="سعر الشحن الثابت (ج.م)" type="number" min="0" step="1" ltr value={shippingEgp} onChange={(e) => setShippingEgp(e.target.value)} required />
-                  <Field label="مدة التوصيل" value={deliveryEta} onChange={(e) => setDeliveryEta(e.target.value)} />
-                </div>
-                <div className="st-field">
-                  <label className="st-label" htmlFor="st-ret">سياسة الاستبدال والاسترجاع</label>
-                  <textarea id="st-ret" className="st-textarea" rows={2} value={returnPolicy} onChange={(e) => setReturnPolicy(e.target.value)} />
-                </div>
-                <div className="st-field">
-                  <label className="st-label" htmlFor="st-priv">سياسة الخصوصية</label>
-                  <textarea id="st-priv" className="st-textarea" rows={2} value={privacyPolicy} onChange={(e) => setPrivacyPolicy(e.target.value)} />
-                </div>
-              </Card>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginTop: 12 }}>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>صاحب المتجر</div>
+                      <div style={{ marginTop: 4, fontSize: 14, fontWeight: 500 }}>{ownerName || '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>البريد الإلكتروني</div>
+                      <div dir="ltr" style={{ marginTop: 4, fontSize: 14, textAlign: 'right', wordBreak: 'break-all' }}>{contactEmail || '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>رقم التواصل</div>
+                      <div dir="ltr" style={{ marginTop: 4, fontSize: 14, textAlign: 'right' }}>{contactPhone || '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>واتساب</div>
+                      <div dir="ltr" style={{ marginTop: 4, fontSize: 14, textAlign: 'right' }}>{whatsApp || '—'}</div>
+                    </div>
+                  </div>
+                </section>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-                <Button type="submit" variant="dark" disabled={storeMutation.isPending}>
-                  {storeMutation.isPending ? 'جاري الحفظ...' : 'حفظ بيانات المتجر'}
-                </Button>
-                <Button type="button" variant="mint" disabled={storeMutation.isPending} onClick={() => storeMutation.mutate(true)}>
-                  حفظ والتالي: المنتجات ←
-                </Button>
+                {/* Card 3: Shipping & Policies */}
+                <section style={cardStyle}>
+                  <div style={rowStyle}>
+                    <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>الشحن والسياسات</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStoreErr(null);
+                        setStoreMsg(null);
+                        setActiveModal('shipping');
+                      }}
+                      style={{
+                        minHeight: 44,
+                        padding: '0 22px',
+                        borderRadius: 99,
+                        border: 0,
+                        background: '#E2F6ED',
+                        color: '#0C0F0E',
+                        fontFamily: 'inherit',
+                        fontSize: 14,
+                        fontWeight: 500,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      تعديل
+                    </button>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginTop: 12 }}>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>العملة</div>
+                      <div style={{ marginTop: 4, fontSize: 14 }}>الجنيه المصري</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>سعر الشحن</div>
+                      <div style={{ marginTop: 4, fontSize: 14, fontWeight: 500 }}>
+                        {formatEgp(Math.round(Number(shippingEgp || 0) * 100))}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>مدة التوصيل</div>
+                      <div style={{ marginTop: 4, fontSize: 14 }}>{deliveryEta || '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>الاسترجاع</div>
+                      <div style={{ marginTop: 4, fontSize: 14 }}>{returnPolicy || '—'}</div>
+                    </div>
+                    <div style={{ gridColumn: '1 / -1' }}>
+                      <div style={{ fontSize: 13, color: '#56605D' }}>سياسة الخصوصية</div>
+                      <div style={{ marginTop: 4, fontSize: 14 }}>{privacyPolicy || '—'}</div>
+                    </div>
+                  </div>
+                </section>
               </div>
-            </form>
 
-            <aside className="st-two-col-aside">
-              <Card>
-                <div><h2 style={{ fontSize: 20 }}>معاينة المتجر</h2></div>
-                <div style={{ background: '#0A100F', color: '#FFFFFF', borderRadius: 20, padding: 24, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <h3 style={{ fontSize: 24 }}>{name || 'اسم متجرك'}</h3>
-                  <p style={{ color: '#AEBDB8', fontSize: 14 }}>{tagline || 'شعار متجرك المختصر'}</p>
-                </div>
-                <ProductArtwork alt={name || 'متجرك'} hint={slug || name} height={180} />
-                <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <a
-                    href={`${STOREFRONT_BASE_URL}/s/${slug || 'your-store'}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    dir="ltr"
-                    style={{ color: '#0B6B53', fontWeight: 600, fontSize: 14, wordBreak: 'break-all' }}
+              {/* Right/Left Aside: Store Preview + Launch Checklist */}
+              <aside style={{ flex: '1 1 360px', maxWidth: 420, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <section style={{ ...cardStyle, padding: 22 }}>
+                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>معاينة المتجر</h2>
+                  <div
+                    style={{
+                      background: '#F5F7F6',
+                      border: '1px solid #E3E9E6',
+                      color: '#0C0F0E',
+                      borderRadius: 18,
+                      padding: 18,
+                      textAlign: 'center',
+                      marginTop: 14
+                    }}
                   >
-                    {STOREFRONT_BASE_URL}/s/{slug || 'your-store'} ↗
-                  </a>
-                  <span style={{ color: '#5B6964', fontSize: 13 }}>
+                    <strong style={{ fontSize: 22, fontWeight: 600, display: 'block' }}>{name || 'اسم متجرك'}</strong>
+                    <div style={{ fontSize: 13, color: '#56605D', marginTop: 4 }}>{tagline || 'شعار متجرك المختصر'}</div>
+                  </div>
+                  <div
+                    style={{
+                      background: '#E2EEEA',
+                      borderRadius: 18,
+                      textAlign: 'center',
+                      padding: 14,
+                      marginTop: 14
+                    }}
+                  >
+                    <svg aria-hidden="true" width="140" height="130" viewBox="0 0 100 94" fill="#1E5F57">
+                      <path d="M37 8q13 9 26 0l24 14-11 15-9-5 1 55H32l1-55-9 5-11-15z" />
+                    </svg>
+                  </div>
+                  <div dir="ltr" style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, marginTop: 12, wordBreak: 'break-all' }}>
+                    <a
+                      href={`${STOREFRONT_BASE_URL}/s/${slug || 'your-store'}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ color: '#1E6B55', textDecoration: 'none' }}
+                    >
+                      {STOREFRONT_BASE_URL}/s/{slug || 'your-store'} ↗
+                    </a>
+                  </div>
+                  <div style={{ fontSize: 13, color: '#56605D', textAlign: 'center', marginTop: 6 }}>
                     الشحن الثابت: {formatEgp(Math.round(Number(shippingEgp || 0) * 100))} · {deliveryEta}
-                  </span>
-                </div>
-              </Card>
+                  </div>
+                </section>
 
-              <Card>
-                <div><h2 style={{ fontSize: 20 }}>خطوات الإطلاق</h2></div>
-                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <li style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <section style={{ ...cardStyle, padding: '18px 22px' }}>
+                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>خطوات الإطلاق</h2>
+                  <div style={{ ...rowStyle, marginTop: 14, fontSize: 13 }}>
                     <span>بيانات المتجر</span>
-                    <StatusBadge label={store ? 'مكتمل' : 'التالي'} variant={store ? 'success' : 'warning'} />
-                  </li>
-                  <li style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Link to="/products" style={{ color: '#0B1210' }}>منتج واحد على الأقل</Link>
-                    <StatusBadge label="المنتجات" variant="warning" />
-                  </li>
-                  <li style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ borderRadius: 99, padding: '3px 12px', background: store ? '#DCF5E9' : '#FFF1D1', color: store ? '#0B6B4F' : '#6E4C00', fontWeight: 500 }}>
+                      {store ? 'مكتمل' : 'التالي'}
+                    </span>
+                  </div>
+                  <div style={{ ...rowStyle, marginTop: 12, fontSize: 13 }}>
+                    <Link to="/products" style={{ color: '#0C0F0E', textDecoration: 'none' }}>منتج واحد على الأقل</Link>
+                    <Link to="/products" style={{ borderRadius: 99, padding: '3px 12px', background: '#FFF1D1', color: '#6E4C00', fontWeight: 500, textDecoration: 'none' }}>
+                      المنتجات
+                    </Link>
+                  </div>
+                  <div style={{ ...rowStyle, marginTop: 12, fontSize: 13 }}>
                     <button
                       type="button"
                       onClick={() => selectTab('system')}
-                      style={{ background: 'none', border: 0, padding: 0, color: '#0B1210', fontFamily: 'inherit', fontSize: 'inherit', cursor: 'pointer' }}
+                      style={{ background: 'none', border: 0, padding: 0, color: '#0C0F0E', fontFamily: 'inherit', fontSize: 13, cursor: 'pointer' }}
                     >
                       وسيلة دفع مفعّلة
                     </button>
-                    <StatusBadge label="الدفع" variant="neutral" />
-                  </li>
-                </ul>
-              </Card>
-            </aside>
-          </div>
+                    <button
+                      type="button"
+                      onClick={() => selectTab('system')}
+                      style={{ borderRadius: 99, padding: '3px 12px', border: 0, background: '#EEF2F1', color: '#0C0F0E', fontFamily: 'inherit', fontSize: 13, fontWeight: 500, cursor: 'pointer' }}
+                    >
+                      الدفع
+                    </button>
+                  </div>
+                </section>
+              </aside>
+            </div>
+          </>
         )
       )}
 
       {/* TAB 2: Account & Security */}
       {tab === 'account' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <Card>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-              <div>
-                <h2 style={{ fontSize: 20 }}>بيانات حساب التاجر</h2>
-                <p style={{ color: '#5B6964', fontSize: 14 }}>معلومات الجلسة الحالية وحالة توثيق البريد.</p>
+        <>
+          {pwdSuccess && <div className="st-alert st-alert-success">{pwdSuccess}</div>}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 20 }}>
+            <section style={{ ...cardStyle, flex: '999 1 560px', minWidth: 0, padding: 24 }}>
+              <div style={{ ...rowStyle, marginBottom: 16, flexWrap: 'wrap' }}>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>بيانات حساب التاجر</h2>
+                  <div style={{ fontSize: 13, color: '#56605D', marginTop: 4 }}>معلومات الجلسة الحالية وحالة توثيق البريد.</div>
+                </div>
+                <span style={{ background: me.emailVerified ? '#E2F6ED' : '#FFF1D1', color: me.emailVerified ? '#0B6B4F' : '#6E4C00', borderRadius: 99, padding: '4px 14px', fontSize: 13, fontWeight: 500 }}>
+                  {me.emailVerified ? 'بريد موثّق ✓' : 'غير موثّق'}
+                </span>
               </div>
-              <StatusBadge label={me.emailVerified ? 'بريد موثّق ✓' : 'غير موثّق'} variant={me.emailVerified ? 'success' : 'warning'} />
-            </div>
-            <div className="st-kv"><span className="st-kv-label">الاسم بالكامل</span><strong>{me.fullName}</strong></div>
-            <div className="st-kv"><span className="st-kv-label">البريد الإلكتروني</span><span dir="ltr">{me.email}</span></div>
-            <div className="st-kv"><span className="st-kv-label">معرّف التاجر (ID)</span><span dir="ltr" style={{ fontSize: 13, color: '#5B6964' }}>{me.merchantId}</span></div>
-            <div className="st-kv"><span className="st-kv-label">الصلاحية</span><StatusBadge label="Merchant / Store Owner" variant="neutral" /></div>
-          </Card>
+              <div style={kvRowStyle}>
+                <span style={{ fontSize: 13, color: '#56605D' }}>الاسم بالكامل</span>
+                <span style={{ fontWeight: 500 }}>{me.fullName}</span>
+              </div>
+              <div style={kvRowStyle}>
+                <span style={{ fontSize: 13, color: '#56605D' }}>البريد الإلكتروني</span>
+                <span dir="ltr">{me.email}</span>
+              </div>
+              <div style={kvRowStyle}>
+                <span style={{ fontSize: 13, color: '#56605D' }}>معرّف التاجر (ID)</span>
+                <span dir="ltr" style={{ fontSize: 13, color: '#56605D', wordBreak: 'break-all' }}>{me.merchantId}</span>
+              </div>
+              <div style={kvRowStyle}>
+                <span style={{ fontSize: 13, color: '#56605D' }}>الصلاحية</span>
+                <span style={{ background: '#EEF2F1', borderRadius: 99, padding: '4px 14px', fontSize: 13 }}>Merchant / Store Owner</span>
+              </div>
+            </section>
 
-          <Card>
-            <div>
-              <h2 style={{ fontSize: 20 }}>تغيير كلمة المرور</h2>
-              <p style={{ color: '#5B6964', fontSize: 14 }}>الحساب محمي بقفل تلقائي بعد 5 محاولات دخول خاطئة لمدة 15 دقيقة.</p>
-            </div>
-            {pwdError && <div className="st-alert st-alert-danger" role="alert">{pwdError}</div>}
-            {pwdSuccess && <div className="st-alert st-alert-success">{pwdSuccess}</div>}
-            <form onSubmit={handlePasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <Field label="كلمة المرور الحالية" type="password" ltr value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
-              <div className="st-row">
-                <Field label="كلمة المرور الجديدة (8 أحرف على الأقل)" type="password" ltr value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={8} />
-                <Field label="تأكيد كلمة المرور الجديدة" type="password" ltr value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} />
-              </div>
-              <div>
-                <Button type="submit" variant="dark" disabled={changePwdMutation.isPending}>
-                  {changePwdMutation.isPending ? 'جاري التحديث...' : 'تحديث كلمة المرور'}
-                </Button>
-              </div>
-            </form>
-          </Card>
-        </div>
+            <aside style={{ flex: '1 1 340px', maxWidth: 420, minWidth: 0 }}>
+              <section style={{ ...cardStyle, padding: 24 }}>
+                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>الأمان</h2>
+                <p style={{ fontSize: 13, color: '#56605D', lineHeight: 1.8, margin: '10px 0 14px' }}>
+                  الحساب محمي بقفل تلقائي بعد 5 محاولات دخول خاطئة لمدة 15 دقيقة.
+                </p>
+                <div style={kvRowStyle}>
+                  <span style={{ fontSize: 13, color: '#56605D' }}>كلمة المرور</span>
+                  <span dir="ltr">••••••••</span>
+                </div>
+                <div style={{ marginTop: 12 }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPwdError(null);
+                      setPwdSuccess(null);
+                      setActiveModal('password');
+                    }}
+                    style={{
+                      minHeight: 44,
+                      padding: '0 22px',
+                      borderRadius: 99,
+                      border: 0,
+                      background: '#0C0F0E',
+                      color: '#FFFFFF',
+                      fontFamily: 'inherit',
+                      fontSize: 14,
+                      fontWeight: 500,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    تغيير كلمة المرور
+                  </button>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </>
       )}
 
       {/* TAB 3: Payments, System & Demo Accounts */}
       {tab === 'system' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          {me.store ? (
-            <PaymentsPage embedded />
-          ) : (
-            <Card>
-              <p style={{ color: '#5B6964', margin: 0 }}>أنشئ متجرك أولًا لعرض إعدادات وسائل الدفع.</p>
-            </Card>
-          )}
-
-          <div className="st-two-col">
-            <div className="st-two-col-main">
-              <Card>
-                <div>
-                  <h2 style={{ fontSize: 20 }}>الحسابات التجريبية المتاحة</h2>
-                  <p style={{ color: '#5B6964', fontSize: 14 }}>للتبديل بين المتاجر المعزولة واختبار عزل البيانات:</p>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14 }}>
-                  <div style={{ padding: 14, borderRadius: 16, background: '#F6F7F7', border: '1px solid #E4E9E7' }}>
-                    <strong>متجر بيت القطن (/s/bayt-elqotn)</strong>
-                    <div dir="ltr" style={{ color: '#5B6964', marginTop: 4 }}>mina@baytelqotn.test / Storology123!</div>
-                  </div>
-                  <div style={{ padding: 14, borderRadius: 16, background: '#F6F7F7', border: '1px solid #E4E9E7' }}>
-                    <strong>متجر ديمو (/s/demo-store)</strong>
-                    <div dir="ltr" style={{ color: '#5B6964', marginTop: 4 }}>demo@storology.test / Storology123!</div>
-                  </div>
-                  <div style={{ padding: 14, borderRadius: 16, background: '#F6F7F7', border: '1px solid #E4E9E7' }}>
-                    <strong>حساب الإدارة (Admin)</strong>
-                    <div dir="ltr" style={{ color: '#5B6964', marginTop: 4 }}>admin@storology.test / Storology123!</div>
-                  </div>
-                </div>
-              </Card>
-            </div>
-
-            <aside className="st-two-col-aside">
-              <div className="st-card" style={{ background: '#F5F7F6', border: '1px solid #E3E9E6' }}>
-                <div>
-                  <span style={{ color: '#0B6B4F', fontSize: 13, fontWeight: 600 }}>معلومات النظام</span>
-                  <h2 style={{ fontSize: 22, marginTop: 4, color: '#0C100F' }}>Storology Platform</h2>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14 }}>
-                  <div className="st-kv"><span style={{ color: '#55645E' }}>الواجهة الخلفية</span><span dir="ltr" style={{ color: '#0B6B4F', fontWeight: 600 }}>{API_BASE_URL}</span></div>
-                  <div className="st-kv"><span style={{ color: '#55645E' }}>واجهة المتاجر</span><span dir="ltr" style={{ color: '#0B6B4F', fontWeight: 600 }}>{STOREFRONT_BASE_URL}</span></div>
-                  <div className="st-kv"><span style={{ color: '#55645E' }}>عمولة المنصة</span><strong style={{ color: '#0C100F' }}>1% لكل طلب مؤكد</strong></div>
-                </div>
+        <>
+          <div style={{ ...rowStyle, flexWrap: 'wrap' }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>وسائل الدفع</h2>
+              <div style={{ fontSize: 13, color: '#56605D', marginTop: 4 }}>
+                فعّل الدفع بالبطاقات واضبط مفاتيح Paymob Test Mode (الأسرار تُشفَّر في الخادم).
               </div>
-            </aside>
+            </div>
+            <span style={{ background: '#FFF1D1', color: '#6E4C00', borderRadius: 99, padding: '5px 14px', fontSize: 13, fontWeight: 600 }}>
+              وضع الاختبار
+            </span>
           </div>
-        </div>
+
+          {payMsg && <div className="st-alert st-alert-success">{payMsg}</div>}
+          {payErr && !activeModal && <div className="st-alert st-alert-danger" role="alert">{payErr}</div>}
+
+          {!me.store ? (
+            <section style={cardStyle}>
+              <p style={{ margin: 0, color: '#56605D', fontSize: 14 }}>أنشئ متجرك أولًا لعرض إعدادات وسائل الدفع.</p>
+            </section>
+          ) : paymentLoading || !paymentSettings ? (
+            <div style={{ color: '#56605D', padding: 16 }}>جاري تحميل إعدادات الدفع...</div>
+          ) : (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 20 }}>
+              {/* Main Payments & Demo Accounts Column */}
+              <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {/* Card 1: Credit/Debit Cards Toggle */}
+                <section
+                  style={{
+                    ...cardStyle,
+                    border: `2px solid ${paymobCardEnabled ? '#7DE3B9' : '#E3E9E6'}`,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12
+                  }}
+                >
+                  <div>
+                    <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>بطاقات الائتمان والخصم</h2>
+                    <div style={{ fontSize: 13, color: '#56605D', marginTop: 4 }}>فيزا وماستركارد عبر صفحة دفع آمنة</div>
+                  </div>
+                  <ToggleSwitch
+                    checked={paymobCardEnabled}
+                    label="بطاقات الائتمان والخصم"
+                    disabled={paymentMutation.isPending}
+                    onChange={(next) => {
+                      setPaymobCardEnabled(next);
+                      paymentMutation.mutate({ paymobCardEnabled: next });
+                    }}
+                  />
+                </section>
+
+                {/* Card 2: Dev FakePaymentGateway Toggle */}
+                {paymentSettings.fakeGatewayAllowed && (
+                  <section
+                    style={{
+                      ...cardStyle,
+                      background: '#FCF3DC',
+                      border: '2px solid transparent',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 12
+                    }}
+                  >
+                    <div>
+                      <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>بوابة المحاكاة المحلية (Dev FakePaymentGateway)</h2>
+                      <div style={{ fontSize: 13, color: '#6E4C00', marginTop: 4 }}>ترسل Callback موقع بـ HMAC-SHA512 (تطوير فقط)</div>
+                    </div>
+                    <ToggleSwitch
+                      checked={useFakeGateway}
+                      label="بوابة المحاكاة المحلية (Dev FakePaymentGateway)"
+                      disabled={paymentMutation.isPending}
+                      onChange={(next) => {
+                        setUseFakeGateway(next);
+                        paymentMutation.mutate({ useFakeGateway: next });
+                      }}
+                    />
+                  </section>
+                )}
+
+                {/* Card 3: Paymob Keys Trigger */}
+                <section style={cardStyle}>
+                  <div style={rowStyle}>
+                    <div>
+                      <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>مفاتيح Paymob</h2>
+                      <div style={{ fontSize: 13, color: '#56605D', marginTop: 4 }}>{filledKeys} من 4 حقول مكتوبة</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPayErr(null);
+                        setPayMsg(null);
+                        setActiveModal('paymob');
+                      }}
+                      style={{
+                        minHeight: 44,
+                        padding: '0 22px',
+                        borderRadius: 99,
+                        border: 0,
+                        background: '#0C0F0E',
+                        color: '#FFFFFF',
+                        fontFamily: 'inherit',
+                        fontSize: 14,
+                        fontWeight: 500,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      ضبط المفاتيح
+                    </button>
+                  </div>
+                </section>
+
+                {/* Card 4: Demo Accounts */}
+                <section style={cardStyle}>
+                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>الحسابات التجريبية المتاحة</h2>
+                  <div style={{ fontSize: 13, color: '#56605D', marginTop: 4, marginBottom: 8 }}>
+                    للتبديل بين المتاجر المعزولة واختبار عزل البيانات (كلمة المرور: Storology123!)
+                  </div>
+                  <div style={kvRowStyle}>
+                    <span style={{ fontSize: 13, color: '#56605D' }}>متجر بيت القطن</span>
+                    <span dir="ltr">mina@baytelqotn.test</span>
+                  </div>
+                  <div style={kvRowStyle}>
+                    <span style={{ fontSize: 13, color: '#56605D' }}>متجر ديمو</span>
+                    <span dir="ltr">demo@storology.test</span>
+                  </div>
+                  <div style={kvRowStyle}>
+                    <span style={{ fontSize: 13, color: '#56605D' }}>حساب الإدارة (Admin)</span>
+                    <span dir="ltr">admin@storology.test</span>
+                  </div>
+                </section>
+              </div>
+
+              {/* Aside Column: Calculator, Coming Soon, Platform */}
+              <aside style={{ flex: '1 1 320px', maxWidth: 380, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {/* Commission Calculator */}
+                <section style={cardStyle}>
+                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>حاسبة العمولة (1%)</h2>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 12, marginBottom: 10 }}>
+                    <label style={labelStyle}>
+                      المنتجات (ج.م)
+                      <input
+                        dir="ltr"
+                        type="number"
+                        min="0"
+                        value={goodsEgp}
+                        onChange={(e) => setGoodsEgp(e.target.value)}
+                        style={inputStyle}
+                      />
+                    </label>
+                    <label style={labelStyle}>
+                      الشحن (ج.م)
+                      <input
+                        dir="ltr"
+                        type="number"
+                        min="0"
+                        value={shipEgp}
+                        onChange={(e) => setShipEgp(e.target.value)}
+                        style={inputStyle}
+                      />
+                    </label>
+                  </div>
+                  <div style={kvRowStyle}>
+                    <span style={{ fontSize: 13, color: '#56605D' }}>قيمة الطلب</span>
+                    <span style={{ fontWeight: 500 }}>{orderTotal} ج.م</span>
+                  </div>
+                  <div style={kvRowStyle}>
+                    <span style={{ fontSize: 13, color: '#56605D' }}>عمولة المنصة</span>
+                    <strong style={{ fontSize: 26, fontWeight: 600, color: '#1E6B55' }}>{commissionFee} ج.م</strong>
+                  </div>
+                </section>
+
+                {/* Coming Soon */}
+                <section style={cardStyle}>
+                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, marginBottom: 8 }}>قريبًا في الدورة الثانية</h2>
+                  <div style={kvRowStyle}>
+                    <span style={{ fontSize: 13, color: '#56605D' }}>الدفع عند الاستلام (COD)</span>
+                    <span style={{ background: '#EEF2F1', borderRadius: 99, padding: '3px 12px', fontSize: 13 }}>قريبًا</span>
+                  </div>
+                  <div style={kvRowStyle}>
+                    <span style={{ fontSize: 13, color: '#56605D' }}>المحافظ الإلكترونية</span>
+                    <span style={{ background: '#EEF2F1', borderRadius: 99, padding: '3px 12px', fontSize: 13 }}>قريبًا</span>
+                  </div>
+                </section>
+
+                {/* Platform Info */}
+                <section style={cardStyle}>
+                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, marginBottom: 8 }}>Storology Platform</h2>
+                  <div style={kvRowStyle}>
+                    <span style={{ fontSize: 13, color: '#56605D' }}>الواجهة الخلفية</span>
+                    <span dir="ltr" style={{ fontWeight: 500 }}>{apiHostLabel}</span>
+                  </div>
+                  <div style={kvRowStyle}>
+                    <span style={{ fontSize: 13, color: '#56605D' }}>واجهة المتاجر</span>
+                    <span dir="ltr" style={{ fontWeight: 500 }}>{storefrontHostLabel}</span>
+                  </div>
+                </section>
+              </aside>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* MODAL 1: Edit Store Identity */}
+      {activeModal === 'identity' && (
+        <SettingsModal title="تعديل هوية المتجر" onClose={() => setActiveModal(null)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              storeMutation.mutate();
+            }}
+          >
+            {storeErr && <div className="st-alert st-alert-danger" role="alert" style={{ marginTop: 14 }}>{storeErr}</div>}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, margin: '20px 0 24px' }}>
+              <label style={labelStyle}>
+                اسم المتجر
+                <input style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} required placeholder="بيت القطن" />
+              </label>
+              <label style={labelStyle}>
+                رابط المتجر (Slug)
+                <input dir="ltr" style={inputStyle} value={slug} onChange={(e) => setSlug(e.target.value)} required placeholder="bayt-elqotn" />
+              </label>
+              <label style={labelStyle}>
+                نوع النشاط
+                <select style={inputStyle} value={category} onChange={(e) => setCategory(e.target.value)}>
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+              <label style={labelStyle}>
+                الشعار النصي
+                <input style={inputStyle} value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="قطن مصري لكل يوم" />
+              </label>
+              <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>
+                وصف المتجر
+                <textarea rows={3} style={{ ...inputStyle, resize: 'none' }} value={description} onChange={(e) => setDescription(e.target.value)} />
+              </label>
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                style={{ minHeight: 44, padding: '0 22px', borderRadius: 99, border: '1px solid #D5DEDB', background: '#FFFFFF', color: '#0C0F0E', fontFamily: 'inherit', fontSize: 14, cursor: 'pointer' }}
+              >
+                إلغاء
+              </button>
+              <button
+                type="submit"
+                disabled={storeMutation.isPending}
+                style={{ minHeight: 44, padding: '0 22px', borderRadius: 99, border: 0, background: '#0C0F0E', color: '#FFFFFF', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}
+              >
+                {storeMutation.isPending ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+              </button>
+            </div>
+          </form>
+        </SettingsModal>
+      )}
+
+      {/* MODAL 2: Edit Contact & Address */}
+      {activeModal === 'contact' && (
+        <SettingsModal title="تعديل بيانات التواصل" onClose={() => setActiveModal(null)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              storeMutation.mutate();
+            }}
+          >
+            {storeErr && <div className="st-alert st-alert-danger" role="alert" style={{ marginTop: 14 }}>{storeErr}</div>}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, margin: '20px 0 24px' }}>
+              <label style={labelStyle}>
+                اسم صاحب المتجر
+                <input style={inputStyle} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
+              </label>
+              <label style={labelStyle}>
+                البريد الإلكتروني
+                <input dir="ltr" type="email" style={inputStyle} value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} required />
+              </label>
+              <label style={labelStyle}>
+                رقم التواصل
+                <input dir="ltr" style={inputStyle} value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} required />
+              </label>
+              <label style={labelStyle}>
+                واتساب
+                <input dir="ltr" style={inputStyle} value={whatsApp} onChange={(e) => setWhatsApp(e.target.value)} />
+              </label>
+              <label style={labelStyle}>
+                المحافظة
+                <select style={inputStyle} value={governorate} onChange={(e) => setGovernorate(e.target.value)}>
+                  {GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}
+                </select>
+              </label>
+              <label style={labelStyle}>
+                عنوان الاستلام
+                <input style={inputStyle} value={pickupAddress} onChange={(e) => setPickupAddress(e.target.value)} placeholder="المعادي، القاهرة" />
+              </label>
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                style={{ minHeight: 44, padding: '0 22px', borderRadius: 99, border: '1px solid #D5DEDB', background: '#FFFFFF', color: '#0C0F0E', fontFamily: 'inherit', fontSize: 14, cursor: 'pointer' }}
+              >
+                إلغاء
+              </button>
+              <button
+                type="submit"
+                disabled={storeMutation.isPending}
+                style={{ minHeight: 44, padding: '0 22px', borderRadius: 99, border: 0, background: '#0C0F0E', color: '#FFFFFF', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}
+              >
+                {storeMutation.isPending ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+              </button>
+            </div>
+          </form>
+        </SettingsModal>
+      )}
+
+      {/* MODAL 3: Edit Shipping & Policies */}
+      {activeModal === 'shipping' && (
+        <SettingsModal title="تعديل الشحن والسياسات" onClose={() => setActiveModal(null)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              storeMutation.mutate();
+            }}
+          >
+            {storeErr && <div className="st-alert st-alert-danger" role="alert" style={{ marginTop: 14 }}>{storeErr}</div>}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, margin: '20px 0 24px' }}>
+              <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>
+                العملة
+                <input style={{ ...inputStyle, color: '#56605D' }} value="الجنيه المصري (EGP)" disabled />
+              </label>
+              <label style={labelStyle}>
+                سعر الشحن الثابت (ج.م)
+                <input dir="ltr" type="number" min="0" step="1" style={inputStyle} value={shippingEgp} onChange={(e) => setShippingEgp(e.target.value)} required />
+              </label>
+              <label style={labelStyle}>
+                مدة التوصيل
+                <input style={inputStyle} value={deliveryEta} onChange={(e) => setDeliveryEta(e.target.value)} />
+              </label>
+              <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>
+                سياسة الاستبدال والاسترجاع
+                <textarea rows={2} style={{ ...inputStyle, resize: 'none' }} value={returnPolicy} onChange={(e) => setReturnPolicy(e.target.value)} />
+              </label>
+              <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>
+                سياسة الخصوصية
+                <textarea rows={2} style={{ ...inputStyle, resize: 'none' }} value={privacyPolicy} onChange={(e) => setPrivacyPolicy(e.target.value)} />
+              </label>
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                style={{ minHeight: 44, padding: '0 22px', borderRadius: 99, border: '1px solid #D5DEDB', background: '#FFFFFF', color: '#0C0F0E', fontFamily: 'inherit', fontSize: 14, cursor: 'pointer' }}
+              >
+                إلغاء
+              </button>
+              <button
+                type="submit"
+                disabled={storeMutation.isPending}
+                style={{ minHeight: 44, padding: '0 22px', borderRadius: 99, border: 0, background: '#0C0F0E', color: '#FFFFFF', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}
+              >
+                {storeMutation.isPending ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+              </button>
+            </div>
+          </form>
+        </SettingsModal>
+      )}
+
+      {/* MODAL 4: Change Password */}
+      {activeModal === 'password' && (
+        <SettingsModal title="تغيير كلمة المرور" onClose={() => setActiveModal(null)}>
+          <form onSubmit={handlePasswordSubmit}>
+            {pwdError && <div className="st-alert st-alert-danger" role="alert" style={{ marginTop: 14 }}>{pwdError}</div>}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, margin: '20px 0 24px' }}>
+              <label style={labelStyle}>
+                كلمة المرور الحالية
+                <input dir="ltr" type="password" style={inputStyle} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
+              </label>
+              <label style={labelStyle}>
+                كلمة المرور الجديدة (8 أحرف على الأقل)
+                <input dir="ltr" type="password" style={inputStyle} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={8} />
+              </label>
+              <label style={labelStyle}>
+                تأكيد كلمة المرور الجديدة
+                <input dir="ltr" type="password" style={inputStyle} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} />
+              </label>
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                style={{ minHeight: 44, padding: '0 22px', borderRadius: 99, border: '1px solid #D5DEDB', background: '#FFFFFF', color: '#0C0F0E', fontFamily: 'inherit', fontSize: 14, cursor: 'pointer' }}
+              >
+                إلغاء
+              </button>
+              <button
+                type="submit"
+                disabled={changePwdMutation.isPending}
+                style={{ minHeight: 44, padding: '0 22px', borderRadius: 99, border: 0, background: '#0C0F0E', color: '#FFFFFF', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}
+              >
+                {changePwdMutation.isPending ? 'جاري التحديث...' : 'تحديث كلمة المرور'}
+              </button>
+            </div>
+          </form>
+        </SettingsModal>
+      )}
+
+      {/* MODAL 5: Paymob Keys */}
+      {activeModal === 'paymob' && paymentSettings && (
+        <SettingsModal title="مفاتيح Paymob" onClose={() => setActiveModal(null)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              paymentMutation.mutate(undefined);
+            }}
+          >
+            {payErr && <div className="st-alert st-alert-danger" role="alert" style={{ marginTop: 14 }}>{payErr}</div>}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, margin: '20px 0 24px' }}>
+              <label style={labelStyle}>
+                Public Key
+                <input dir="ltr" type="text" autoComplete="off" placeholder="egy_pk_test_..." style={inputStyle} value={publicKey} onChange={(e) => setPublicKey(e.target.value)} />
+              </label>
+              <label style={labelStyle}>
+                Card Integration ID
+                <input dir="ltr" type="text" inputMode="numeric" style={inputStyle} value={cardIntegrationId} onChange={(e) => setCardIntegrationId(e.target.value)} />
+              </label>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+                <label style={{ ...labelStyle, flex: 1 }}>
+                  Secret Key {paymentSettings.hasSecretKey ? '(محفوظ ومشفّر)' : ''}
+                  <input dir="ltr" type={showSecretKey ? 'text' : 'password'} autoComplete="off" placeholder="egy_sk_test_..." style={inputStyle} value={secretKey} onChange={(e) => setSecretKey(e.target.value)} />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowSecretKey((v) => !v)}
+                  style={{ minHeight: 44, padding: '0 18px', borderRadius: 99, border: '1px solid #D5DEDB', background: '#FFFFFF', color: '#0C0F0E', fontFamily: 'inherit', fontSize: 13, cursor: 'pointer' }}
+                >
+                  {showSecretKey ? 'إخفاء' : 'إظهار'}
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+                <label style={{ ...labelStyle, flex: 1 }}>
+                  HMAC Secret {paymentSettings.hasHmacSecret ? '(محفوظ ومشفّر)' : ''}
+                  <input dir="ltr" type={showHmacSecret ? 'text' : 'password'} autoComplete="off" style={inputStyle} value={hmacSecret} onChange={(e) => setHmacSecret(e.target.value)} />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowHmacSecret((v) => !v)}
+                  style={{ minHeight: 44, padding: '0 18px', borderRadius: 99, border: '1px solid #D5DEDB', background: '#FFFFFF', color: '#0C0F0E', fontFamily: 'inherit', fontSize: 13, cursor: 'pointer' }}
+                >
+                  {showHmacSecret ? 'إخفاء' : 'إظهار'}
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+                <label style={{ ...labelStyle, flex: 1 }}>
+                  Webhook URL (للقراءة فقط)
+                  <input dir="ltr" type="text" readOnly style={inputStyle} value={paymentSettings.webhookUrl} />
+                </label>
+                <button
+                  type="button"
+                  onClick={handleCopyWebhook}
+                  style={{ minHeight: 44, padding: '0 18px', borderRadius: 99, border: 0, background: '#E2F6ED', color: '#0B6B4F', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                >
+                  نسخ
+                </button>
+              </div>
+              {copiedMsg && <span role="status" style={{ fontSize: 13, color: '#0B6B4F' }}>{copiedMsg}</span>}
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                style={{ minHeight: 44, padding: '0 22px', borderRadius: 99, border: '1px solid #D5DEDB', background: '#FFFFFF', color: '#0C0F0E', fontFamily: 'inherit', fontSize: 14, cursor: 'pointer' }}
+              >
+                إلغاء
+              </button>
+              <button
+                type="submit"
+                disabled={paymentMutation.isPending}
+                style={{ minHeight: 44, padding: '0 22px', borderRadius: 99, border: 0, background: '#0C0F0E', color: '#FFFFFF', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}
+              >
+                {paymentMutation.isPending ? 'جاري الحفظ...' : 'حفظ إعدادات الدفع'}
+              </button>
+            </div>
+          </form>
+        </SettingsModal>
       )}
     </div>
   );
