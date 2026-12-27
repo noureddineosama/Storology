@@ -1,11 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 using Storology.Application.Features.Catalog.Commands.CreateProduct;
+using Storology.Application.Features.Catalog.Dtos;
 using Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
+using Storology.Application.Features.Checkout.Dtos;
 using Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
+using Storology.Application.Features.Identity.Dtos;
 using Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
 using Storology.Application.Features.Orders.Commands.PrepareOrder;
+using Storology.Application.Features.Orders.Dtos;
 using Storology.Application.Features.Shipping.Commands.AdvanceShipment;
+using Storology.Application.Features.Shipping.Dtos;
+using Storology.Application.Features.Wallet.Dtos;
 using Storology.Application.Features.Wallet.Queries.GetMerchantWallet;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;

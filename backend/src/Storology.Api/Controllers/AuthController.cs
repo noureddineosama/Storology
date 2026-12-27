@@ -6,6 +6,7 @@ using Storology.Application.Features.Identity.Commands.LoginMerchant;
 using Storology.Application.Features.Identity.Commands.RegisterMerchant;
 using Storology.Application.Features.Identity.Commands.ResendVerificationCode;
 using Storology.Application.Features.Identity.Commands.VerifyMerchantEmail;
+using Storology.Application.Features.Identity.Dtos;
 using Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;

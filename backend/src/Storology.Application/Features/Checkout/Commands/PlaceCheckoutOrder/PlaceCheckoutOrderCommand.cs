@@ -3,14 +3,12 @@ using System.Text;
 using System.Text.Json;
 using FluentValidation;
 using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
+using Storology.Application.Features.Checkout.Dtos;
 using Storology.Common;
 using Storology.Domain.Entities;
 using Storology.Domain.ValueObjects;
 
 namespace Storology.Application.Features.Checkout.Commands.PlaceCheckoutOrder;
-
-public sealed record CheckoutItemInput(Guid VariantId, int Quantity);
 
 public sealed record PlaceCheckoutOrderCommand(
     string StoreSlug,
@@ -27,16 +25,6 @@ public sealed record PlaceCheckoutOrderCommand(
     string? Floor,
     string? Apartment,
     string? DeliveryNotes);
-
-public sealed record PlaceCheckoutOrderResult(
-    Guid OrderId,
-    string OrderNumber,
-    long SubtotalPiasters,
-    long ShippingFeePiasters,
-    long TotalPiasters,
-    string Currency,
-    string OrderStatus,
-    string PaymentStatus);
 
 public sealed class PlaceCheckoutOrderValidator : AbstractValidator<PlaceCheckoutOrderCommand>
 {

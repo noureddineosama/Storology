@@ -1,4 +1,4 @@
-using Storology.Application.Features.Catalog.Commands.CreateProduct;
+using Storology.Application.Features.Checkout.Dtos;
 using Storology.Common;
 
 namespace Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;

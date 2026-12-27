@@ -1,4 +1,4 @@
-namespace Storology.Application.Features.Wallet.Queries.GetMerchantWallet;
+namespace Storology.Application.Features.Wallet.Dtos;
 
 public sealed record WalletEntryDto(
     Guid EntryId,

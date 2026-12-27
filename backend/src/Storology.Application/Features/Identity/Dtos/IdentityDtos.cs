@@ -1,4 +1,16 @@
-namespace Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
+namespace Storology.Application.Features.Identity.Dtos;
+
+public sealed record RegisterMerchantResult(Guid MerchantId, string Email, bool RequiresEmailVerification);
+
+public sealed record VerifyMerchantEmailResult(Guid MerchantId, string Email, string FullName, Guid? StoreId);
+
+public sealed record LoginMerchantResult(
+    Guid MerchantId,
+    string Email,
+    string FullName,
+    bool EmailVerified,
+    Guid? StoreId,
+    string? StoreSlug);
 
 public sealed record CurrentMerchantDto(
     Guid MerchantId,

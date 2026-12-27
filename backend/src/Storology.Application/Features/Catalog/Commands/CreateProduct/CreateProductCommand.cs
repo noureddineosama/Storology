@@ -1,6 +1,6 @@
 using FluentValidation;
 using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
+using Storology.Application.Features.Catalog.Dtos;
 using Storology.Common;
 using Storology.Domain.Entities;
 

@@ -1,5 +1,5 @@
 using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
+using Storology.Application.Features.Payments.Dtos;
 using Storology.Common;
 using Storology.Domain.Entities;
 

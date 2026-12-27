@@ -1,7 +1,7 @@
 using FluentValidation;
 using Storology.Application.Features.Catalog.Commands.CreateProduct;
+using Storology.Application.Features.Catalog.Dtos;
 using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
 using Storology.Common;
 
 namespace Storology.Application.Features.Catalog.Commands.UpdateProduct;

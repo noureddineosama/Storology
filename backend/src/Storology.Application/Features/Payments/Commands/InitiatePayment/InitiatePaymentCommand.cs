@@ -5,6 +5,7 @@ using FluentValidation;
 using Storology.Application.Features.Checkout.Commands.PlaceCheckoutOrder;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
+using Storology.Application.Features.Payments.Dtos;
 using Storology.Common;
 using Storology.Domain.Entities;
 using Storology.Domain.Enums;
@@ -17,12 +18,6 @@ public sealed record InitiatePaymentCommand(
     string IdempotencyKey,
     string StorefrontBaseUrl,
     string PublicApiBaseUrl);
-
-public sealed record InitiatePaymentResult(
-    Guid PaymentAttemptId,
-    string Provider,
-    string CheckoutUrl,
-    bool IsFakeGateway);
 
 public sealed class InitiatePaymentValidator : AbstractValidator<InitiatePaymentCommand>
 {

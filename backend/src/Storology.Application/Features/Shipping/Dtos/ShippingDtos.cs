@@ -1,4 +1,4 @@
-namespace Storology.Application.Features.Shipping.Commands.AdvanceShipment;
+namespace Storology.Application.Features.Shipping.Dtos;
 
 public sealed record ShipmentEventDto(
     string Status,

@@ -2,14 +2,13 @@ using System.Security.Cryptography;
 using FluentValidation;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
+using Storology.Application.Features.Identity.Dtos;
 using Storology.Common;
 using Storology.Domain.Entities;
 
 namespace Storology.Application.Features.Identity.Commands.RegisterMerchant;
 
 public sealed record RegisterMerchantCommand(string FullName, string Email, string Password);
-
-public sealed record RegisterMerchantResult(Guid MerchantId, string Email, bool RequiresEmailVerification);
 
 public sealed class RegisterMerchantValidator : AbstractValidator<RegisterMerchantCommand>
 {

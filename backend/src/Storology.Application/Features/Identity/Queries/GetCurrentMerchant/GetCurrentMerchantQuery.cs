@@ -1,5 +1,4 @@
-using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
+using Storology.Application.Features.Identity.Dtos;
 using Storology.Common;
 
 namespace Storology.Application.Features.Identity.Queries.GetCurrentMerchant;

@@ -1,3 +1,4 @@
+using Storology.Application.Features.Wallet.Dtos;
 using Storology.Common;
 
 namespace Storology.Application.Features.Wallet.Queries.GetMerchantWallet;

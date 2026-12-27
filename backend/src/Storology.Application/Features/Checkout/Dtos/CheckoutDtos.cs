@@ -1,6 +1,18 @@
-using Storology.Application.Features.Catalog.Commands.CreateProduct;
+using Storology.Application.Features.Catalog.Dtos;
 
-namespace Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
+namespace Storology.Application.Features.Checkout.Dtos;
+
+public sealed record CheckoutItemInput(Guid VariantId, int Quantity);
+
+public sealed record PlaceCheckoutOrderResult(
+    Guid OrderId,
+    string OrderNumber,
+    long SubtotalPiasters,
+    long ShippingFeePiasters,
+    long TotalPiasters,
+    string Currency,
+    string OrderStatus,
+    string PaymentStatus);
 
 public sealed record StorefrontStoreDto(
     Guid StoreId,

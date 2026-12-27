@@ -1,4 +1,4 @@
-namespace Storology.Application.Features.Catalog.Commands.CreateProduct;
+namespace Storology.Application.Features.Catalog.Dtos;
 
 public sealed record ProductVariantInput(
     Guid? VariantId,
@@ -33,3 +33,23 @@ public sealed record ProductDetailDto(
     bool IsPublished,
     bool IsFeatured,
     IReadOnlyList<ProductVariantDto> Variants);
+
+public sealed record MerchantProductListItemDto(
+    Guid ProductId,
+    string Name,
+    string Slug,
+    string Category,
+    string? PrimaryImageUrl,
+    string PrimarySku,
+    long MinPricePiasters,
+    int TotalAvailableStock,
+    int VariantCount,
+    bool IsPublished,
+    bool IsFeatured);
+
+public sealed record MerchantProductsOverviewDto(
+    int TotalProducts,
+    int PublishedCount,
+    int TotalStockUnits,
+    int OutOfStockCount,
+    IReadOnlyList<MerchantProductListItemDto> Items);

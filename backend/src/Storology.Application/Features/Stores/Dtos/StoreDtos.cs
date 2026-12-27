@@ -1,4 +1,4 @@
-namespace Storology.Application.Features.Stores.Commands.UpsertStore;
+namespace Storology.Application.Features.Stores.Dtos;
 
 public sealed record StoreDto(
     Guid StoreId,
@@ -20,3 +20,5 @@ public sealed record StoreDto(
     string DeliveryEta,
     string? ReturnPolicy,
     string? PrivacyPolicy);
+
+public sealed record CheckStoreSlugResult(bool Available, string NormalizedSlug, string? Reason, string SuggestedSlug);

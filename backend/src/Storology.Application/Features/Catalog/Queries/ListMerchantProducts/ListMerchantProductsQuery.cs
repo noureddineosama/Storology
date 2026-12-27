@@ -1,4 +1,4 @@
-using Storology.Application.Features.Catalog.Commands.CreateProduct;
+using Storology.Application.Features.Catalog.Dtos;
 using Storology.Common;
 
 namespace Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
@@ -6,26 +6,6 @@ namespace Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
 public sealed record ListMerchantProductsQuery(Guid StoreId, string? Search, string? Status, string? Sort);
 
 public sealed record GetMerchantProductQuery(Guid StoreId, Guid ProductId);
-
-public sealed record MerchantProductListItemDto(
-    Guid ProductId,
-    string Name,
-    string Slug,
-    string Category,
-    string? PrimaryImageUrl,
-    string PrimarySku,
-    long MinPricePiasters,
-    int TotalAvailableStock,
-    int VariantCount,
-    bool IsPublished,
-    bool IsFeatured);
-
-public sealed record MerchantProductsOverviewDto(
-    int TotalProducts,
-    int PublishedCount,
-    int TotalStockUnits,
-    int OutOfStockCount,
-    IReadOnlyList<MerchantProductListItemDto> Items);
 
 public interface IMerchantCatalogQueryService
 {

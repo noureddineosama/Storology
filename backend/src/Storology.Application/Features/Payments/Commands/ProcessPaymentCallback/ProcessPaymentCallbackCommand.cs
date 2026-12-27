@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
+using Storology.Application.Features.Payments.Dtos;
 using Storology.Common;
 using Storology.Domain.Entities;
 using Storology.Domain.Events;
@@ -12,12 +12,6 @@ public sealed record ProcessPaymentCallbackCommand(
     string Provider,
     string RawBodyJson,
     string? SignatureHeaderOrQuery);
-
-public sealed record ProcessPaymentCallbackResult(
-    bool Accepted,
-    bool Duplicate,
-    bool IsPending,
-    bool IsSuccess);
 
 public sealed class ProcessPaymentCallbackHandler(
     IPaymentGatewayResolver gatewayResolver,

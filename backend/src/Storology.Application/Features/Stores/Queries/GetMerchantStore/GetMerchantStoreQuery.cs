@@ -1,6 +1,6 @@
 using Storology.Application.Features.Stores.Commands.UpsertStore;
+using Storology.Application.Features.Stores.Dtos;
 using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Domain.ValueObjects;
 
@@ -9,8 +9,6 @@ namespace Storology.Application.Features.Stores.Queries.GetMerchantStore;
 public sealed record GetMerchantStoreQuery(Guid MerchantId);
 
 public sealed record CheckStoreSlugQuery(Guid MerchantId, string Slug, string? StoreName);
-
-public sealed record CheckStoreSlugResult(bool Available, string NormalizedSlug, string? Reason, string SuggestedSlug);
 
 public sealed class GetMerchantStoreHandler(IStoreRepository stores)
 {

@@ -1,19 +1,12 @@
 using FluentValidation;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
+using Storology.Application.Features.Identity.Dtos;
 using Storology.Common;
 
 namespace Storology.Application.Features.Identity.Commands.LoginMerchant;
 
 public sealed record LoginMerchantCommand(string Email, string Password);
-
-public sealed record LoginMerchantResult(
-    Guid MerchantId,
-    string Email,
-    string FullName,
-    bool EmailVerified,
-    Guid? StoreId,
-    string? StoreSlug);
 
 public sealed class LoginMerchantValidator : AbstractValidator<LoginMerchantCommand>
 {

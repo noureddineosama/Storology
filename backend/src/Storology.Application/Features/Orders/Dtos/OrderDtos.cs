@@ -1,6 +1,6 @@
-using Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
+using Storology.Application.Features.Checkout.Dtos;
 
-namespace Storology.Application.Features.Orders.Commands.PrepareOrder;
+namespace Storology.Application.Features.Orders.Dtos;
 
 public sealed record MerchantOrderSummaryDto(
     Guid OrderId,
