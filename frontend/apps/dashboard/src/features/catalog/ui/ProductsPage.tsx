@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
@@ -8,6 +8,7 @@ import { API_BASE_URL, api } from '../../../shared/api';
 export function ProductsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [showAddModal, setShowAddModal] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [name, setName] = useState('');
@@ -23,6 +24,15 @@ export function ProductsPage() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!showAddModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowAddModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showAddModal]);
 
   const { data, isLoading } = useQuery({
     queryKey: ['products', search, statusFilter],
@@ -57,6 +67,7 @@ export function ProductsPage() {
       setDescription('');
       setImageUrl(null);
       setError(null);
+      setShowAddModal(false);
     },
     onError: (err) => setError(err instanceof ApiError ? err.message : 'تعذر إضافة المنتج.')
   });
@@ -86,7 +97,14 @@ export function ProductsPage() {
         }
         title="المنتجات والمخزون"
         subtitle="أضف منتجاتك ومتغيراتها وأسعارها وكميات المخزون."
-        actions={<Button variant="mint" onClick={() => navigate('/payments')}>التالي: وسائل الدفع ←</Button>}
+        actions={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <Button variant="dark" onClick={() => { setError(null); setShowAddModal(true); }}>
+              + إضافة منتج جديد
+            </Button>
+            <Button variant="mint" onClick={() => navigate('/payments')}>التالي: وسائل الدفع ←</Button>
+          </div>
+        }
       />
 
       <div className="st-stat-grid">
@@ -110,7 +128,11 @@ export function ProductsPage() {
         {isLoading ? (
           <div>جاري تحميل المنتجات...</div>
         ) : !data || data.items.length === 0 ? (
-          <EmptyState title="لا توجد منتجات بعد" description="أضف أول منتج من النموذج بالأسفل ليظهر في متجرك." />
+          <EmptyState
+            title="لا توجد منتجات بعد"
+            description="اضغط على «إضافة منتج جديد» لإضافة أول منتج في متجرك."
+            action={<Button variant="dark" onClick={() => setShowAddModal(true)}>+ إضافة منتج جديد</Button>}
+          />
         ) : (
           <div className="st-table-wrap">
             <table className="st-table">
@@ -163,49 +185,110 @@ export function ProductsPage() {
         )}
       </Card>
 
-      <Card>
-        <h2 style={{ marginBottom: 16 }}>إضافة منتج جديد</h2>
-        {error && <div className="st-alert st-alert-danger" role="alert" style={{ marginBottom: 12 }}>{error}</div>}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            createMutation.mutate();
+      {showAddModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-product-modal-title"
+          onClick={() => setShowAddModal(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(10, 16, 15, 0.52)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            zIndex: 100
           }}
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}
         >
-          <Field label="اسم المنتج" value={name} onChange={(e) => setName(e.target.value)} required placeholder="تيشيرت قطن مصري" />
-          <Field label="التصنيف" value={category} onChange={(e) => setCategory(e.target.value)} />
-          <Field label="رمز SKU" ltr value={sku} onChange={(e) => setSku(e.target.value)} required placeholder="BQ-TEE-02" />
-          <Field label="السعر (ج.م)" type="number" min="1" step="0.5" ltr value={priceEgp} onChange={(e) => setPriceEgp(e.target.value)} required />
-          <Field label="المخزون" type="number" min="0" ltr value={stock} onChange={(e) => setStock(e.target.value)} required />
-          <Field label="المقاس" value={size} onChange={(e) => setSize(e.target.value)} />
-          <Field label="اللون" value={color} onChange={(e) => setColor(e.target.value)} />
-          <Field label="الوزن (جم)" type="number" min="0" ltr value={weight} onChange={(e) => setWeight(e.target.value)} />
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 740,
+              maxHeight: '90dvh',
+              overflowY: 'auto',
+              background: '#FFFFFF',
+              border: '1px solid var(--st-border)',
+              borderRadius: 24,
+              padding: '24px 28px',
+              boxShadow: '0 24px 64px rgba(10, 16, 15, 0.28)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+              <h2 id="add-product-modal-title" style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>إضافة منتج جديد</h2>
+              <button
+                type="button"
+                aria-label="إغلاق"
+                onClick={() => setShowAddModal(false)}
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: '50%',
+                  border: '1px solid var(--st-border)',
+                  background: '#F6F7F7',
+                  color: '#0B1210',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 18,
+                  lineHeight: 1
+                }}
+              >
+                ×
+              </button>
+            </div>
 
-          <div className="st-field" style={{ gridColumn: '1 / -1' }}>
-            <label className="st-label">صورة المنتج (PNG / JPG / WEBP)</label>
-            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImageUpload} />
-            {uploading && <span style={{ fontSize: 13 }}>جاري رفع الصورة...</span>}
-            {imageUrl && <img src={`${API_BASE_URL}${imageUrl}`} alt="preview" style={{ width: 80, height: 80, borderRadius: 14, objectFit: 'cover', marginTop: 8 }} />}
+            {error && <div className="st-alert st-alert-danger" role="alert" style={{ marginBottom: 14 }}>{error}</div>}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                createMutation.mutate();
+              }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}
+            >
+              <Field label="اسم المنتج" value={name} onChange={(e) => setName(e.target.value)} required placeholder="تيشيرت قطن مصري" />
+              <Field label="التصنيف" value={category} onChange={(e) => setCategory(e.target.value)} />
+              <Field label="رمز SKU" ltr value={sku} onChange={(e) => setSku(e.target.value)} required placeholder="BQ-TEE-02" />
+              <Field label="السعر (ج.م)" type="number" min="1" step="0.5" ltr value={priceEgp} onChange={(e) => setPriceEgp(e.target.value)} required />
+              <Field label="المخزون" type="number" min="0" ltr value={stock} onChange={(e) => setStock(e.target.value)} required />
+              <Field label="المقاس" value={size} onChange={(e) => setSize(e.target.value)} />
+              <Field label="اللون" value={color} onChange={(e) => setColor(e.target.value)} />
+              <Field label="الوزن (جم)" type="number" min="0" ltr value={weight} onChange={(e) => setWeight(e.target.value)} />
+
+              <div className="st-field" style={{ gridColumn: '1 / -1' }}>
+                <label className="st-label">صورة المنتج (PNG / JPG / WEBP)</label>
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImageUpload} />
+                {uploading && <span style={{ fontSize: 13 }}>جاري رفع الصورة...</span>}
+                {imageUrl && <img src={`${API_BASE_URL}${imageUrl}`} alt="preview" style={{ width: 80, height: 80, borderRadius: 14, objectFit: 'cover', marginTop: 8 }} />}
+              </div>
+
+              <div className="st-field" style={{ gridColumn: '1 / -1' }}>
+                <label className="st-label">الوصف</label>
+                <textarea className="st-textarea" value={description} onChange={(e) => setDescription(e.target.value)} />
+              </div>
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, gridColumn: '1 / -1', cursor: 'pointer' }}>
+                <input type="checkbox" checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} />
+                منشور في المتجر
+              </label>
+
+              <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 10, paddingTop: 6 }}>
+                <Button type="submit" variant="dark" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? 'جاري الحفظ...' : 'حفظ المنتج'}
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setShowAddModal(false)}>
+                  إلغاء
+                </Button>
+              </div>
+            </form>
           </div>
-
-          <div className="st-field" style={{ gridColumn: '1 / -1' }}>
-            <label className="st-label">الوصف</label>
-            <textarea className="st-textarea" value={description} onChange={(e) => setDescription(e.target.value)} />
-          </div>
-
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, gridColumn: '1 / -1' }}>
-            <input type="checkbox" checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} />
-            منشور في المتجر
-          </label>
-
-          <div style={{ gridColumn: '1 / -1' }}>
-            <Button type="submit" variant="dark" disabled={createMutation.isPending}>
-              {createMutation.isPending ? 'جاري الحفظ...' : 'حفظ المنتج'}
-            </Button>
-          </div>
-        </form>
-      </Card>
+        </div>
+      )}
     </div>
   );
 }
