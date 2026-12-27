@@ -422,6 +422,8 @@ export function createApiClient(baseUrl: string) {
       }),
     logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
     me: () => request<CurrentMerchantDto>('/api/auth/me'),
+    changePassword: (body: { currentPassword: string; newPassword: string }) =>
+      request<void>('/api/auth/change-password', { method: 'POST', body: JSON.stringify(body) }),
 
     // Merchant Store, Catalog, Payments, Orders, Wallet
     getStore: () => request<StoreDto | null>('/api/merchant/store'),

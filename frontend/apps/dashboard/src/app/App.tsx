@@ -10,6 +10,7 @@ import { DashboardPage } from '../features/orders/ui/DashboardPage';
 import { OrderDetailPage } from '../features/orders/ui/OrderDetailPage';
 import { ShippingSimulatorPage } from '../features/shipping/ui/ShippingSimulatorPage';
 import { WalletPage } from '../features/wallet/ui/WalletPage';
+import { SettingsPage } from '../features/settings/ui/SettingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,6 +36,7 @@ export function App() {
             <Route path="/orders/:orderId" element={<OrderDetailPage />} />
             <Route path="/shipping" element={<ShippingSimulatorPage />} />
             <Route path="/wallet" element={<WalletPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
