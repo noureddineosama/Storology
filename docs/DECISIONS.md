@@ -62,3 +62,6 @@ Every conflict between `reference/design`, `reference/vibe`, `reference/Storolog
 
 ## D-12: Wallet Concurrency Serialization
 - **Decision:** Maintain a `store_wallets` row per store (`store_id PK`, `balance_piasters`, `xmin`) alongside append-only `wallet_entries`. Any commission debit acquires a row-level lock (`SELECT ... FOR UPDATE`) on `store_wallets` inside the database transaction before computing `balance_after_piasters` and inserting `wallet_entries`, guaranteeing strictly sequential balances under simultaneous orders.
+
+## D-13: Thin ASP.NET Core Controllers Instead of Minimal API Endpoints
+- **Decision:** Per user direction during Block 1, expose all HTTP routes via thin ASP.NET Core `[ApiController]` controllers (`Storology.Api/Controllers/`) rather than Minimal API endpoint lambdas. Each controller action sends a single Wolverine command or query and maps `Result` / `Result<T>` to RFC 9457 `ProblemDetails` via `ApiControllerBase`. Dev-only controllers are removed from routing outside Development via `DevelopmentOnlyControllerConvention`.

@@ -1,0 +1,122 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
+using Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
+using Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
+using Storology.Application.Features.Orders.Commands.PrepareOrder;
+using Storology.Application.Features.Shipping.Commands.AdvanceShipment;
+using Storology.Application.Features.Wallet.Queries.GetMerchantWallet;
+using Storology.Application.Ports;
+using Storology.Common;
+using Storology.Infrastructure.BackgroundJobs;
+using Storology.Infrastructure.Options;
+using Storology.Infrastructure.Payments;
+using Storology.Infrastructure.Persistence;
+using Storology.Infrastructure.Services;
+using Wolverine.EntityFrameworkCore;
+
+namespace Storology.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        // Strongly-typed validated options
+        services.AddOptions<EmailOptions>()
+            .Bind(configuration.GetSection(EmailOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<SecurityOptions>()
+            .Bind(configuration.GetSection(SecurityOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<UrlOptions>()
+            .Bind(configuration.GetSection(UrlOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<PaymobOptions>()
+            .Bind(configuration.GetSection(PaymobOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+
+        services.AddDbContextWithWolverineIntegration<StorologyDbContext>(
+            opts => opts.UseNpgsql(connectionString));
+
+        services.AddIdentityCore<ApplicationUser>(opts =>
+        {
+            opts.Password.RequiredLength = 8;
+            opts.Password.RequireDigit = false;
+            opts.Password.RequireLowercase = false;
+            opts.Password.RequireUppercase = false;
+            opts.Password.RequireNonAlphanumeric = false;
+            opts.User.RequireUniqueEmail = true;
+        })
+            .AddRoles<IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<StorologyDbContext>();
+
+        // HybridCache + Redis (or in-memory fallback when Redis string omitted in isolated unit/test runs)
+        var redisConnection = configuration.GetConnectionString("Redis");
+        if (!string.IsNullOrWhiteSpace(redisConnection))
+        {
+            services.AddStackExchangeRedisCache(opts => opts.Configuration = redisConnection);
+        }
+
+        services.AddHybridCache();
+        services.AddDataProtection();
+        services.AddHttpContextAccessor();
+
+        // Core services
+        services.AddSingleton<IClock, SystemClock>();
+        services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
+        services.AddSingleton<ITrackingTokenService, HmacTrackingTokenService>();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<IIdentityAuthService, IdentityAuthService>();
+        services.AddScoped<IUnitOfWork, WolverineUnitOfWork>();
+
+        // Repositories
+        services.AddScoped<IMerchantRepository, MerchantRepository>();
+        services.AddScoped<IStoreRepository, StoreRepository>();
+        services.AddScoped<IStorePaymentSettingsRepository, StorePaymentSettingsRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IStockReservationRepository, StockReservationRepository>();
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<IPaymentAttemptRepository, PaymentAttemptRepository>();
+        services.AddScoped<IPaymentCallbackRepository, PaymentCallbackRepository>();
+        services.AddScoped<IShipmentRepository, ShipmentRepository>();
+        services.AddScoped<IStoreWalletRepository, StoreWalletRepository>();
+        services.AddScoped<IIdempotencyRepository, IdempotencyRepository>();
+
+        // Query services
+        services.AddScoped<IMerchantIdentityQueryService, MerchantIdentityQueryService>();
+        services.AddScoped<IMerchantCatalogQueryService, MerchantCatalogQueryService>();
+        services.AddScoped<IStorefrontQueryService, StorefrontQueryService>();
+        services.AddScoped<IMerchantOrdersQueryService, MerchantOrdersQueryService>();
+        services.AddScoped<ITrackingQueryService, TrackingQueryService>();
+        services.AddScoped<IMerchantWalletQueryService, MerchantWalletQueryService>();
+
+        // Gateways, Shipping, Cache, Storage, Seed, Background Jobs
+        services.AddSingleton<FakePaymentGateway>();
+        services.AddSingleton<IPaymentGateway>(sp => sp.GetRequiredService<FakePaymentGateway>());
+        services.AddScoped<IPaymentGatewayResolver, PaymentGatewayResolver>();
+        services.AddScoped<IShippingProvider, MockShippingProvider>();
+        services.AddSingleton<ICatalogCacheInvalidator, HybridCatalogCacheInvalidator>();
+        services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+        services.AddScoped<DemoDataSeeder>();
+
+        services.AddHostedService<ReservationExpiryBackgroundService>();
+        services.AddHostedService<PaymentReconciliationBackgroundService>();
+
+        return services;
+    }
+}

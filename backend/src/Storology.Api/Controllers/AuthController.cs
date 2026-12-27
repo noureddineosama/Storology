@@ -1,0 +1,61 @@
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Storology.Application.Features.Identity.Commands.LoginMerchant;
+using Storology.Application.Features.Identity.Commands.RegisterMerchant;
+using Storology.Application.Features.Identity.Commands.ResendVerificationCode;
+using Storology.Application.Features.Identity.Commands.VerifyMerchantEmail;
+using Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
+using Storology.Application.Ports;
+using Storology.Common;
+using Wolverine;
+
+namespace Storology.Api.Controllers;
+
+[Route("api/auth")]
+public sealed class AuthController(IMessageBus bus, IIdentityAuthService authService, IAntiforgery antiforgery) : ApiControllerBase
+{
+    [HttpGet("csrf")]
+    public IActionResult GetCsrf()
+    {
+        var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+        return Ok(new { token = tokens.RequestToken });
+    }
+
+    [HttpPost("register")]
+    [EnableRateLimiting(DependencyInjection.AuthRateLimitPolicy)]
+    public async Task<IActionResult> Register([FromBody] RegisterMerchantCommand command, CancellationToken ct) =>
+        ToActionResult(await bus.InvokeAsync<Result<RegisterMerchantResult>>(command, ct), StatusCodes.Status201Created);
+
+    [HttpPost("verify-email")]
+    [EnableRateLimiting(DependencyInjection.AuthRateLimitPolicy)]
+    public async Task<IActionResult> VerifyEmail([FromBody] VerifyMerchantEmailCommand command, CancellationToken ct) =>
+        ToActionResult(await bus.InvokeAsync<Result<VerifyMerchantEmailResult>>(command, ct));
+
+    [HttpPost("resend-code")]
+    [EnableRateLimiting(DependencyInjection.AuthRateLimitPolicy)]
+    public async Task<IActionResult> ResendCode([FromBody] ResendVerificationCodeCommand command, CancellationToken ct) =>
+        ToActionResult(await bus.InvokeAsync<Result>(command, ct));
+
+    [HttpPost("login")]
+    [EnableRateLimiting(DependencyInjection.AuthRateLimitPolicy)]
+    public async Task<IActionResult> Login([FromBody] LoginMerchantCommand command, CancellationToken ct) =>
+        ToActionResult(await bus.InvokeAsync<Result<LoginMerchantResult>>(command, ct));
+
+    [HttpPost("logout")]
+    [Authorize]
+    public async Task<IActionResult> Logout(CancellationToken ct)
+    {
+        await authService.SignOutAsync(ct);
+        return NoContent();
+    }
+
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<IActionResult> Me(CancellationToken ct)
+    {
+        var merchantId = User.GetRequiredMerchantId();
+        return ToActionResult(await bus.InvokeAsync<Result<CurrentMerchantDto>>(new GetCurrentMerchantQuery(merchantId), ct));
+    }
+}
