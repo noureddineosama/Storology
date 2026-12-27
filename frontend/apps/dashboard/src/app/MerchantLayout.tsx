@@ -148,33 +148,7 @@ export function MerchantLayout() {
             </svg>
             <span className="st-sidebar-label">المحفظة</span>
           </NavLink>
-        </div>
 
-        <div className="st-sidebar-store">
-          {(!collapsed || mobileOpen) && <span style={{ color: '#55645E', fontSize: 13 }}>متجرك</span>}
-          {(!collapsed || mobileOpen) && <strong style={{ color: '#0C100F' }}>{me.store?.name ?? 'متجر جديد'}</strong>}
-          {me.store ? (
-            <a
-              href={`${STOREFRONT_BASE_URL}/s/${me.store.slug}`}
-              target="_blank"
-              rel="noreferrer"
-              title={`عرض متجر ${me.store.name}`}
-              style={{ color: '#0B6B4F', fontWeight: 600, padding: '6px 0', display: 'inline-flex', alignItems: 'center', gap: 6 }}
-            >
-              {collapsed && !mobileOpen ? (
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M14 3h7v7M10 14L21 3M21 14v7H3V3h7" />
-                </svg>
-              ) : (
-                'عرض المتجر ←'
-              )}
-            </a>
-          ) : (
-            (!collapsed || mobileOpen) && <span style={{ color: '#55645E', fontSize: 13 }}>أكمل إعداد المتجر أولًا</span>
-          )}
-        </div>
-
-        <div className="st-sidebar-footer">
           <NavLink to="/settings" title="الإعدادات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
               <circle cx="12" cy="12" r="3" />
@@ -182,6 +156,32 @@ export function MerchantLayout() {
             </svg>
             <span className="st-sidebar-label">الإعدادات</span>
           </NavLink>
+        </div>
+
+        <div className="st-sidebar-footer">
+          <div className="st-sidebar-store">
+            {(!collapsed || mobileOpen) && <span style={{ color: '#55645E', fontSize: 13 }}>متجرك</span>}
+            {(!collapsed || mobileOpen) && <strong style={{ color: '#0C100F' }}>{me.store?.name ?? 'متجر جديد'}</strong>}
+            {me.store ? (
+              <a
+                href={`${STOREFRONT_BASE_URL}/s/${me.store.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                title={`عرض متجر ${me.store.name}`}
+                style={{ color: '#0B6B4F', fontWeight: 600, padding: '6px 0', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              >
+                {collapsed && !mobileOpen ? (
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 3h7v7M10 14L21 3M21 14v7H3V3h7" />
+                  </svg>
+                ) : (
+                  'عرض المتجر ←'
+                )}
+              </a>
+            ) : (
+              (!collapsed || mobileOpen) && <span style={{ color: '#55645E', fontSize: 13 }}>أكمل إعداد المتجر أولًا</span>
+            )}
+          </div>
         </div>
       </nav>
 
