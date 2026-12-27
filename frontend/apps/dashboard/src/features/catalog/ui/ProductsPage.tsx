@@ -63,7 +63,7 @@ export function ProductsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
 
   const { data, isLoading } = useQuery({
     queryKey: ['products', search, statusFilter, page, pageSize],
@@ -103,7 +103,7 @@ export function ProductsPage() {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0, flex: 1, minHeight: 'calc(100dvh - 4rem)' }}>
       {/* Header */}
       <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -173,7 +173,7 @@ export function ProductsPage() {
       </div>
 
       {/* Products Table Section */}
-      <section style={{ padding: 20, borderRadius: 26, background: '#fff', border: '1px solid #e3eae7', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <section style={{ flex: 1, padding: 20, borderRadius: 26, background: '#fff', border: '1.5px solid #d5dfdb', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {/* Filter Pills + Search + Page Size */}
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <div role="group" aria-label="تصفية حسب الحالة" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -256,7 +256,7 @@ export function ProductsPage() {
         </div>
 
         {/* Rows Container */}
-        <div style={{ overflowX: 'auto', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, overflowX: 'auto', display: 'flex', flexDirection: 'column' }}>
           <div className="st-prod-row" style={{ padding: '12px 14px', borderRadius: 14, background: '#f3f6f5', fontSize: 13, color: '#56615d', fontWeight: 500 }}>
             <span>المنتج</span>
             <span>SKU</span>
