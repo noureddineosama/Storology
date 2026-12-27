@@ -79,7 +79,7 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
                 ? catalog.store.coverUrl.startsWith('http')
                   ? catalog.store.coverUrl
                   : `${PUBLIC_API_URL}${catalog.store.coverUrl}`
-                : '/store-hero.jpg'
+                : '/store-cover-default.jpg'
             }
             alt={catalog.store.name}
           />
