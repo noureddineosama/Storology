@@ -315,12 +315,12 @@ a:hover { color: var(--st-link-hover); }
 .st-alert-warning { background: var(--st-warning-bg); color: var(--st-warning-fg); }
 .st-alert-success { background: var(--st-success-bg); color: var(--st-success-fg); }
 
-/* Merchant Shell — centered 1800px container with equal 32px padding */
+/* Merchant Shell — full-width container with equal 32px padding */
 .st-merchant-shell {
   display: flex;
   gap: 14px;
   width: 100%;
-  max-width: 1800px;
+  max-width: none;
   margin-inline: auto;
   padding: 32px;
   min-height: 100dvh;
