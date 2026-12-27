@@ -178,8 +178,15 @@ export function DashboardPage() {
       <div className="st-cockpit-top">
         <section className="st-dash-hero">
           <div className="st-dash-kpis">
-            <div>
-              <span className="st-dash-kpi-label-dark">إجمالي المبيعات</span>
+            <div
+              style={{
+                background: '#FAFDFB',
+                border: '1.5px solid #B7E4D1',
+                borderRadius: '1rem',
+                padding: '0.5rem 1rem'
+              }}
+            >
+              <span className="st-dash-kpi-label-dark" style={{ color: '#0B6B4F' }}>إجمالي المبيعات</span>
               <strong className="st-dash-big-sales">
                 {formatEgpValue(data.totalPaidSalesPiasters)}{' '}
                 <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.875rem', fontWeight: 400, color: '#55645E' }}>ج.م</span>
