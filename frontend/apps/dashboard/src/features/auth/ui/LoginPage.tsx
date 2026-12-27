@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError } from '@storology/api-client';
 import { Button, Field } from '@storology/ui';
 import { api, STOREFRONT_BASE_URL } from '../../../shared/api';
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [searchParams] = useSearchParams();
+  const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
+  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [step, setStep] = useState<'form' | 'otp'>('form');
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('mina@baytelqotn.test');
-  const [password, setPassword] = useState('Storology123!');
+  const [email, setEmail] = useState(initialMode === 'signup' ? '' : 'mina@baytelqotn.test');
+  const [password, setPassword] = useState(initialMode === 'signup' ? '' : 'Storology123!');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
