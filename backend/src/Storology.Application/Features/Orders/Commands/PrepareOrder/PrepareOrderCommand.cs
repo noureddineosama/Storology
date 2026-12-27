@@ -1,4 +1,4 @@
-﻿using Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
+using Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
 using Storology.Common;
