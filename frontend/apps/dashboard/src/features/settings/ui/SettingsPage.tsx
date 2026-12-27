@@ -3,7 +3,7 @@ import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, type CurrentMerchantDto } from '@storology/api-client';
 import { formatEgp } from '@storology/ui';
-import { api, API_BASE_URL, STOREFRONT_BASE_URL } from '../../../shared/api';
+import { api, STOREFRONT_BASE_URL } from '../../../shared/api';
 
 const GOVERNORATES = [
   'القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية',
@@ -406,9 +406,6 @@ export function SettingsPage() {
   const orderTotal = (Number(goodsEgp) || 0) + (Number(shipEgp) || 0);
   const commissionFee = (orderTotal / 100).toFixed(2);
 
-  const apiHostLabel = API_BASE_URL.replace(/^https?:\/\//, '');
-  const storefrontHostLabel = STOREFRONT_BASE_URL.replace(/^https?:\/\//, '');
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%', minWidth: 0 }}>
       {/* Header */}
@@ -450,7 +447,7 @@ export function SettingsPage() {
         {[
           ['store', 'بيانات المتجر والشحن'],
           ['account', 'الحساب والأمان'],
-          ['system', 'الدفع والنظام والحسابات']
+          ['system', 'وسائل الدفع']
         ].map(([key, label]) => {
           const active = tab === key;
           return (
@@ -949,32 +946,6 @@ export function SettingsPage() {
                   <div style={kvRowStyle}>
                     <span style={{ fontSize: 13, color: '#56605D' }}>عمولة المنصة</span>
                     <strong style={{ fontSize: 26, fontWeight: 600, color: '#1E6B55' }}>{commissionFee} ج.م</strong>
-                  </div>
-                </section>
-
-                {/* Coming Soon */}
-                <section style={cardStyle}>
-                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, marginBottom: 8 }}>قريبًا في الدورة الثانية</h2>
-                  <div style={kvRowStyle}>
-                    <span style={{ fontSize: 13, color: '#56605D' }}>الدفع عند الاستلام (COD)</span>
-                    <span style={{ background: '#EEF2F1', borderRadius: 99, padding: '3px 12px', fontSize: 13 }}>قريبًا</span>
-                  </div>
-                  <div style={kvRowStyle}>
-                    <span style={{ fontSize: 13, color: '#56605D' }}>المحافظ الإلكترونية</span>
-                    <span style={{ background: '#EEF2F1', borderRadius: 99, padding: '3px 12px', fontSize: 13 }}>قريبًا</span>
-                  </div>
-                </section>
-
-                {/* Platform Info */}
-                <section style={cardStyle}>
-                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, marginBottom: 8 }}>Storology Platform</h2>
-                  <div style={kvRowStyle}>
-                    <span style={{ fontSize: 13, color: '#56605D' }}>الواجهة الخلفية</span>
-                    <span dir="ltr" style={{ fontWeight: 500 }}>{apiHostLabel}</span>
-                  </div>
-                  <div style={kvRowStyle}>
-                    <span style={{ fontSize: 13, color: '#56605D' }}>واجهة المتاجر</span>
-                    <span dir="ltr" style={{ fontWeight: 500 }}>{storefrontHostLabel}</span>
                   </div>
                 </section>
               </aside>
