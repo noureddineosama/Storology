@@ -4,10 +4,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { CurrentMerchantDto } from '@storology/api-client';
 import { api } from './api';
 
-export function ProfileAvatarButton() {
+export function ProfileAvatarButton({ merchant }: { merchant?: CurrentMerchantDto } = {}) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const me = useOutletContext<CurrentMerchantDto | undefined>();
+  const outletMe = useOutletContext<CurrentMerchantDto | undefined>();
+  const me = merchant ?? outletMe;
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);

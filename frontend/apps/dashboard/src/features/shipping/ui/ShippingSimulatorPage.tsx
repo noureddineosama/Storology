@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../../shared/api';
-import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 
 const STEPS = ['Created', 'PickedUp', 'InTransit', 'OutForDelivery', 'Delivered'] as const;
 const STEP_LABELS = ['تم إنشاء الشحنة', 'استلمتها شركة الشحن', 'في الطريق', 'خرجت للتسليم', 'تم التسليم'] as const;
@@ -93,7 +92,6 @@ export function ShippingSimulatorPage() {
           >
             Development Only
           </span>
-          <ProfileAvatarButton />
         </div>
       </header>
 

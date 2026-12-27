@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { formatEgp } from '@storology/ui';
 import { API_BASE_URL, api } from '../../../shared/api';
-import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 import { ProductAddModal } from './ProductAddModal';
 import { ProductEditModal } from './ProductEditModal';
 
@@ -148,7 +147,6 @@ export function ProductsPage() {
           >
             التالي: وسائل الدفع ←
           </button>
-          <ProfileAvatarButton />
         </div>
       </header>
 

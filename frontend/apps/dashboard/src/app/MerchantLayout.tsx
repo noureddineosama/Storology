@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, STOREFRONT_BASE_URL } from '../shared/api';
+import { ProfileAvatarButton } from '../shared/ProfileAvatarButton';
 import { useMerchantRealtime } from '../shared/useMerchantRealtime';
 
 export function MerchantLayout() {
@@ -206,6 +207,9 @@ export function MerchantLayout() {
       </nav>
 
       <main className="st-merchant-main">
+        <div className="st-global-profile-anchor">
+          <ProfileAvatarButton merchant={me} />
+        </div>
         <Outlet context={me} />
       </main>
     </div>

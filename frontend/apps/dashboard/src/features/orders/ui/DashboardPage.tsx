@@ -9,7 +9,6 @@ import {
   shipmentStatusLabel
 } from '@storology/ui';
 import { api } from '../../../shared/api';
-import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 
 const DAY_NAMES_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 // RTL Egyptian week order: Saturday (rightmost) -> Friday (leftmost)
@@ -172,7 +171,6 @@ export function DashboardPage() {
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4CC99A' }} />
             مباشر
           </span>
-          <ProfileAvatarButton />
         </div>
       </header>
 

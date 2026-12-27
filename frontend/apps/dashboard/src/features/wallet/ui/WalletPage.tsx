@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { formatDateAr, formatEgpValue } from '@storology/ui';
 import { api } from '../../../shared/api';
-import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 
 type EntryFilter = 'all' | 'out' | 'in';
 const PAGE_SIZE = 4;
@@ -78,7 +77,6 @@ export function WalletPage() {
           <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600 }}>المحفظة</h1>
           <p style={{ margin: 0, fontSize: 14, color: '#56615d' }}>عمولة المنصة بتتخصم من هنا مع كل طلب.</p>
         </div>
-        <ProfileAvatarButton />
       </header>
 
       {/* Top Row: Dark Balance Hero + Commissions/Rate Stack + Last 7 Commissions Chart */}

@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, type CurrentMerchantDto } from '@storology/api-client';
 import { Button, Card, Field, PageHeader, ProductArtwork, StatusBadge, formatEgp } from '@storology/ui';
 import { api, API_BASE_URL, STOREFRONT_BASE_URL } from '../../../shared/api';
-import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 
 const GOVERNORATES = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية', 'المنوفية', 'الغربية', 'بورسعيد', 'الإسماعيلية', 'السويس', 'المنيا', 'أسيوط', 'الأقصر', 'أسوان'];
 const CATEGORIES = ['ملابس وأزياء', 'إكسسوارات', 'إلكترونيات', 'منزل ومطبخ', 'جمال وعناية', 'صيدلية', 'سوبر ماركت', 'أخرى'];
@@ -160,7 +159,6 @@ export function SettingsPage() {
                 فتح متجرك الحي ↗
               </a>
             )}
-            <ProfileAvatarButton />
           </div>
         }
       />

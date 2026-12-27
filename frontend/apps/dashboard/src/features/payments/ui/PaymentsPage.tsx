@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
 import { api } from '../../../shared/api';
-import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 
 export function PaymentsPage() {
   const queryClient = useQueryClient();
@@ -107,7 +106,6 @@ export function PaymentsPage() {
           >
             وضع الاختبار
           </span>
-          <ProfileAvatarButton />
         </div>
       </header>
 
