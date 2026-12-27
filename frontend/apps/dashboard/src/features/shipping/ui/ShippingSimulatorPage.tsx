@@ -5,7 +5,7 @@ import { api } from '../../../shared/api';
 
 const STEPS = ['Created', 'PickedUp', 'InTransit', 'OutForDelivery', 'Delivered'] as const;
 const STEP_LABELS = ['تم إنشاء الشحنة', 'استلمتها شركة الشحن', 'في الطريق', 'خرجت للتسليم', 'تم التسليم'] as const;
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 3;
 
 type FilterKey = 'all' | 'way' | 'out' | 'done';
 
