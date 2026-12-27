@@ -293,11 +293,11 @@ export function DashboardPage() {
                       left: `${Math.min(84, Math.max(16, (activePoint.x / 700) * 100))}%`,
                       top: `${Math.max(8, (activePoint.y / 104) * 100 - 8)}%`,
                       transform: 'translate(-50%, -100%)',
-                      background: '#13201C',
-                      border: '1px solid #2A433B',
+                      background: '#FFFFFF',
+                      border: '1px solid #E3E9E6',
                       borderRadius: '0.75rem',
                       padding: '0.375rem 0.75rem',
-                      boxShadow: '0 0.5rem 1.25rem rgba(0,0,0,0.45)',
+                      boxShadow: '0 0.5rem 1.25rem rgba(12, 16, 15, 0.12)',
                       pointerEvents: 'none',
                       whiteSpace: 'nowrap',
                       zIndex: 5,
@@ -308,13 +308,13 @@ export function DashboardPage() {
                       lineHeight: 1.5
                     }}
                   >
-                    <span style={{ color: '#9AA8A2', fontWeight: 500 }}>
+                    <span style={{ color: '#55645E', fontWeight: 500 }}>
                       {activePoint.day.label} {activePoint.day.dateShort}
                     </span>
-                    <strong style={{ color: '#6FE3B6', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 'max(14px, 0.875rem)' }}>
+                    <strong style={{ color: '#0B6B4F', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 'max(14px, 0.875rem)' }}>
                       {formatEgp(activePoint.day.salesPiasters)}
                     </strong>
-                    <span style={{ color: '#9AA8A2', fontWeight: 400 }}>
+                    <span style={{ color: '#55645E', fontWeight: 400 }}>
                       {activePoint.day.paidOrderCount} مدفوع
                     </span>
                   </div>
