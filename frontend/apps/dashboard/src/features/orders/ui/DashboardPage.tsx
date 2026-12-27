@@ -349,18 +349,18 @@ export function DashboardPage() {
         {/* Left Column: Compact Mint Wallet + Unified Orders & Inventory Summary Card */}
         <div className="st-dash-side-stack">
           <Link to="/wallet" className="st-dash-wallet-card">
-            <span style={{ fontSize: 'max(13px, 0.8125rem)', fontWeight: 500, lineHeight: 1.4 }}>رصيد المحفظة</span>
+            <span style={{ fontSize: 'max(13px, 0.8125rem)', fontWeight: 500, color: '#55645E', lineHeight: 1.4 }}>رصيد المحفظة</span>
 
             <div style={{ whiteSpace: 'nowrap' }}>
               <strong className="st-dash-wallet-amount">
                 {formatEgpValue(data.walletBalancePiasters)}
               </strong>{' '}
-              <span style={{ fontSize: 'max(13px, 0.8125rem)', fontWeight: 500 }}>ج.م</span>
+              <span style={{ fontSize: 'max(13px, 0.8125rem)', fontWeight: 500, color: '#55645E' }}>ج.م</span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'max(13px, 0.8125rem)', fontWeight: 500, lineHeight: 1.4, borderTop: '1px solid #5FC79F', paddingTop: '0.75rem', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'max(13px, 0.8125rem)', fontWeight: 500, color: '#55645E', lineHeight: 1.4, borderTop: '1px solid #E3E9E6', paddingTop: '0.75rem', gap: '0.5rem' }}>
               <span>عمولة المنصة 1%</span>
-              <strong style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{formatEgp(data.totalCommissionPiasters)}</strong>
+              <strong style={{ fontWeight: 600, color: '#0C100F', whiteSpace: 'nowrap' }}>{formatEgp(data.totalCommissionPiasters)}</strong>
             </div>
           </Link>
 
