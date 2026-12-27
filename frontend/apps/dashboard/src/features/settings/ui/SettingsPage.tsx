@@ -147,12 +147,6 @@ export function SettingsPage() {
     changePwdMutation.mutate();
   };
 
-  const handleLogout = async () => {
-    await api.logout();
-    queryClient.clear();
-    navigate('/login', { replace: true });
-  };
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
       <PageHeader
@@ -341,56 +335,41 @@ export function SettingsPage() {
 
       {/* TAB 2: Account & Security */}
       {tab === 'account' && (
-        <div className="st-two-col">
-          <div className="st-two-col-main">
-            <Card>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                <div>
-                  <h2 style={{ fontSize: 20 }}>بيانات حساب التاجر</h2>
-                  <p style={{ color: '#5B6964', fontSize: 14 }}>معلومات الجلسة الحالية وحالة توثيق البريد.</p>
-                </div>
-                <StatusBadge label={me.emailVerified ? 'بريد موثّق ✓' : 'غير موثّق'} variant={me.emailVerified ? 'success' : 'warning'} />
-              </div>
-              <div className="st-kv"><span className="st-kv-label">الاسم بالكامل</span><strong>{me.fullName}</strong></div>
-              <div className="st-kv"><span className="st-kv-label">البريد الإلكتروني</span><span dir="ltr">{me.email}</span></div>
-              <div className="st-kv"><span className="st-kv-label">معرّف التاجر (ID)</span><span dir="ltr" style={{ fontSize: 13, color: '#5B6964' }}>{me.merchantId}</span></div>
-              <div className="st-kv"><span className="st-kv-label">الصلاحية</span><StatusBadge label="Merchant / Store Owner" variant="neutral" /></div>
-            </Card>
-
-            <Card>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <Card>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <h2 style={{ fontSize: 20 }}>تغيير كلمة المرور</h2>
-                <p style={{ color: '#5B6964', fontSize: 14 }}>الحساب محمي بقفل تلقائي بعد 5 محاولات دخول خاطئة لمدة 15 دقيقة.</p>
+                <h2 style={{ fontSize: 20 }}>بيانات حساب التاجر</h2>
+                <p style={{ color: '#5B6964', fontSize: 14 }}>معلومات الجلسة الحالية وحالة توثيق البريد.</p>
               </div>
-              {pwdError && <div className="st-alert st-alert-danger" role="alert">{pwdError}</div>}
-              {pwdSuccess && <div className="st-alert st-alert-success">{pwdSuccess}</div>}
-              <form onSubmit={handlePasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <Field label="كلمة المرور الحالية" type="password" ltr value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
-                <div className="st-row">
-                  <Field label="كلمة المرور الجديدة (8 أحرف على الأقل)" type="password" ltr value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={8} />
-                  <Field label="تأكيد كلمة المرور الجديدة" type="password" ltr value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} />
-                </div>
-                <div>
-                  <Button type="submit" variant="dark" disabled={changePwdMutation.isPending}>
-                    {changePwdMutation.isPending ? 'جاري التحديث...' : 'تحديث كلمة المرور'}
-                  </Button>
-                </div>
-              </form>
-            </Card>
-          </div>
+              <StatusBadge label={me.emailVerified ? 'بريد موثّق ✓' : 'غير موثّق'} variant={me.emailVerified ? 'success' : 'warning'} />
+            </div>
+            <div className="st-kv"><span className="st-kv-label">الاسم بالكامل</span><strong>{me.fullName}</strong></div>
+            <div className="st-kv"><span className="st-kv-label">البريد الإلكتروني</span><span dir="ltr">{me.email}</span></div>
+            <div className="st-kv"><span className="st-kv-label">معرّف التاجر (ID)</span><span dir="ltr" style={{ fontSize: 13, color: '#5B6964' }}>{me.merchantId}</span></div>
+            <div className="st-kv"><span className="st-kv-label">الصلاحية</span><StatusBadge label="Merchant / Store Owner" variant="neutral" /></div>
+          </Card>
 
-          <aside className="st-two-col-aside">
-            <Card dark>
-              <div>
-                <span style={{ color: '#57E3B5', fontSize: 13 }}>الجلسة النشطة</span>
-                <h2 style={{ fontSize: 22, marginTop: 4 }}>{me.fullName}</h2>
+          <Card>
+            <div>
+              <h2 style={{ fontSize: 20 }}>تغيير كلمة المرور</h2>
+              <p style={{ color: '#5B6964', fontSize: 14 }}>الحساب محمي بقفل تلقائي بعد 5 محاولات دخول خاطئة لمدة 15 دقيقة.</p>
+            </div>
+            {pwdError && <div className="st-alert st-alert-danger" role="alert">{pwdError}</div>}
+            {pwdSuccess && <div className="st-alert st-alert-success">{pwdSuccess}</div>}
+            <form onSubmit={handlePasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <Field label="كلمة المرور الحالية" type="password" ltr value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
+              <div className="st-row">
+                <Field label="كلمة المرور الجديدة (8 أحرف على الأقل)" type="password" ltr value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={8} />
+                <Field label="تأكيد كلمة المرور الجديدة" type="password" ltr value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} />
               </div>
-              <p style={{ color: '#AEBDB8', fontSize: 14 }}>جلسة محمية بكوكي HttpOnly مشفّر مع حماية CSRF ومحدد معدل الطلبات.</p>
-              <Button variant="danger-soft" fullWidth onClick={handleLogout}>
-                تسجيل الخروج من الحساب
-              </Button>
-            </Card>
-          </aside>
+              <div>
+                <Button type="submit" variant="dark" disabled={changePwdMutation.isPending}>
+                  {changePwdMutation.isPending ? 'جاري التحديث...' : 'تحديث كلمة المرور'}
+                </Button>
+              </div>
+            </form>
+          </Card>
         </div>
       )}
 
