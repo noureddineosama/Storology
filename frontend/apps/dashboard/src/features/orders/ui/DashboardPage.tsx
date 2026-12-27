@@ -168,9 +168,6 @@ export function DashboardPage() {
           <div className="st-dash-hero-head">
             <div style={{ minWidth: 0 }}>
               <h1 className="st-dash-page-title">لوحة التحكم</h1>
-              <p className="st-dash-subtitle">
-                تابع مبيعات متجرك والطلبات والمخزون لحظة بلحظة.
-              </p>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 'none' }}>
               {data.needsRefundCount > 0 && (
