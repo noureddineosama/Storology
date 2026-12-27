@@ -96,10 +96,10 @@ export function ProductsPage() {
   ];
 
   const stats = [
-    { label: 'إجمالي المنتجات', value: String(totalProducts), bg: '#fff', fg: '#111615', border: '#e3eae7' },
-    { label: 'منشور في المتجر', value: String(publishedCount), bg: '#fff', fg: '#111615', border: '#e3eae7' },
-    { label: 'إجمالي المخزون المتاح', value: `${data?.totalStockUnits ?? 0} قطعة`, bg: '#0c100f', fg: '#fff', border: '#0c100f' },
-    { label: 'نفد المخزون', value: String(outOfStockCount), bg: '#fbe9e7', fg: '#8c1d18', border: '#f2cfcb' }
+    { label: 'إجمالي المنتجات', value: String(totalProducts), bg: '#fff', fg: '#0C100F', labelColor: '#55645E', border: '#e3eae7' },
+    { label: 'منشور في المتجر', value: String(publishedCount), bg: '#fff', fg: '#0C100F', labelColor: '#55645E', border: '#e3eae7' },
+    { label: 'إجمالي المخزون المتاح', value: `${data?.totalStockUnits ?? 0} قطعة`, bg: '#F5F7F6', fg: '#0B6B4F', labelColor: '#55645E', border: '#E3E9E6' },
+    { label: 'نفد المخزون', value: String(outOfStockCount), bg: '#fbe9e7', fg: '#8c1d18', labelColor: '#8c1d18', border: '#f2cfcb' }
   ];
 
   return (
@@ -166,7 +166,7 @@ export function ProductsPage() {
               gap: 8
             }}
           >
-            <span style={{ fontSize: 13, opacity: st.bg === '#0c100f' ? 0.85 : 1 }}>{st.label}</span>
+            <span style={{ fontSize: 13, color: st.labelColor }}>{st.label}</span>
             <strong style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.2 }}>{st.value}</strong>
           </div>
         ))}

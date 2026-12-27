@@ -86,28 +86,29 @@ export function WalletPage() {
             flex: '1 1 340px',
             padding: 26,
             borderRadius: 26,
-            background: '#0c100f',
-            color: '#fff',
+            background: '#F5F7F6',
+            color: '#0C100F',
+            border: '1px solid #E3E9E6',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             gap: 18
           }}
         >
-          <span style={{ fontSize: 14, color: '#c3cdc9' }}>الرصيد الحالي</span>
-          <strong style={{ fontSize: 44, fontWeight: 600, lineHeight: 1.15 }}>
+          <span style={{ fontSize: 14, color: '#55645E', fontWeight: 500 }}>الرصيد الحالي</span>
+          <strong style={{ fontSize: 44, fontWeight: 600, lineHeight: 1.15, color: '#0C100F' }}>
             {formatEgpValue(data.currentBalancePiasters)}{' '}
-            <span style={{ fontSize: 18, fontWeight: 400, color: '#c3cdc9' }}>ج.م</span>
+            <span style={{ fontSize: 18, fontWeight: 400, color: '#55645E' }}>ج.م</span>
           </strong>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div
               role="img"
               aria-label={`متبقي ${formatEgpValue(data.currentBalancePiasters)} من ${formatEgpValue(seedCreditPiasters)} جنيه`}
-              style={{ height: 10, borderRadius: 5, background: '#2b3431', overflow: 'hidden' }}
+              style={{ height: 10, borderRadius: 5, background: '#E2E8E5', overflow: 'hidden' }}
             >
-              <div style={{ width: `${remainingPct.toFixed(1)}%`, height: 10, background: '#66e3b4', borderRadius: 5 }} />
+              <div style={{ width: `${remainingPct.toFixed(1)}%`, height: 10, background: '#0B6B4F', borderRadius: 5 }} />
             </div>
-            <span style={{ fontSize: 13, color: '#c3cdc9' }}>
+            <span style={{ fontSize: 13, color: '#55645E' }}>
               متبقي {formatEgpValue(data.currentBalancePiasters)} من رصيد مبدئي {formatEgpValue(seedCreditPiasters)} ج.م
             </span>
           </div>

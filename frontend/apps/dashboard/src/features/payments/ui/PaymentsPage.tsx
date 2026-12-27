@@ -378,13 +378,14 @@ export function PaymentsPage() {
 
         {/* Aside Column: Interactive 1% Commission Calculator + Coming Soon */}
         <aside style={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <section style={{ padding: 24, borderRadius: 26, background: '#0c100f', color: '#fff', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <section style={{ padding: 24, borderRadius: 26, background: '#F5F7F6', color: '#0C100F', border: '1px solid #E3E9E6', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>حاسبة العمولة (1%)</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: '#c3cdc9' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: '#55645E' }}>
                 المنتجات (ج.م)
                 <input
                   className="st-pay-input"
+                  style={{ background: '#FFFFFF' }}
                   dir="ltr"
                   type="number"
                   min="0"
@@ -392,10 +393,11 @@ export function PaymentsPage() {
                   onChange={(e) => setGoodsEgp(e.target.value)}
                 />
               </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: '#c3cdc9' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: '#55645E' }}>
                 الشحن (ج.م)
                 <input
                   className="st-pay-input"
+                  style={{ background: '#FFFFFF' }}
                   dir="ltr"
                   type="number"
                   min="0"
@@ -404,15 +406,15 @@ export function PaymentsPage() {
                 />
               </label>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#c3cdc9' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#55645E' }}>
               <span>قيمة الطلب</span>
-              <span>{orderTotal} ج.م</span>
+              <strong style={{ color: '#0C100F' }}>{orderTotal} ج.م</strong>
             </div>
-            <div style={{ borderTop: '1px solid #2b3431', paddingTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 13 }}>عمولة المنصة</span>
-              <strong style={{ fontSize: 30, fontWeight: 600, color: '#66e3b4', lineHeight: 1.2 }}>{commissionFee} ج.م</strong>
+            <div style={{ borderTop: '1px solid #E3E9E6', paddingTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 13, color: '#55645E' }}>عمولة المنصة</span>
+              <strong style={{ fontSize: 30, fontWeight: 600, color: '#0B6B4F', lineHeight: 1.2 }}>{commissionFee} ج.م</strong>
             </div>
-            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.8, color: '#c3cdc9' }}>
+            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.8, color: '#55645E' }}>
               تُخصم تلقائيًا من رصيد المحفظة عند تأكيد الدفع.
             </p>
           </section>

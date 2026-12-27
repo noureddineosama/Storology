@@ -111,9 +111,9 @@ export function ShippingSimulatorPage() {
               style={{
                 padding: '16px 20px',
                 borderRadius: 20,
-                border: `2px solid ${active ? '#0c100f' : '#e3eae7'}`,
-                background: active ? '#0c100f' : '#fff',
-                color: active ? '#fff' : '#111615',
+                border: `2px solid ${active ? '#0B6B4F' : '#e3eae7'}`,
+                background: active ? '#DEF5EA' : '#fff',
+                color: active ? '#0B5C42' : '#111615',
                 textAlign: 'start',
                 display: 'flex',
                 justifyContent: 'space-between',
