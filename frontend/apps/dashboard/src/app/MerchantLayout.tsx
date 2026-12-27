@@ -182,7 +182,9 @@ export function MerchantLayout() {
         <div className="st-global-profile-anchor">
           <ProfileAvatarButton merchant={me} />
         </div>
-        <Outlet context={me} />
+        <div key={location.pathname} className="st-page-transition">
+          <Outlet context={me} />
+        </div>
       </main>
     </div>
   );

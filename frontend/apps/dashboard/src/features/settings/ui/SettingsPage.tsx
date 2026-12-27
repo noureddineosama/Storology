@@ -476,10 +476,11 @@ export function SettingsPage() {
 
       {/* TAB 1: Store & Shipping (Summary Cards + Edit Modals) */}
       {tab === 'store' && (
-        storeLoading ? (
-          <div style={{ color: '#56605D', padding: 16 }}>جاري تحميل بيانات المتجر...</div>
-        ) : (
-          <>
+        <div key="store" className="st-tab-transition">
+          {storeLoading ? (
+            <div style={{ color: '#56605D', padding: 16 }}>جاري تحميل بيانات المتجر...</div>
+          ) : (
+            <>
             {storeMsg && <div className="st-alert st-alert-success">{storeMsg}</div>}
             {storeErr && !activeModal && <div className="st-alert st-alert-danger" role="alert">{storeErr}</div>}
 
@@ -718,12 +719,13 @@ export function SettingsPage() {
               </aside>
             </div>
           </>
-        )
+          )}
+        </div>
       )}
 
       {/* TAB 2: Account & Security */}
       {tab === 'account' && (
-        <>
+        <div key="account" className="st-tab-transition">
           {pwdSuccess && <div className="st-alert st-alert-success">{pwdSuccess}</div>}
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 20 }}>
             <section style={{ ...cardStyle, flex: '999 1 560px', minWidth: 0, padding: 24 }}>
@@ -801,12 +803,12 @@ export function SettingsPage() {
               </section>
             </aside>
           </div>
-        </>
+        </div>
       )}
 
       {/* TAB 3: Payments, System & Demo Accounts */}
       {tab === 'system' && (
-        <>
+        <div key="system" className="st-tab-transition">
           <div style={{ ...rowStyle, flexWrap: 'wrap' }}>
             <div>
               <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>وسائل الدفع</h2>
@@ -961,7 +963,7 @@ export function SettingsPage() {
               </aside>
             </div>
           )}
-        </>
+        </div>
       )}
 
       {/* MODAL 1: Edit Store Identity */}
