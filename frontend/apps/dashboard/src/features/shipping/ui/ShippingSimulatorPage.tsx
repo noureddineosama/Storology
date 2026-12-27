@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../../shared/api';
+import { OrderDetailModal } from '../../orders/ui/OrderDetailModal';
 
 const STEPS = ['Created', 'PickedUp', 'InTransit', 'OutForDelivery', 'Delivered'] as const;
 const STEP_LABELS = ['تم إنشاء الشحنة', 'استلمتها شركة الشحن', 'في الطريق', 'خرجت للتسليم', 'تم التسليم'] as const;
@@ -14,6 +14,7 @@ export function ShippingSimulatorPage() {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
   const { data: shipments, isLoading, isError } = useQuery({
     queryKey: ['dev-shipments'],
@@ -202,9 +203,23 @@ export function ShippingSimulatorPage() {
                   </div>
                   <span style={{ fontSize: 13, color: '#56615d' }}>
                     الطلب{' '}
-                    <Link to={`/orders/${r.orderId}`} dir="ltr" style={{ fontWeight: 600, color: '#0b6b4f' }}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedOrderId(r.orderId)}
+                      dir="ltr"
+                      style={{
+                        background: 'none',
+                        border: 0,
+                        padding: 0,
+                        fontFamily: 'inherit',
+                        fontSize: 'inherit',
+                        fontWeight: 600,
+                        color: '#0b6b4f',
+                        cursor: 'pointer'
+                      }}
+                    >
                       {r.orderNumber}
-                    </Link>{' '}
+                    </button>{' '}
                     · {r.customerName} · {r.governorate} · {r.carrier}
                   </span>
                 </div>
@@ -230,13 +245,23 @@ export function ShippingSimulatorPage() {
                     {nextLabel} ←
                   </button>
                 ) : (
-                  <Link
-                    to={`/orders/${r.orderId}`}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOrderId(r.orderId)}
                     role="status"
-                    style={{ fontSize: 13, fontWeight: 600, color: '#0b6b4f', textDecoration: 'none' }}
+                    style={{
+                      background: 'none',
+                      border: 0,
+                      padding: 0,
+                      fontFamily: 'inherit',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: '#0b6b4f',
+                      cursor: 'pointer'
+                    }}
                   >
                     اكتمل الطلب ✓
-                  </Link>
+                  </button>
                 )}
               </div>
 
@@ -348,6 +373,13 @@ export function ShippingSimulatorPage() {
             </div>
           )}
         </div>
+      )}
+
+      {selectedOrderId && (
+        <OrderDetailModal
+          orderId={selectedOrderId}
+          onClose={() => setSelectedOrderId(null)}
+        />
       )}
     </div>
   );

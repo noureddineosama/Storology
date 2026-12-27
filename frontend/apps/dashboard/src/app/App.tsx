@@ -5,7 +5,6 @@ import { LoginPage } from '../features/auth/ui/LoginPage';
 import { ProductsPage } from '../features/catalog/ui/ProductsPage';
 import { ProductEditPage } from '../features/catalog/ui/ProductEditPage';
 import { DashboardPage } from '../features/orders/ui/DashboardPage';
-import { OrderDetailPage } from '../features/orders/ui/OrderDetailPage';
 import { ShippingSimulatorPage } from '../features/shipping/ui/ShippingSimulatorPage';
 import { WalletPage } from '../features/wallet/ui/WalletPage';
 import { SettingsPage } from '../features/settings/ui/SettingsPage';
@@ -31,7 +30,7 @@ export function App() {
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/products/:productId" element={<ProductEditPage />} />
             <Route path="/payments" element={<Navigate to="/settings?tab=payments" replace />} />
-            <Route path="/orders/:orderId" element={<OrderDetailPage />} />
+            <Route path="/orders/:orderId" element={<Navigate to="/dashboard" replace />} />
             <Route path="/shipping" element={<ShippingSimulatorPage />} />
             <Route path="/wallet" element={<WalletPage />} />
             <Route path="/settings" element={<SettingsPage />} />

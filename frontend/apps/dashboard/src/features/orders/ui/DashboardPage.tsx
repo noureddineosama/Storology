@@ -9,12 +9,13 @@ import {
   shipmentStatusLabel
 } from '@storology/ui';
 import { api } from '../../../shared/api';
+import { OrderDetailModal } from './OrderDetailModal';
 
 const DAY_NAMES_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 // RTL Egyptian week order: Saturday (rightmost) -> Friday (leftmost)
 const WEEK_ORDER_SAT_TO_FRI = [6, 0, 1, 2, 3, 4, 5];
 const TICK_COUNT = 28;
-const ORDERS_PAGE_SIZE = 5;
+const ORDERS_PAGE_SIZE = 4;
 
 /** Smooth monotone cubic Bézier curve through (x, y) points without overshoot */
 function buildSmoothCurvePath(pts: Array<{ x: number; y: number }>): string {
@@ -42,6 +43,7 @@ export function DashboardPage() {
   const [filter, setFilter] = useState<string>('ALL');
   const [page, setPage] = useState<number>(1);
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['dashboard'],
@@ -571,7 +573,12 @@ export function DashboardPage() {
                   const ss = o.shipmentStatus ? shipmentStatusLabel(o.shipmentStatus) : null;
                   const initial = (o.customerName?.trim().charAt(0) || 'ع').toUpperCase();
                   return (
-                    <Link key={o.orderId} to={`/orders/${o.orderId}`} className="st-dash-order-row">
+                    <button
+                      key={o.orderId}
+                      type="button"
+                      onClick={() => setSelectedOrderId(o.orderId)}
+                      className="st-dash-order-row"
+                    >
                       <span className="st-dash-order-id">{o.orderNumber}</span>
                       <span className="st-dash-order-customer">
                         <span className="st-dash-customer-avatar" aria-hidden="true">{initial}</span>
@@ -591,7 +598,7 @@ export function DashboardPage() {
                         )}
                       </span>
                       <span className="st-dash-order-arrow" aria-hidden="true">←</span>
-                    </Link>
+                    </button>
                   );
                 })}
               </div>
@@ -634,6 +641,13 @@ export function DashboardPage() {
           )}
         </div>
       </section>
+
+      {selectedOrderId && (
+        <OrderDetailModal
+          orderId={selectedOrderId}
+          onClose={() => setSelectedOrderId(null)}
+        />
+      )}
     </div>
   );
 }
