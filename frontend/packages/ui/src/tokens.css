@@ -158,7 +158,9 @@ a:hover { color: var(--st-link-hover); }
 .st-stat-sub { font-size: 13px; color: var(--st-muted); }
 
 /* Fields — exact reference 54px */
-.st-field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 240px; }
+.st-field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.st-row { display: flex; flex-wrap: wrap; gap: 16px; }
+.st-row > .st-field { flex: 1 1 240px; width: auto; }
 .st-label { font-size: 14px; font-weight: 600; color: var(--st-ink); }
 .st-input, .st-select, .st-textarea {
   width: 100%;

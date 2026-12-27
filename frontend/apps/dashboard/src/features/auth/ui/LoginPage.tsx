@@ -67,7 +67,7 @@ export function LoginPage() {
       <div
         style={{
           flex: '1 1 420px',
-          background: '#0A100F',
+          background: 'radial-gradient(circle at 20% 20%, #122620 0%, #0A100F 62%)',
           color: '#FFFFFF',
           borderRadius: 32,
           padding: 48,
@@ -80,40 +80,106 @@ export function LoginPage() {
         <a
           href={STOREFRONT_BASE_URL}
           dir="ltr"
-          style={{ color: '#FFFFFF', font: "600 24px 'Readex Pro', sans-serif", textAlign: 'right' }}
+          style={{ color: '#FFFFFF', font: "600 26px 'Readex Pro', sans-serif", textAlign: 'right' }}
         >
           Storology<span style={{ color: '#57E3B5' }}>.</span>
         </a>
-        <div>
-          <h2 style={{ fontSize: 40, lineHeight: 1.4 }}>
-            متجرك يبدأ<br />من هنا.
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <span
+            style={{
+              alignSelf: 'flex-start',
+              border: '1px solid #2A3A35',
+              borderRadius: 99,
+              padding: '5px 16px',
+              fontSize: 13,
+              color: '#57E3B5'
+            }}
+          >
+            بدون اشتراك شهري · عمولة 1% فقط
+          </span>
+          <h2 style={{ fontSize: 44, lineHeight: 1.35 }}>
+            متجرك يبدأ<br />
+            <span style={{ color: '#57E3B5' }}>من هنا.</span>
           </h2>
-          <p style={{ color: '#AEBDB8', marginTop: 10 }}>من غير اشتراك شهري. بتدفع لما تبيع.</p>
+          <p style={{ color: '#AEBDB8', fontSize: 17, maxWidth: 400 }}>
+            أنشئ متجرك، أضف منتجاتك ومخزونك، استقبل الدفع بأمان، وتابع الشحنات من لوحة واحدة.
+          </p>
         </div>
-        <p style={{ color: '#AEBDB8', fontSize: 14 }}>متجر · منتجات · دفع · شحن</p>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, color: '#AEBDB8', fontSize: 14 }}>
+          <span>متجر</span>
+          <span>·</span>
+          <span>منتجات</span>
+          <span>·</span>
+          <span>دفع آمن</span>
+          <span>·</span>
+          <span>شحن وتتبع</span>
+        </div>
       </div>
 
-      <main style={{ flex: '1 1 420px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px' }}>
-        <div style={{ width: '100%', maxWidth: 440, display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <main style={{ flex: '1 1 420px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 20px' }}>
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 460,
+            background: '#FFFFFF',
+            border: '1px solid #E4E9E7',
+            borderRadius: 28,
+            padding: 36,
+            boxShadow: '0 18px 40px -28px rgba(10, 16, 15, 0.28)'
+          }}
+        >
           {step === 'form' ? (
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <h1 style={{ fontSize: 32 }}>{mode === 'signup' ? 'إنشاء حساب تاجر' : 'تسجيل الدخول'}</h1>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <h1 style={{ fontSize: 30 }}>{mode === 'signup' ? 'إنشاء حساب تاجر' : 'تسجيل الدخول'}</h1>
+                <p style={{ color: '#5B6964', fontSize: 14 }}>
+                  {mode === 'signup' ? 'ابدأ متجرك في دقيقتين بدون أي التزام شهري.' : 'أهلًا بعودتك إلى لوحة تحكم متجرك.'}
+                </p>
+              </div>
 
-              <div style={{ display: 'flex', gap: 10 }}>
-                <Button
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 6,
+                  padding: 5,
+                  background: '#F6F7F7',
+                  borderRadius: 99,
+                  border: '1px solid #E4E9E7'
+                }}
+              >
+                <button
                   type="button"
-                  variant={mode === 'signup' ? 'dark' : 'outline'}
-                  onClick={() => { setMode('signup'); setEmail(''); setPassword(''); setError(null); }}
-                >
-                  حساب جديد
-                </Button>
-                <Button
-                  type="button"
-                  variant={mode === 'login' ? 'dark' : 'outline'}
                   onClick={() => { setMode('login'); setError(null); }}
+                  style={{
+                    minHeight: 42,
+                    borderRadius: 99,
+                    border: 'none',
+                    cursor: 'pointer',
+                    font: "500 15px 'Readex Pro', sans-serif",
+                    background: mode === 'login' ? '#0A100F' : 'transparent',
+                    color: mode === 'login' ? '#FFFFFF' : '#5B6964'
+                  }}
                 >
                   دخول
-                </Button>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setMode('signup'); setEmail(''); setPassword(''); setError(null); }}
+                  style={{
+                    minHeight: 42,
+                    borderRadius: 99,
+                    border: 'none',
+                    cursor: 'pointer',
+                    font: "500 15px 'Readex Pro', sans-serif",
+                    background: mode === 'signup' ? '#0A100F' : 'transparent',
+                    color: mode === 'signup' ? '#FFFFFF' : '#5B6964'
+                  }}
+                >
+                  حساب جديد
+                </button>
               </div>
 
               {mode === 'signup' && (
@@ -122,34 +188,68 @@ export function LoginPage() {
               <Field label="البريد الإلكتروني" type="email" ltr value={email} onChange={(e) => setEmail(e.target.value)} required />
               <Field label="كلمة السر (8 خانات على الأقل)" type="password" ltr value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
 
-              {error && <p role="alert" style={{ color: '#8C2317' }}>{error}</p>}
-              {info && <p style={{ color: '#0A5A43' }}>{info}</p>}
+              {error && <div className="st-alert st-alert-danger" role="alert">{error}</div>}
+              {info && <div className="st-alert st-alert-success">{info}</div>}
 
-              <Button type="submit" variant="dark" disabled={busy}>
-                {busy ? 'جاري المعالجة...' : mode === 'signup' ? 'إنشاء الحساب' : 'دخول'}
+              <Button type="submit" variant="dark" fullWidth disabled={busy}>
+                {busy ? 'جاري المعالجة...' : mode === 'signup' ? 'إنشاء الحساب' : 'دخول للوحة التاجر'}
               </Button>
 
               {mode === 'login' && (
-                <div style={{ fontSize: 13, color: '#5B6964', background: '#FFFFFF', border: '1px solid #E4E9E7', padding: 14, borderRadius: 16 }}>
-                  <strong>حسابات تجريبية جاهزة:</strong><br />
-                  <span className="ltr">mina@baytelqotn.test / Storology123!</span> (بيت القطن)<br />
-                  <span className="ltr">demo@storology.test / Storology123!</span> (متجر ديمو)
+                <div style={{ borderTop: '1px solid #E4E9E7', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <span style={{ fontSize: 13, color: '#5B6964', fontWeight: 500 }}>دخول سريع بحساب تجريبي:</span>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => { setEmail('mina@baytelqotn.test'); setPassword('Storology123!'); setError(null); }}
+                      style={{
+                        flex: 1,
+                        padding: '10px 14px',
+                        borderRadius: 14,
+                        border: '1px solid #D5DDDA',
+                        background: '#FAFBFB',
+                        color: '#0B1210',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      بيت القطن
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setEmail('demo@storology.test'); setPassword('Storology123!'); setError(null); }}
+                      style={{
+                        flex: 1,
+                        padding: '10px 14px',
+                        borderRadius: 14,
+                        border: '1px solid #D5DDDA',
+                        background: '#FAFBFB',
+                        color: '#0B1210',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      متجر ديمو
+                    </button>
+                  </div>
                 </div>
               )}
             </form>
           ) : (
             <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <h1 style={{ fontSize: 32 }}>أكّد بريدك</h1>
-              <p style={{ color: '#5B6964' }}>بعتنا كود من 6 أرقام إلى <strong className="ltr">{email}</strong>.</p>
+              <h1 style={{ fontSize: 30 }}>أكّد بريدك</h1>
+              <p style={{ color: '#5B6964', fontSize: 15 }}>بعتنا كود من 6 أرقام إلى <strong className="ltr">{email}</strong>.</p>
               <Field label="كود التأكيد" ltr value={code} onChange={(e) => setCode(e.target.value)} pattern="[0-9]{6}" maxLength={6} required placeholder="123456" />
-              {error && <p role="alert" style={{ color: '#8C2317' }}>{error}</p>}
-              {info && <p style={{ color: '#0A5A43' }}>{info}</p>}
-              <Button type="submit" variant="dark" disabled={busy}>
+              {error && <div className="st-alert st-alert-danger" role="alert">{error}</div>}
+              {info && <div className="st-alert st-alert-success">{info}</div>}
+              <Button type="submit" variant="dark" fullWidth disabled={busy}>
                 {busy ? 'جاري التحقق...' : 'تأكيد'}
               </Button>
               <div style={{ display: 'flex', gap: 10 }}>
-                <Button type="button" variant="outline" onClick={handleResend}>إعادة إرسال الكود</Button>
-                <Button type="button" variant="outline" onClick={() => setStep('form')}>رجوع</Button>
+                <Button type="button" variant="outline" style={{ flex: 1 }} onClick={handleResend}>إعادة إرسال الكود</Button>
+                <Button type="button" variant="outline" style={{ flex: 1 }} onClick={() => setStep('form')}>رجوع</Button>
               </div>
             </form>
           )}

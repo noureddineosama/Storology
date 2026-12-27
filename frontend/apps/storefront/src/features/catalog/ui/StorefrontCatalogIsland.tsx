@@ -63,7 +63,7 @@ export function StorefrontCatalogIsland({ storeId, slug, products }: Props) {
     <div id="catalog" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <h2 style={{ fontSize: 30 }}>كل المنتجات</h2>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+      <div className="st-row">
         <div className="st-field">
           <label htmlFor="sf-q" className="st-label">ابحث في المتجر</label>
           <input
