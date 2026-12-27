@@ -752,6 +752,23 @@ b {
   font-weight: 600;
 }
 
+/* Settings summary field tiles */
+.st-settings-field-tile {
+  background: #F5FBF8;
+  border: 1.5px solid #B7E4D1;
+  border-radius: 16px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.st-settings-field-tile:hover {
+  background: #E8F8F0;
+  border-color: #0B6B4F;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -10px rgba(11, 107, 79, 0.32);
+}
+
 /* Desktop 1280px+ single-screen fit when height allows (>= 820px) */
 @media (min-width: 1280px) and (min-height: 820px) {
   .st-merchant-shell:has(.st-cockpit) {

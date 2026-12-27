@@ -26,13 +26,6 @@ const cardStyle: React.CSSProperties = {
   border: '1px solid #E3E9E6'
 };
 
-const fieldFrameStyle: React.CSSProperties = {
-  background: '#F5FBF8',
-  border: '1.5px solid #B7E4D1',
-  borderRadius: 16,
-  padding: '12px 16px'
-};
-
 const inputStyle: React.CSSProperties = {
   fontFamily: 'inherit',
   fontSize: 14,
@@ -521,23 +514,23 @@ export function SettingsPage() {
                     </button>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('identity'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>اسم المتجر</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{name || '—'}</div>
                     </div>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('identity'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>رابط المتجر</div>
                       <div dir="ltr" style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500, textAlign: 'right' }}>{slug || '—'}</div>
                     </div>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('identity'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>نوع النشاط</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{category || '—'}</div>
                     </div>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('identity'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>الشعار النصي</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{tagline || '—'}</div>
                     </div>
-                    <div style={{ ...fieldFrameStyle, gridColumn: '1 / -1' }}>
+                    <div className="st-settings-field-tile" style={{ gridColumn: '1 / -1' }} onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('identity'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>وصف المتجر</div>
                       <div style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65 }}>{description || '—'}</div>
                     </div>
@@ -572,19 +565,19 @@ export function SettingsPage() {
                     </button>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('contact'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>صاحب المتجر</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{ownerName || '—'}</div>
                     </div>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('contact'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>البريد الإلكتروني</div>
                       <div dir="ltr" style={{ marginTop: 6, fontSize: 15, fontWeight: 500, textAlign: 'right', wordBreak: 'break-all' }}>{contactEmail || '—'}</div>
                     </div>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('contact'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>رقم التواصل</div>
                       <div dir="ltr" style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500, textAlign: 'right' }}>{contactPhone || '—'}</div>
                     </div>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('contact'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>واتساب</div>
                       <div dir="ltr" style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500, textAlign: 'right' }}>{whatsApp || '—'}</div>
                     </div>
@@ -619,25 +612,25 @@ export function SettingsPage() {
                     </button>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>العملة</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>الجنيه المصري</div>
                     </div>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>سعر الشحن</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 600, color: '#0B6B4F' }}>
                         {formatEgp(Math.round(Number(shippingEgp || 0) * 100))}
                       </div>
                     </div>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>مدة التوصيل</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{deliveryEta || '—'}</div>
                     </div>
-                    <div style={fieldFrameStyle}>
+                    <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>الاسترجاع</div>
                       <div style={{ marginTop: 6, fontSize: 15, fontWeight: 500 }}>{returnPolicy || '—'}</div>
                     </div>
-                    <div style={{ ...fieldFrameStyle, gridColumn: '1 / -1' }}>
+                    <div className="st-settings-field-tile" style={{ gridColumn: '1 / -1' }} onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>سياسة الخصوصية</div>
                       <div style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65 }}>{privacyPolicy || '—'}</div>
                     </div>
