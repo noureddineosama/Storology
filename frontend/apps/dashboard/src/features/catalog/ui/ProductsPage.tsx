@@ -145,7 +145,7 @@ export function ProductsPage() {
               cursor: 'pointer'
             }}
           >
-            التالي: وسائل الدفع ←
+            وسائل الدفع ←
           </button>
         </div>
       </header>
