@@ -36,7 +36,8 @@ export function DashboardPage() {
     ).length;
     const pendingCount = orders.filter((o) => o.orderStatus === 'PendingPayment').length;
     const cancelledCount = orders.filter((o) => o.orderStatus === 'Cancelled').length;
-    const paymentSuccessRate = orders.length > 0 ? Math.round((paidCount / orders.length) * 100) : 0;
+    const finalizedCount = paidCount + cancelledCount;
+    const paymentSuccessRate = finalizedCount > 0 ? Math.round((paidCount / finalizedCount) * 100) : 0;
 
     const today = new Date();
     const days = Array.from({ length: 7 }, (_, idx) => {
@@ -220,7 +221,7 @@ export function DashboardPage() {
                   key={p.day.key}
                   cx={p.x}
                   cy={p.y}
-                  r={hoveredDay === p.idx ? 5 : p.day.salesPiasters > 0 ? 3.5 : 0}
+                  r={hoveredDay === p.idx ? 4.5 : 0}
                   fill="#57E3B5"
                 />
               ))}
@@ -320,12 +321,29 @@ export function DashboardPage() {
         <section className="st-cockpit-card" style={{ justifyContent: 'space-between' }}>
           <h2 style={{ fontSize: 17, fontWeight: 600 }}>توزيع الطلبات</h2>
 
-          {/* Segmented Progress Strip */}
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${TICK_COUNT}, 1fr)`, gap: 4 }}>
-            {analytics.tickColors.map((color, i) => (
-              <span key={i} style={{ height: 10, borderRadius: 4, background: color, display: 'block' }} />
-            ))}
-          </div>
+          {/* Order Distribution Bar: proportional rounded segments when populated, ticks when empty */}
+          {analytics.completedCount + analytics.inProgressCount + analytics.pendingCount + analytics.cancelledCount > 0 ? (
+            <div style={{ display: 'flex', gap: 6, height: 10, width: '100%' }}>
+              {analytics.completedCount > 0 && (
+                <span style={{ flex: analytics.completedCount, borderRadius: 99, background: '#2EC896', display: 'block' }} />
+              )}
+              {analytics.inProgressCount > 0 && (
+                <span style={{ flex: analytics.inProgressCount, borderRadius: 99, background: '#3B82F6', display: 'block' }} />
+              )}
+              {analytics.pendingCount > 0 && (
+                <span style={{ flex: analytics.pendingCount, borderRadius: 99, background: '#D99B00', display: 'block' }} />
+              )}
+              {analytics.cancelledCount > 0 && (
+                <span style={{ flex: analytics.cancelledCount, borderRadius: 99, background: '#C9362C', display: 'block' }} />
+              )}
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${TICK_COUNT}, 1fr)`, gap: 4 }}>
+              {analytics.tickColors.map((color, i) => (
+                <span key={i} style={{ height: 10, borderRadius: 4, background: color, display: 'block' }} />
+              ))}
+            </div>
+          )}
 
           {/* 2x2 Status Tiles */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, flex: 1 }}>
@@ -400,7 +418,7 @@ export function DashboardPage() {
                 <strong>{analytics.paymentSuccessRate}%</strong>
               </div>
               <div style={{ height: 8, borderRadius: 99, background: '#EDF0EF', overflow: 'hidden' }}>
-                <div style={{ width: `${analytics.paymentSuccessRate}%`, height: '100%', background: '#0A100F', borderRadius: 99 }} />
+                <div style={{ width: `${analytics.paymentSuccessRate}%`, height: '100%', background: '#0B6B53', borderRadius: 99 }} />
               </div>
             </div>
           </div>
@@ -491,33 +509,46 @@ export function DashboardPage() {
               <span style={{ fontSize: 12 }}>ستظهر الطلبات الجديدة هنا تلقائيًا فور إتمامها من المتجر.</span>
             </div>
           ) : (
-            <div>
-              {filtered.map((o) => {
-                const ps = paymentStatusLabel(o.paymentStatus);
-                const ss = o.shipmentStatus ? shipmentStatusLabel(o.shipmentStatus) : null;
-                return (
-                  <div
-                    key={o.orderId}
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: '1.1fr 1.3fr 1fr 1fr 1fr',
-                      alignItems: 'center',
-                      padding: '10px 16px',
-                      borderBottom: '1px solid #E4E9E7',
-                      fontSize: 14
-                    }}
-                  >
-                    <Link to={`/orders/${o.orderId}`} className="ltr" style={{ fontWeight: 600 }}>
-                      {o.orderNumber}
-                    </Link>
-                    <span>{o.customerName}</span>
-                    <strong>{formatEgp(o.totalPiasters)}</strong>
-                    <span><StatusBadge label={ps.label} variant={ps.variant} /></span>
-                    <span>{ss ? <StatusBadge label={ss.label} variant={ss.variant} /> : <span style={{ color: '#5B6964' }}>—</span>}</span>
-                  </div>
-                );
-              })}
-            </div>
+            <>
+              <div>
+                {filtered.slice(0, 6).map((o) => {
+                  const ps = paymentStatusLabel(o.paymentStatus);
+                  const ss = o.shipmentStatus ? shipmentStatusLabel(o.shipmentStatus) : null;
+                  return (
+                    <div
+                      key={o.orderId}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1.1fr 1.3fr 1fr 1fr 1fr',
+                        alignItems: 'center',
+                        padding: '10px 16px',
+                        borderBottom: '1px solid #EEF1F0',
+                        fontSize: 13
+                      }}
+                    >
+                      <Link to={`/orders/${o.orderId}`} className="ltr" style={{ fontWeight: 600 }}>
+                        {o.orderNumber}
+                      </Link>
+                      <span>{o.customerName}</span>
+                      <strong>{formatEgp(o.totalPiasters)}</strong>
+                      <span><StatusBadge label={ps.label} variant={ps.variant} /></span>
+                      <span>
+                        {ss ? (
+                          <StatusBadge label={ss.label} variant={ss.variant} />
+                        ) : o.orderStatus === 'Cancelled' ? (
+                          <StatusBadge label="ملغي" variant="danger" />
+                        ) : (
+                          <span style={{ color: '#5B6964' }}>—</span>
+                        )}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-start', padding: '10px 16px 2px', fontSize: 12, color: '#7D8B86' }}>
+                عرض أحدث {Math.min(6, filtered.length)} من {filtered.length} طلب
+              </div>
+            </>
           )}
         </div>
       </section>

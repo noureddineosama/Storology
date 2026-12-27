@@ -102,6 +102,181 @@ public sealed class DemoDataSeeder(
             },
             now,
             ct);
+
+        // Seed realistic orders/shipments/wallet history for بيت القطن (idempotent: only when store has 0 orders)
+        await SeedBaytElqotnDemoOrdersAsync(now, ct);
+    }
+
+    private sealed record SeedOrderSpec(
+        string OrderNumber,
+        string CustomerName,
+        string Phone,
+        string Governorate,
+        string Area,
+        int DaysAgo,
+        int HoursOffset,
+        long SubtotalPiasters,
+        string Kind); // "Completed", "InTransit", "Pending", "Cancelled"
+
+    private async Task SeedBaytElqotnDemoOrdersAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        var store = await db.Stores.FirstOrDefaultAsync(s => s.Slug == "bayt-elqotn", ct);
+        if (store is null)
+        {
+            return;
+        }
+
+        if (await db.Orders.AnyAsync(o => o.StoreId == store.Id, ct))
+        {
+            return;
+        }
+
+        var wallet = await db.StoreWallets.FirstOrDefaultAsync(w => w.StoreId == store.Id, ct);
+        var product = await db.Products.Include(p => p.Variants)
+            .Where(p => p.StoreId == store.Id)
+            .OrderBy(p => p.Slug)
+            .FirstOrDefaultAsync(ct);
+
+        if (wallet is null || product is null || product.Variants.Count == 0)
+        {
+            return;
+        }
+
+        var variant = product.Variants.First();
+        const long shippingFee = 6_000;
+
+        // Exact 18 orders: 9 Completed + 4 InTransit (13 Paid = 7,480 EGP total, 5,330 EGP last 7 days) + 3 Pending + 2 Cancelled
+        // 1% commission = 74.80 EGP -> Wallet balance = 100.00 - 74.80 = 25.20 EGP
+        var specs = new SeedOrderSpec[]
+        {
+            // Older than 7 days (4 Completed = 2,150 EGP)
+            new("ST-1001", "أحمد محمود", "01011110001", "القاهرة", "مدينة نصر", 11, 2, 62_000, "Completed"),
+            new("ST-1002", "سارة علي", "01011110002", "الجيزة", "الدقي", 10, 3, 35_000, "Completed"),
+            new("ST-1003", "يوسف حسن", "01011110003", "الإسكندرية", "سموحة", 9, 4, 59_000, "Completed"),
+            new("ST-1004", "مريم طارق", "01011110004", "القاهرة", "المعادي", 8, 2, 35_000, "Completed"),
+
+            // Last 7 days (5 Completed + 4 InTransit = 5,330 EGP)
+            new("ST-1005", "عمر خالد", "01011110005", "القاهرة", "مصر الجديدة", 6, 5, 35_000, "Completed"),
+            new("ST-1006", "نور الدين", "01011110006", "الجيزة", "الشيخ زايد", 5, 4, 62_000, "Completed"),
+            new("ST-1007", "هبة سامي", "01011110007", "القاهرة", "التجمع الخامس", 4, 6, 35_000, "Completed"),
+            new("ST-1008", "كريم فؤاد", "01011110008", "الإسكندرية", "سيدي جابر", 3, 5, 110_000, "Completed"),
+            new("ST-1009", "دينا شريف", "01011110009", "القاهرة", "الزمالك", 2, 7, 42_000, "Completed"),
+            new("ST-1012", "علياء حسن", "01011110012", "الجيزة", "المهندسين", 2, 3, 62_000, "Cancelled"),
+            new("ST-1010", "طارق نبيل", "01011110010", "القاهرة", "شبرا", 1, 6, 35_000, "InTransit"),
+            new("ST-1011", "ياسمين عادل", "01011110011", "المنصورة", "حي الجامعة", 1, 2, 35_000, "InTransit"),
+
+            // Today (6 latest orders shown at the top of Recent Orders)
+            new("ST-1013", "ريم وائل", "01011110013", "القاهرة", "المعادي", 0, 6, 35_000, "Cancelled"),
+            new("ST-1014", "مصطفى جمال", "01011110014", "الجيزة", "أكتوبر", 0, 5, 90_000, "InTransit"),
+            new("ST-1015", "ندى إبراهيم", "01011110015", "القاهرة", "مصر الجديدة", 0, 4, 35_000, "InTransit"),
+            new("ST-1016", "خالد يسري", "01011110016", "الإسكندرية", "محطة الرمل", 0, 3, 70_000, "Pending"),
+            new("ST-1017", "سلمى حاتم", "01011110017", "القاهرة", "التجمع الأول", 0, 2, 45_000, "Pending"),
+            new("ST-1018", "حسام رضا", "01011110018", "الجيزة", "الهرم", 0, 1, 35_000, "Pending")
+        };
+
+        var idx = 1;
+        foreach (var spec in specs)
+        {
+            var createdAt = now.AddDays(-spec.DaysAgo).AddHours(-spec.HoursOffset);
+
+            var customer = Customer.Create(
+                store.Id,
+                spec.CustomerName,
+                spec.Phone,
+                null,
+                null,
+                createdAt);
+            db.Customers.Add(customer);
+
+            var item = OrderItem.Create(
+                store.Id,
+                product.Id,
+                variant.Id,
+                product.Name,
+                variant.DisplayLabel,
+                variant.Sku,
+                spec.SubtotalPiasters,
+                1,
+                variant.WeightGrams).Value;
+
+            var address = new Domain.ValueObjects.ShippingAddress(
+                spec.Governorate,
+                spec.Area,
+                "شارع النيل الرئيسي",
+                "12",
+                "3",
+                "7",
+                null);
+
+            var order = Order.Create(
+                store.Id,
+                spec.OrderNumber,
+                customer.Id,
+                [item],
+                shippingFee,
+                address,
+                createdAt).Value;
+
+            var attempt = PaymentAttempt.Create(
+                store.Id,
+                order.Id,
+                "FakePaymentGateway",
+                order.TotalPiasters,
+                order.Currency,
+                createdAt);
+
+            if (spec.Kind is "Completed" or "InTransit")
+            {
+                var paidAt = createdAt.AddMinutes(3);
+                attempt.MarkSucceeded($"FAKE-TX-{spec.OrderNumber}", paidAt);
+                order.ApplyVerifiedPayment(attempt.Id, stockSecured: true, paidAt);
+
+                var commissionEntry = wallet.DebitOrderCommission(order.Id, order.OrderNumber, order.TotalPiasters, paidAt);
+                db.WalletEntries.Add(commissionEntry);
+
+                var shipment = Shipment.Create(
+                    store.Id,
+                    order.Id,
+                    $"TRK-DEMO-{1000 + idx}",
+                    "شحن ستورولوجي السريع",
+                    paidAt.AddMinutes(10));
+
+                shipment.TransitionTo(ShipmentStatus.PickedUp, paidAt.AddHours(1));
+                order.MarkShipped(paidAt.AddHours(1));
+                shipment.TransitionTo(ShipmentStatus.InTransit, paidAt.AddHours(2));
+
+                if (spec.Kind == "Completed")
+                {
+                    shipment.TransitionTo(ShipmentStatus.OutForDelivery, paidAt.AddHours(12));
+                    shipment.TransitionTo(ShipmentStatus.Delivered, paidAt.AddHours(18));
+                    order.MarkCompleted(paidAt.AddHours(18));
+                }
+
+                shipment.PopDomainEvents();
+                db.Shipments.Add(shipment);
+            }
+            else if (spec.Kind == "Cancelled")
+            {
+                var failedAt = createdAt.AddMinutes(4);
+                attempt.MarkFailed($"FAKE-FAIL-{spec.OrderNumber}", "تم رفض البطاقة", failedAt);
+                order.MarkPaymentFailed(failedAt);
+                order.CancelExpired(failedAt.AddMinutes(10));
+            }
+
+            order.PopDomainEvents();
+            attempt.PopDomainEvents();
+            db.Orders.Add(order);
+            db.PaymentAttempts.Add(attempt);
+            idx++;
+        }
+
+        await db.SaveChangesAsync(ct);
+
+        // Advance order_number_seq past ST-1018 so future real checkouts never collide
+        await db.Database.ExecuteSqlRawAsync(
+            "CREATE SEQUENCE IF NOT EXISTS order_number_seq START WITH 1001; " +
+            "SELECT setval('order_number_seq', GREATEST(1018, (SELECT last_value FROM order_number_seq)), true);",
+            ct);
     }
 
     private async Task SeedMerchantAndStoreAsync(
