@@ -15,6 +15,29 @@ const DAY_NAMES_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', '�
 const WEEK_ORDER_SAT_TO_FRI = [6, 0, 1, 2, 3, 4, 5];
 const TICK_COUNT = 34;
 
+/** Smooth monotone cubic Bézier curve through (x, y) points without overshoot */
+function buildSmoothCurvePath(pts: Array<{ x: number; y: number }>): string {
+  if (pts.length === 0) return '';
+  if (pts.length === 1) return `M ${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)}`;
+
+  let d = `M ${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+
+    // Catmull-Rom tension = 0.22 with Y clamped to avoid dipping below baseline or overshooting peaks
+    const cp1x = p1.x + (p2.x - p0.x) * 0.2;
+    const cp1y = Math.min(96, Math.max(12, p1.y + (p2.y - p0.y) * 0.2));
+    const cp2x = p2.x - (p3.x - p1.x) * 0.2;
+    const cp2y = Math.min(96, Math.max(12, p2.y - (p3.y - p1.y) * 0.2));
+
+    d += ` C ${cp1x.toFixed(2)},${cp1y.toFixed(2)} ${cp2x.toFixed(2)},${cp2y.toFixed(2)} ${p2.x.toFixed(2)},${p2.y.toFixed(2)}`;
+  }
+  return d;
+}
+
 export function DashboardPage() {
   const [filter, setFilter] = useState<string>('ALL');
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
@@ -48,9 +71,8 @@ export function DashboardPage() {
       d.setDate(today.getDate() - (6 - idx));
       const key = d.toISOString().slice(0, 10);
       const dayOrders = orders.filter((o) => o.createdAtUtc.slice(0, 10) === key);
-      const salesPiasters = dayOrders
-        .filter((o) => o.paymentStatus === 'Paid')
-        .reduce((s, o) => s + o.totalPiasters, 0);
+      const paidDayOrders = dayOrders.filter((o) => o.paymentStatus === 'Paid');
+      const salesPiasters = paidDayOrders.reduce((s, o) => s + o.totalPiasters, 0);
       return {
         key,
         dow: d.getDay(),
@@ -58,7 +80,8 @@ export function DashboardPage() {
         label: DAY_NAMES_AR[d.getDay()],
         dateShort: `${d.getDate()}/${d.getMonth() + 1}`,
         salesPiasters,
-        orderCount: dayOrders.length
+        orderCount: dayOrders.length,
+        paidOrderCount: paidDayOrders.length
       };
     });
 
@@ -121,18 +144,18 @@ export function DashboardPage() {
   const inStockPct = totalProducts > 0 ? Math.round((inStockProducts / totalProducts) * 100) : 0;
   const outStockPct = totalProducts > 0 ? 100 - inStockPct : 0;
 
-  // Build SVG polyline points for the 7-day sales chart (viewBox 700 x 104)
+  // Build smooth SVG cubic Bézier curve for the 7-day sales chart (viewBox 700 x 104)
   // RTL order: idx 0 (Saturday) is rightmost at x=650, idx 6 (Friday) is leftmost at x=50
   const chartPoints = analytics.days.map((day, idx) => {
     const x = 650 - idx * 100;
     const ratio = day.salesPiasters > 0 ? day.salesPiasters / analytics.maxSales : 0;
-    const y = 96 - ratio * 76;
+    const y = 94 - ratio * 74;
     return { x, y, day, idx };
   });
-  const polylineStr = chartPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-  const areaStr = `M ${chartPoints[0].x.toFixed(1)},98 ` +
-    chartPoints.map((p) => `L ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') +
-    ` L ${chartPoints[chartPoints.length - 1].x.toFixed(1)},98 Z`;
+  const curveStr = buildSmoothCurvePath(chartPoints);
+  const areaStr =
+    `${curveStr} L ${chartPoints[chartPoints.length - 1].x.toFixed(2)},102 L ${chartPoints[0].x.toFixed(2)},102 Z`;
+  const activePoint = hoveredDay !== null ? chartPoints[hoveredDay] : null;
 
   return (
     <div className="st-cockpit">
@@ -203,36 +226,130 @@ export function DashboardPage() {
             </div>
           </div>
 
-          {/* 7-Day Line Chart + Weekday Axis */}
+          {/* 7-Day Smooth Curved Chart + Interactive Hover Points + Weekday Axis */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
-            <svg viewBox="0 0 700 104" preserveAspectRatio="none" style={{ width: '100%', height: 76, overflow: 'visible' }}>
-              <defs>
-                <linearGradient id="stSalesArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#57E3B5" stopOpacity="0.24" />
-                  <stop offset="100%" stopColor="#57E3B5" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <line x1="20" y1="24" x2="680" y2="24" stroke="#182420" strokeWidth="1" />
-              <line x1="20" y1="60" x2="680" y2="60" stroke="#182420" strokeWidth="1" />
-              <path d={areaStr} fill="url(#stSalesArea)" />
-              <polyline
-                fill="none"
-                stroke="#57E3B5"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={polylineStr}
-              />
-              {chartPoints.map((p) => (
-                <circle
-                  key={p.day.key}
-                  cx={p.x}
-                  cy={p.y}
-                  r={hoveredDay === p.idx ? 4.5 : 0}
-                  fill="#57E3B5"
+            <div style={{ position: 'relative', width: '100%', height: 92 }}>
+              <svg
+                viewBox="0 0 700 104"
+                preserveAspectRatio="none"
+                shapeRendering="geometricPrecision"
+                style={{ width: '100%', height: '100%', display: 'block', overflow: 'visible' }}
+              >
+                <defs>
+                  <linearGradient id="stSalesArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#57E3B5" stopOpacity="0.28" />
+                    <stop offset="85%" stopColor="#57E3B5" stopOpacity="0.03" />
+                    <stop offset="100%" stopColor="#57E3B5" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <line x1="16" y1="22" x2="684" y2="22" stroke="#182420" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <line x1="16" y1="58" x2="684" y2="58" stroke="#182420" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <line x1="16" y1="94" x2="684" y2="94" stroke="#182420" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <path d={areaStr} fill="url(#stSalesArea)" />
+                <path
+                  d={curveStr}
+                  fill="none"
+                  stroke="#57E3B5"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
                 />
-              ))}
-            </svg>
+              </svg>
+
+              {/* Crisp HTML overlay for hover hit zones, circular points, guide line & tooltip */}
+              <div
+                onMouseLeave={() => setHoveredDay(null)}
+                style={{ position: 'absolute', inset: 0 }}
+              >
+                {/* Vertical guide line on hover */}
+                {activePoint && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: `${(activePoint.x / 700) * 100}%`,
+                      top: `${(activePoint.y / 104) * 100}%`,
+                      bottom: 4,
+                      width: 1,
+                      borderLeft: '1px dashed rgba(87, 227, 181, 0.45)',
+                      pointerEvents: 'none',
+                      transform: 'translateX(-0.5px)'
+                    }}
+                  />
+                )}
+
+                {/* Crisp circular data points */}
+                {chartPoints.map((p) => {
+                  const isActive = hoveredDay === p.idx;
+                  return (
+                    <div
+                      key={p.day.key}
+                      onMouseEnter={() => setHoveredDay(p.idx)}
+                      style={{
+                        position: 'absolute',
+                        left: `${(p.x / 700) * 100}%`,
+                        top: 0,
+                        bottom: 0,
+                        width: `${100 / 7}%`,
+                        transform: 'translateX(-50%)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <span
+                        style={{
+                          position: 'absolute',
+                          left: '50%',
+                          top: `${(p.y / 104) * 100}%`,
+                          width: isActive ? 12 : 7,
+                          height: isActive ? 12 : 7,
+                          borderRadius: '50%',
+                          background: isActive ? '#57E3B5' : '#0A100F',
+                          border: `2px solid ${isActive ? '#0A100F' : '#57E3B5'}`,
+                          boxShadow: isActive ? '0 0 0 4px rgba(87, 227, 181, 0.25)' : 'none',
+                          transform: 'translate(-50%, -50%)',
+                          transition: 'all 140ms ease',
+                          pointerEvents: 'none'
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+
+                {/* Floating tooltip above active point */}
+                {activePoint && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: `${Math.min(88, Math.max(12, (activePoint.x / 700) * 100))}%`,
+                      top: `${Math.max(4, (activePoint.y / 104) * 100 - 12)}%`,
+                      transform: 'translate(-50%, -100%)',
+                      background: '#13201C',
+                      border: '1px solid #2A433B',
+                      borderRadius: 12,
+                      padding: '6px 12px',
+                      boxShadow: '0 8px 20px rgba(0,0,0,0.45)',
+                      pointerEvents: 'none',
+                      whiteSpace: 'nowrap',
+                      zIndex: 5,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      fontSize: 12
+                    }}
+                  >
+                    <span style={{ color: '#9AB0A8', fontWeight: 500 }}>
+                      {activePoint.day.label} {activePoint.day.dateShort}
+                    </span>
+                    <strong style={{ color: '#57E3B5', fontFamily: "'Readex Pro', sans-serif", fontSize: 13 }}>
+                      {formatEgp(activePoint.day.salesPiasters)}
+                    </strong>
+                    <span style={{ color: '#7D928B' }}>
+                      {activePoint.day.paidOrderCount} مدفوع
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
 
             <div dir="rtl" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', textAlign: 'center' }}>
               {analytics.days.map((day, idx) => {
