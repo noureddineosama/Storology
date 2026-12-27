@@ -406,8 +406,8 @@ a:hover { color: var(--st-link-hover); }
   transform: translateX(-2px);
 }
 .st-sidebar-link.active {
-  background: #FFFFFF;
-  color: var(--st-dark);
+  background: var(--st-mint);
+  color: var(--st-mint-ink);
   font-weight: 600;
   transform: none;
 }
@@ -440,61 +440,52 @@ a:hover { color: var(--st-link-hover); }
   gap: 18px;
 }
 
-/* Single-screen minimal executive dashboard cockpit on desktop */
+/* Single-screen executive dashboard layout matching exact reference bento */
 .st-cockpit {
   display: grid;
-  grid-template-rows: auto auto minmax(220px, 1.1fr) minmax(190px, 1fr);
+  grid-template-rows: minmax(255px, 1.15fr) minmax(220px, 1fr) minmax(175px, 0.85fr);
   gap: 16px;
-  height: calc(100vh - 56px);
+  height: calc(100vh - 48px);
   width: 100%;
   overflow: hidden;
 }
-.st-cockpit-kpis {
+.st-cockpit-top {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-/* Exact 50% + 25% + 25% horizontal analytics row */
-.st-cockpit-split {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 3.1fr) minmax(240px, 1fr);
   gap: 16px;
   min-height: 0;
-  align-items: stretch;
+}
+.st-cockpit-mid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  min-height: 0;
 }
 .st-cockpit-card {
   background: var(--st-surface);
   border: 1px solid var(--st-border);
   border-radius: 24px;
-  padding: 20px 22px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-height: 0;
   overflow: hidden;
-  box-shadow: 0 12px 28px -24px rgba(10, 16, 15, 0.2);
+  box-shadow: 0 12px 28px -24px rgba(10, 16, 15, 0.18);
 }
 .st-cockpit-table th,
 .st-cockpit-table td {
   padding: 11px 14px !important;
   font-size: 14px;
 }
-@media (max-width: 1150px) {
+@media (max-width: 1100px) {
   .st-cockpit {
     height: auto;
     overflow: visible;
     grid-template-rows: auto;
   }
-  .st-cockpit-split {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .st-cockpit-split > :first-child {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 720px) {
-  .st-cockpit-kpis,
-  .st-cockpit-split {
+  .st-cockpit-top,
+  .st-cockpit-mid {
     grid-template-columns: 1fr;
   }
 }
