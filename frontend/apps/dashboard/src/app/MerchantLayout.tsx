@@ -105,11 +105,17 @@ export function MerchantLayout() {
           <a
             href={STOREFRONT_BASE_URL}
             dir="ltr"
-            style={{ color: '#FFFFFF', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '1.375rem' }}
+            style={{
+              color: '#FFFFFF',
+              fontFamily: 'var(--font-heading)',
+              fontWeight: 700,
+              fontSize: collapsed && !mobileOpen ? '2rem' : '1.625rem',
+              lineHeight: 1.1
+            }}
             title="Storology"
           >
             {collapsed && !mobileOpen ? 'S' : 'Storology'}
-            <span style={{ color: '#57E3B5' }}>.</span>
+            <span style={{ color: '#6FE3B6' }}>.</span>
           </a>
         </div>
 
