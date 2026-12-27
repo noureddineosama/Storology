@@ -486,13 +486,13 @@ export function SettingsPage() {
             {storeMsg && <div className="st-alert st-alert-success">{storeMsg}</div>}
             {storeErr && !activeModal && <div className="st-alert st-alert-danger" role="alert">{storeErr}</div>}
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 20 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: 20 }}>
               {/* Main Summary Cards */}
-              <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {/* Card 1: Store Identity */}
-                <section style={cardStyle}>
+                <section style={{ ...cardStyle, flex: 1, padding: '24px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
                   <div style={rowStyle}>
-                    <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>هوية المتجر</h2>
+                    <h2 style={{ margin: 0, fontSize: 19, fontWeight: 600 }}>هوية المتجر</h2>
                     <button
                       type="button"
                       onClick={() => {
@@ -502,48 +502,48 @@ export function SettingsPage() {
                       }}
                       style={{
                         minHeight: 44,
-                        padding: '0 22px',
+                        padding: '0 24px',
                         borderRadius: 99,
                         border: 0,
                         background: '#E2F6ED',
                         color: '#0C0F0E',
                         fontFamily: 'inherit',
                         fontSize: 14,
-                        fontWeight: 500,
+                        fontWeight: 600,
                         cursor: 'pointer'
                       }}
                     >
                       تعديل
                     </button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginTop: 12 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '18px 24px' }}>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>اسم المتجر</div>
-                      <div style={{ marginTop: 4, fontSize: 14, fontWeight: 500 }}>{name || '—'}</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>اسم المتجر</div>
+                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{name || '—'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>رابط المتجر</div>
-                      <div dir="ltr" style={{ marginTop: 4, fontSize: 14, textAlign: 'right' }}>{slug || '—'}</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>رابط المتجر</div>
+                      <div dir="ltr" style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500, textAlign: 'right' }}>{slug || '—'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>نوع النشاط</div>
-                      <div style={{ marginTop: 4, fontSize: 14 }}>{category || '—'}</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>نوع النشاط</div>
+                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{category || '—'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>الشعار النصي</div>
-                      <div style={{ marginTop: 4, fontSize: 14 }}>{tagline || '—'}</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>الشعار النصي</div>
+                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{tagline || '—'}</div>
                     </div>
-                    <div style={{ gridColumn: '1 / -1' }}>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>وصف المتجر</div>
-                      <div style={{ marginTop: 4, fontSize: 14, lineHeight: 1.6 }}>{description || '—'}</div>
+                    <div style={{ gridColumn: '1 / -1', paddingTop: 10, borderTop: '1px solid #EEF2F1' }}>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>وصف المتجر</div>
+                      <div style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65 }}>{description || '—'}</div>
                     </div>
                   </div>
                 </section>
 
                 {/* Card 2: Contact & Address */}
-                <section style={cardStyle}>
+                <section style={{ ...cardStyle, flex: 1, padding: '24px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
                   <div style={rowStyle}>
-                    <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>التواصل والعنوان</h2>
+                    <h2 style={{ margin: 0, fontSize: 19, fontWeight: 600 }}>التواصل والعنوان</h2>
                     <button
                       type="button"
                       onClick={() => {
@@ -553,44 +553,44 @@ export function SettingsPage() {
                       }}
                       style={{
                         minHeight: 44,
-                        padding: '0 22px',
+                        padding: '0 24px',
                         borderRadius: 99,
                         border: 0,
                         background: '#E2F6ED',
                         color: '#0C0F0E',
                         fontFamily: 'inherit',
                         fontSize: 14,
-                        fontWeight: 500,
+                        fontWeight: 600,
                         cursor: 'pointer'
                       }}
                     >
                       تعديل
                     </button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginTop: 12 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '18px 24px' }}>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>صاحب المتجر</div>
-                      <div style={{ marginTop: 4, fontSize: 14, fontWeight: 500 }}>{ownerName || '—'}</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>صاحب المتجر</div>
+                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{ownerName || '—'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>البريد الإلكتروني</div>
-                      <div dir="ltr" style={{ marginTop: 4, fontSize: 14, textAlign: 'right', wordBreak: 'break-all' }}>{contactEmail || '—'}</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>البريد الإلكتروني</div>
+                      <div dir="ltr" style={{ marginTop: 6, fontSize: 15, fontWeight: 500, textAlign: 'right', wordBreak: 'break-all' }}>{contactEmail || '—'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>رقم التواصل</div>
-                      <div dir="ltr" style={{ marginTop: 4, fontSize: 14, textAlign: 'right' }}>{contactPhone || '—'}</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>رقم التواصل</div>
+                      <div dir="ltr" style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500, textAlign: 'right' }}>{contactPhone || '—'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>واتساب</div>
-                      <div dir="ltr" style={{ marginTop: 4, fontSize: 14, textAlign: 'right' }}>{whatsApp || '—'}</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>واتساب</div>
+                      <div dir="ltr" style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500, textAlign: 'right' }}>{whatsApp || '—'}</div>
                     </div>
                   </div>
                 </section>
 
                 {/* Card 3: Shipping & Policies */}
-                <section style={cardStyle}>
+                <section style={{ ...cardStyle, flex: 1, padding: '24px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
                   <div style={rowStyle}>
-                    <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>الشحن والسياسات</h2>
+                    <h2 style={{ margin: 0, fontSize: 19, fontWeight: 600 }}>الشحن والسياسات</h2>
                     <button
                       type="button"
                       onClick={() => {
@@ -600,42 +600,42 @@ export function SettingsPage() {
                       }}
                       style={{
                         minHeight: 44,
-                        padding: '0 22px',
+                        padding: '0 24px',
                         borderRadius: 99,
                         border: 0,
                         background: '#E2F6ED',
                         color: '#0C0F0E',
                         fontFamily: 'inherit',
                         fontSize: 14,
-                        fontWeight: 500,
+                        fontWeight: 600,
                         cursor: 'pointer'
                       }}
                     >
                       تعديل
                     </button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginTop: 12 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '18px 24px' }}>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>العملة</div>
-                      <div style={{ marginTop: 4, fontSize: 14 }}>الجنيه المصري</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>العملة</div>
+                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>الجنيه المصري</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>سعر الشحن</div>
-                      <div style={{ marginTop: 4, fontSize: 14, fontWeight: 500 }}>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>سعر الشحن</div>
+                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 600, color: '#0B6B4F' }}>
                         {formatEgp(Math.round(Number(shippingEgp || 0) * 100))}
                       </div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>مدة التوصيل</div>
-                      <div style={{ marginTop: 4, fontSize: 14 }}>{deliveryEta || '—'}</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>مدة التوصيل</div>
+                      <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{deliveryEta || '—'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>الاسترجاع</div>
-                      <div style={{ marginTop: 4, fontSize: 14 }}>{returnPolicy || '—'}</div>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>الاسترجاع</div>
+                      <div style={{ marginTop: 6, fontSize: 15, fontWeight: 500 }}>{returnPolicy || '—'}</div>
                     </div>
-                    <div style={{ gridColumn: '1 / -1' }}>
-                      <div style={{ fontSize: 13, color: '#56605D' }}>سياسة الخصوصية</div>
-                      <div style={{ marginTop: 4, fontSize: 14 }}>{privacyPolicy || '—'}</div>
+                    <div style={{ gridColumn: '1 / -1', paddingTop: 10, borderTop: '1px solid #EEF2F1' }}>
+                      <div style={{ fontSize: 13.5, color: '#56605D' }}>سياسة الخصوصية</div>
+                      <div style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65 }}>{privacyPolicy || '—'}</div>
                     </div>
                   </div>
                 </section>
