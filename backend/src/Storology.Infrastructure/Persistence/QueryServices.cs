@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
-using Storology.Application.Features.Catalog.Commands.CreateProduct;
+using Storology.Application.Common.Mappings;
 using Storology.Application.Features.Catalog.Dtos;
 using Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
 using Storology.Application.Features.Checkout.Dtos;
@@ -113,7 +113,7 @@ public sealed class MerchantCatalogQueryService(StorologyDbContext db) : IMercha
             .Include(x => x.Variants)
             .FirstOrDefaultAsync(x => x.StoreId == storeId && x.Id == productId && !x.IsDeleted, ct);
 
-        return p is null ? null : CreateProductHandler.ToDetailDto(p);
+        return p is null ? null : p.ToProductDetailDto();
     }
 }
 
@@ -179,7 +179,7 @@ public sealed class StorefrontQueryService(
                     })
                     .ToList();
 
-                return new StorefrontCatalogDto(MapStore(store), cards);
+                return new StorefrontCatalogDto(store.ToStorefrontStoreDto(), cards);
             },
             options: new HybridCacheEntryOptions { Expiration = TimeSpan.FromMinutes(2), LocalCacheExpiration = TimeSpan.FromSeconds(30) },
             tags: [$"store:{storeId.Value:N}"],
@@ -206,7 +206,7 @@ public sealed class StorefrontQueryService(
 
                 return product is null
                     ? null
-                    : new StorefrontProductPageDto(MapStore(store), CreateProductHandler.ToDetailDto(product));
+                    : new StorefrontProductPageDto(store.ToStorefrontStoreDto(), product.ToProductDetailDto());
             },
             options: new HybridCacheEntryOptions { Expiration = TimeSpan.FromMinutes(2), LocalCacheExpiration = TimeSpan.FromSeconds(30) },
             tags: [$"store:{store.Id:N}"],
@@ -275,11 +275,6 @@ public sealed class StorefrontQueryService(
             trackingToken,
             timeline.OrderBy(t => t.OccurredAtUtc).ToList());
     }
-
-    private static StorefrontStoreDto MapStore(Store s) => new(
-        s.Id, s.Name, s.Slug, s.Category, s.Tagline, s.Description, s.LogoUrl, s.CoverUrl,
-        s.ContactPhone, s.WhatsApp, s.Governorate, s.FlatShippingFeePiasters, s.Currency,
-        s.DeliveryEta, s.ReturnPolicy, s.PrivacyPolicy);
 }
 
 public sealed class MerchantOrdersQueryService(StorologyDbContext db) : IMerchantOrdersQueryService
@@ -506,7 +501,7 @@ public sealed class TrackingQueryService(StorologyDbContext db) : ITrackingQuery
                 s.EtaFromUtc,
                 s.EtaToUtc,
                 s.Events.OrderBy(e => e.OccurredAtUtc)
-                    .Select(e => new ShipmentEventDto(e.Status.ToString(), e.TitleAr, e.DescriptionAr, e.OccurredAtUtc))
+                    .Select(e => e.ToShipmentEventDto())
                     .ToList());
         }).ToList();
     }
@@ -589,7 +584,7 @@ public sealed class TrackingQueryService(StorologyDbContext db) : ITrackingQuery
             shipment.EtaFromUtc,
             shipment.EtaToUtc,
             shipment.Events.OrderByDescending(e => e.OccurredAtUtc)
-                .Select(e => new ShipmentEventDto(e.Status.ToString(), e.TitleAr, e.DescriptionAr, e.OccurredAtUtc))
+                .Select(e => e.ToShipmentEventDto())
                 .ToList(),
             order.Items.Select(i => new PublicTrackingItemDto(i.ProductNameSnapshot, i.VariantLabelSnapshot, i.Quantity, i.LineTotalPiasters)).ToList());
     }

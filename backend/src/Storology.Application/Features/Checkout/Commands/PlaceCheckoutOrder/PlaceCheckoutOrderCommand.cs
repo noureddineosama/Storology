@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using FluentValidation;
 using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Mappings;
 using Storology.Application.Features.Checkout.Dtos;
 using Storology.Common;
 using Storology.Domain.Entities;
@@ -204,15 +205,7 @@ public sealed class PlaceCheckoutOrderHandler(
             reservations.Add(StockReservation.Create(store.Id, order.Id, item.VariantId, item.Quantity, now, ReservationTtl));
         }
 
-        var response = new PlaceCheckoutOrderResult(
-            order.Id,
-            order.OrderNumber,
-            order.SubtotalPiasters,
-            order.ShippingFeePiasters,
-            order.TotalPiasters,
-            order.Currency,
-            order.Status.ToString(),
-            order.PaymentStatus.ToString());
+        var response = order.ToPlaceCheckoutOrderResult();
 
         idempotency.Add(IdempotencyRecord.Create(
             store.Id,

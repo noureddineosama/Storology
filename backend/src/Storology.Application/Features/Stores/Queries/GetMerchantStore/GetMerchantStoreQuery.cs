@@ -1,6 +1,6 @@
-using Storology.Application.Features.Stores.Commands.UpsertStore;
-using Storology.Application.Features.Stores.Dtos;
 using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Mappings;
+using Storology.Application.Features.Stores.Dtos;
 using Storology.Common;
 using Storology.Domain.ValueObjects;
 
@@ -15,7 +15,7 @@ public sealed class GetMerchantStoreHandler(IStoreRepository stores)
     public async Task<Result<StoreDto?>> Handle(GetMerchantStoreQuery query, CancellationToken ct)
     {
         var store = await stores.GetByMerchantIdAsync(query.MerchantId, ct);
-        return store is null ? (StoreDto?)null : UpsertStoreHandler.ToDto(store);
+        return store is null ? (StoreDto?)null : store.ToStoreDto();
     }
 }
 

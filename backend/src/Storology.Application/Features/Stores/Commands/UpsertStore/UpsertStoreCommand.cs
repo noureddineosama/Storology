@@ -1,5 +1,6 @@
 using FluentValidation;
 using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Mappings;
 using Storology.Application.Features.Stores.Dtos;
 using Storology.Common;
 using Storology.Domain.Entities;
@@ -123,11 +124,6 @@ public sealed class UpsertStoreHandler(
             await cacheInvalidator.InvalidateStoreAsync(store.Id, oldSlug, ct);
         }
 
-        return ToDto(store);
+        return store.ToStoreDto();
     }
-
-    internal static StoreDto ToDto(Store s) => new(
-        s.Id, s.Name, s.Slug, s.Category, s.Tagline, s.Description, s.LogoUrl, s.CoverUrl,
-        s.OwnerName, s.ContactEmail, s.ContactPhone, s.WhatsApp, s.Governorate, s.PickupAddress,
-        s.FlatShippingFeePiasters, s.Currency, s.DeliveryEta, s.ReturnPolicy, s.PrivacyPolicy);
 }

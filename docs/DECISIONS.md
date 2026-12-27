@@ -68,3 +68,7 @@ Every conflict between `reference/design`, `reference/vibe`, `reference/Storolog
 
 ## D-14: Application Layer Structure (`Behaviors/`, `Common/`, `Features/<Name>/Dtos/`)
 - **Decision:** Per user's preferred Application layout, `Storology.Application` is structured into `Behaviors/` (`AuthorizationBehavior`, `CachingBehavior`, `IdempotencyBehavior`, `LoggingBehavior`, `PerformanceBehavior`, `TransactionBehavior`, `ValidationBehavior`), `Common/` (`Constants`, `Diagnostics`, `Errors`, `Exceptions`, `Helpers`, `Interfaces`, `Models`, `Results`, `Rules`, `Validators`), and `Features/<Name>/{Commands,Queries,Events,Dtos}`, while preserving strict Clean Architecture boundaries (zero EF Core, ASP.NET, or Wolverine dependencies in `Storology.Application`).
+
+## D-15: Compile-Time Automapping with Riok.Mapperly (Apache-2.0) Instead of Commercial AutoMapper 15+
+- **Conflict:** User requested automapping; AutoMapper v15+ (16.x/17.x) switched from MIT to a commercial paid license, while Section 6 requires verifying every package's license.
+- **Decision:** Use **Riok.Mapperly 4.3.1** (Apache-2.0, 100% open-source, compile-time source-generated mapping with zero runtime reflection overhead) in `Storology.Application/Common/Mappings/StorologyMapper.cs`.

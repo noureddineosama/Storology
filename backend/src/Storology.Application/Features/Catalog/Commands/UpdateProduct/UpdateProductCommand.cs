@@ -1,7 +1,7 @@
 using FluentValidation;
-using Storology.Application.Features.Catalog.Commands.CreateProduct;
-using Storology.Application.Features.Catalog.Dtos;
 using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Mappings;
+using Storology.Application.Features.Catalog.Dtos;
 using Storology.Common;
 
 namespace Storology.Application.Features.Catalog.Commands.UpdateProduct;
@@ -96,7 +96,7 @@ public sealed class UpdateProductHandler(
 
         await uow.CommitAsync(ct);
         await cacheInvalidator.InvalidateStoreAsync(store.Id, store.Slug, ct);
-        return CreateProductHandler.ToDetailDto(product);
+        return product.ToProductDetailDto();
     }
 }
 

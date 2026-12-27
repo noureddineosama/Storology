@@ -1,5 +1,6 @@
 using FluentValidation;
 using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Mappings;
 using Storology.Application.Features.Catalog.Dtos;
 using Storology.Common;
 using Storology.Domain.Entities;
@@ -85,21 +86,6 @@ public sealed class CreateProductHandler(
         await uow.CommitAsync(ct);
         await cacheInvalidator.InvalidateStoreAsync(store.Id, store.Slug, ct);
 
-        return ToDetailDto(product);
+        return product.ToProductDetailDto();
     }
-
-    public static ProductDetailDto ToDetailDto(Product p) => new(
-        p.Id,
-        p.StoreId,
-        p.Name,
-        p.Slug,
-        p.Category,
-        p.Description,
-        p.PrimaryImageUrl,
-        p.GalleryUrls,
-        p.IsPublished,
-        p.IsFeatured,
-        p.Variants.Select(v => new ProductVariantDto(
-            v.Id, v.Sku, v.Size, v.Color, v.DisplayLabel,
-            v.PricePiasters, v.StockOnHand, v.StockReserved, v.AvailableStock, v.WeightGrams)).ToList());
 }
