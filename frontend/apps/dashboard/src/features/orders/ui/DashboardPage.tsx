@@ -142,28 +142,47 @@ export function DashboardPage() {
 
   return (
     <div className="st-cockpit">
-      {/* ROW 1: Tall Dark Sales Hero (80%) + Compact Mint Wallet & Unified Summary Card (20%) */}
+      {/* Page Header — unified with Products, Payments, Shipping, Wallet */}
+      <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, flex: 'none' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600, color: '#0C100F', lineHeight: 1.25 }}>لوحة التحكم</h1>
+          <p style={{ margin: 0, fontSize: 14, color: '#55645E' }}>
+            تابع مبيعات متجرك والطلبات والمخزون لحظة بلحظة.
+          </p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>
+          {data.needsRefundCount > 0 && (
+            <StatusBadge label={`${data.needsRefundCount} يتطلب استرداد`} variant="danger" />
+          )}
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              background: '#FFFFFF',
+              border: '1px solid #E3E9E6',
+              color: '#0C100F',
+              borderRadius: 99,
+              padding: '6px 14px',
+              fontSize: 13,
+              fontWeight: 500
+            }}
+          >
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4CC99A' }} />
+            مباشر
+          </span>
+          <Link to="/settings" className="st-dash-avatar-btn" title="إعدادات الحساب والمتجر" aria-label="إعدادات الحساب">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </Link>
+        </div>
+      </header>
+
+      {/* ROW 1: Tall Dark Sales Hero + Compact Mint Wallet & Unified Summary Card */}
       <div className="st-cockpit-top">
         <section className="st-dash-hero">
-          <div className="st-dash-hero-head">
-            <h1 className="st-dash-page-title">لوحة التحكم</h1>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', flex: 'none' }}>
-              {data.needsRefundCount > 0 && (
-                <StatusBadge label={`${data.needsRefundCount} يتطلب استرداد`} variant="danger" />
-              )}
-              <span className="st-dash-live-pill">
-                <span style={{ width: '0.375rem', height: '0.375rem', borderRadius: '50%', background: '#57E3B5' }} />
-                مباشر
-              </span>
-              <Link to="/settings" className="st-dash-avatar-btn" title="إعدادات الحساب والمتجر" aria-label="إعدادات الحساب">
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </Link>
-            </div>
-          </div>
-
           <div className="st-dash-kpis">
             <div>
               <span className="st-dash-kpi-label-dark">إجمالي المبيعات</span>
