@@ -429,9 +429,70 @@ b {
   .st-merchant-main .st-card:hover,
   .st-merchant-main section:hover,
   .st-merchant-main article:hover,
-  .st-kpi-block:hover {
+  .st-kpi-block:hover,
+  .st-login-cta:hover {
     transform: none;
   }
+  .st-login-artwork {
+    animation: none;
+  }
+}
+
+/* Login page light-theme helpers */
+@keyframes stGentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.st-login-artwork {
+  animation: stGentleFloat 6s ease-in-out infinite;
+}
+
+.st-login-cta {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 99rem;
+  background: #0B6B4F;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -14px rgba(11, 107, 79, 0.55);
+  transition: background-color 260ms ease, transform 260ms ease, box-shadow 260ms ease;
+}
+
+.st-login-cta:hover:not(:disabled) {
+  background: #095840;
+  transform: translateY(-1px);
+  box-shadow: 0 16px 28px -14px rgba(11, 107, 79, 0.65);
+}
+
+.st-login-cta:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.st-login-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid #DDE5E1;
+  border-radius: 14px;
+  background: #FAFDFB;
+  font-family: inherit;
+  font-size: 14px;
+  color: #0C100F;
+  transition: border-color 240ms ease, background-color 240ms ease, box-shadow 240ms ease;
+}
+
+.st-login-input:focus {
+  outline: none;
+  border-color: #0B6B4F;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(11, 107, 79, 0.12);
 }
 
 /* Dashboard Cockpit (rem-based, proportional at 1280px+) */
