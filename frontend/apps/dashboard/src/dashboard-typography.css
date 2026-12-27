@@ -237,7 +237,7 @@ b {
 @keyframes stPageEnter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -251,7 +251,7 @@ b {
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
-  animation: stPageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: stPageEnter 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .st-tab-transition {
@@ -259,13 +259,13 @@ b {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-  animation: stPageEnter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: stPageEnter 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes stListEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -274,7 +274,7 @@ b {
 }
 
 .st-list-transition {
-  animation: stListEnter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: stListEnter 340ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Products expand variants chevron button */
@@ -289,7 +289,7 @@ b {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease, box-shadow 260ms ease;
 }
 
 .st-prod-expand-btn:hover {
@@ -305,7 +305,7 @@ b {
 }
 
 .st-prod-expand-btn svg {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .st-prod-expand-btn.is-open svg {
@@ -553,7 +553,7 @@ b {
   line-height: 1.35;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+  transition: background-color 260ms ease, border-color 260ms ease, transform 260ms ease;
 }
 
 .st-dash-summary-stat:hover {
@@ -620,7 +620,7 @@ b {
   line-height: 1.4;
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 260ms ease, border-color 260ms ease;
 }
 
 .st-dash-inv-alert:hover {
@@ -664,7 +664,7 @@ b {
   font-family: inherit;
   white-space: nowrap;
   flex: none;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease;
 }
 
 .st-dash-filter-btn:hover {
@@ -722,7 +722,7 @@ b {
   font-weight: 400;
   line-height: 1.45;
   gap: 0.5rem;
-  transition: background-color 120ms ease;
+  transition: background-color 240ms ease;
 }
 
 .st-dash-order-row:last-child {
@@ -796,7 +796,7 @@ b {
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease;
 }
 
 .st-dash-page-btn:hover:not(:disabled) {
@@ -824,7 +824,7 @@ b {
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease;
 }
 
 .st-dash-page-num:hover {
@@ -847,7 +847,7 @@ b {
   border-radius: 16px;
   padding: 12px 16px;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  transition: background-color 280ms ease, border-color 280ms ease, transform 280ms ease, box-shadow 280ms ease;
 }
 
 .st-settings-field-tile:hover {
@@ -867,7 +867,7 @@ b {
   border: 1.5px solid #D8EDE3;
   border-radius: 14px;
   font-size: 14px;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  transition: background-color 280ms ease, border-color 280ms ease, transform 280ms ease, box-shadow 280ms ease;
 }
 
 .st-settings-kv-row:hover {
