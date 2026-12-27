@@ -2,9 +2,6 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Card,
-  EmptyState,
-  StatTile,
   StatusBadge,
   formatEgp,
   formatEgpValue,
@@ -44,7 +41,6 @@ export function DashboardPage() {
       ? Math.round((paidOrders.length / orders.length) * 100)
       : 0;
 
-    // Build last 7 days sales buckets
     const today = new Date();
     const days = Array.from({ length: 7 }, (_, idx) => {
       const d = new Date(today);
@@ -65,7 +61,6 @@ export function DashboardPage() {
 
     const maxSales = Math.max(...days.map((d) => d.salesPiasters), 10_000);
 
-    // Order status breakdown for donut chart
     const completed = orders.filter((o) => o.orderStatus === 'Completed').length;
     const inProgress = orders.filter((o) => o.orderStatus === 'Confirmed' || o.orderStatus === 'Processing' || o.orderStatus === 'Shipped').length;
     const pending = orders.filter((o) => o.orderStatus === 'PendingPayment').length;
@@ -74,8 +69,8 @@ export function DashboardPage() {
 
     const segments = [
       { label: 'مكتمل', count: completed, color: '#57E3B5' },
-      { label: 'مؤكد وقيد الشحن', count: inProgress, color: '#0B6B53' },
-      { label: 'في انتظار الدفع', count: pending, color: '#F59E0B' },
+      { label: 'قيد الشحن', count: inProgress, color: '#0B6B53' },
+      { label: 'بانتظار الدفع', count: pending, color: '#F59E0B' },
       { label: 'ملغي', count: cancelled, color: '#DC2626' }
     ];
 
@@ -91,7 +86,7 @@ export function DashboardPage() {
     };
   }, [data]);
 
-  if (isLoading) return <div style={{ color: '#5B6964' }}>جاري تحميل الإحصائيات ولوحة التحكم...</div>;
+  if (isLoading) return <div style={{ color: '#5B6964', padding: 24 }}>جاري تحميل لوحة التحكم...</div>;
   if (isError || !data) return <div className="st-alert st-alert-danger">تعذر تحميل بيانات لوحة التحكم.</div>;
 
   const filtered = data.recentOrders.filter((o) => {
@@ -106,98 +101,145 @@ export function DashboardPage() {
     (o) => o.orderStatus === 'Confirmed' || o.orderStatus === 'Processing' || o.orderStatus === 'Shipped'
   ).length;
 
-  // SVG Donut math (radius 54, circumference 2 * PI * 54 ≈ 339.29)
-  const radius = 54;
+  const radius = 42;
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
 
   const totalProducts = products?.totalProducts ?? 0;
   const publishedProducts = products?.publishedCount ?? 0;
   const outOfStockProducts = products?.outOfStockCount ?? 0;
+  const totalStockUnits = products?.totalStockUnits ?? 0;
   const publishedPct = totalProducts > 0 ? Math.round((publishedProducts / totalProducts) * 100) : 0;
   const inStockPct = totalProducts > 0 ? Math.round(((totalProducts - outOfStockProducts) / totalProducts) * 100) : 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-        <div>
-          <h1 style={{ fontSize: 36, fontWeight: 500 }}>لوحة التحكم والإحصائيات</h1>
-          <p style={{ color: '#5B6964', fontSize: 17 }}>
-            نظرة فورية على المبيعات، الطلبات، المخزون، وعمولات المتجر — تحديث مباشر عبر SignalR.
-          </p>
+    <div className="st-cockpit">
+      {/* Row 1: Compact Executive Header */}
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <h1 style={{ fontSize: 26, fontWeight: 600 }}>لوحة التحكم</h1>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              background: '#DCF7EC',
+              color: '#0A5A43',
+              padding: '3px 12px',
+              borderRadius: 99,
+              fontSize: 12,
+              fontWeight: 600
+            }}
+          >
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#0B6B53' }} />
+            مباشر · SignalR
+          </span>
+          {data.needsRefundCount > 0 && (
+            <StatusBadge label={`تنبيه: ${data.needsRefundCount} يتطلب استرداد`} variant="danger" />
+          )}
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <Link to="/products" className="st-btn st-btn-outline">إدارة المنتجات</Link>
-          <Link to="/settings" className="st-btn st-btn-dark">إعدادات المتجر</Link>
+
+        <div style={{ display: 'flex', gap: 8 }}>
+          <Link to="/products" className="st-btn st-btn-outline" style={{ minHeight: 40, padding: '0 18px', fontSize: 14 }}>
+            المنتجات
+          </Link>
+          <Link to="/settings" className="st-btn st-btn-dark" style={{ minHeight: 40, padding: '0 18px', fontSize: 14 }}>
+            الإعدادات
+          </Link>
+        </div>
+      </header>
+
+      {/* Row 2: 4 Sleek Compact KPI Cards */}
+      <div className="st-cockpit-kpis">
+        <div className="st-cockpit-card" style={{ gap: 4, padding: '14px 18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 13, color: '#5B6964' }}>إجمالي المبيعات</span>
+            <span style={{ width: 28, height: 28, borderRadius: 9, background: '#DCF7EC', color: '#0A5A43', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 700 }}>ج</span>
+          </div>
+          <strong style={{ font: "600 26px 'Readex Pro', sans-serif", color: '#0B6B53', lineHeight: 1.2 }}>
+            {formatEgpValue(data.totalPaidSalesPiasters)} <span style={{ fontSize: 14, fontWeight: 500, color: '#5B6964' }}>ج.م</span>
+          </strong>
+          <span style={{ fontSize: 12, color: '#5B6964' }}>{analytics.paidCount} طلب مدفوع</span>
+        </div>
+
+        <div className="st-cockpit-card" style={{ gap: 4, padding: '14px 18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 13, color: '#5B6964' }}>متوسط الطلب (AOV)</span>
+            <span style={{ width: 28, height: 28, borderRadius: 9, background: '#EDF0EF', color: '#3F4C48', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700 }}>%</span>
+          </div>
+          <strong style={{ font: "600 26px 'Readex Pro', sans-serif", lineHeight: 1.2 }}>
+            {formatEgpValue(analytics.aovPiasters)} <span style={{ fontSize: 14, fontWeight: 500, color: '#5B6964' }}>ج.م</span>
+          </strong>
+          <span style={{ fontSize: 12, color: '#5B6964' }}>لكل عملية دفع ناجحة</span>
+        </div>
+
+        <div className="st-cockpit-card" style={{ gap: 4, padding: '14px 18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 13, color: '#5B6964' }}>نسبة إتمام الطلبات</span>
+            <span style={{ width: 28, height: 28, borderRadius: 9, background: '#DCF7EC', color: '#0A5A43', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 700 }}>✓</span>
+          </div>
+          <strong style={{ font: "600 26px 'Readex Pro', sans-serif", lineHeight: 1.2 }}>
+            {analytics.completionRate}%
+          </strong>
+          <span style={{ fontSize: 12, color: '#5B6964' }}>{data.completedOrdersCount} مكتمل من {data.totalOrdersCount}</span>
+        </div>
+
+        <div className="st-cockpit-card" style={{ gap: 4, padding: '14px 18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 13, color: '#5B6964' }}>رصيد المحفظة</span>
+            <span style={{ width: 28, height: 28, borderRadius: 9, background: '#FFF1D6', color: '#6B4600', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700 }}>1%</span>
+          </div>
+          <strong style={{ font: "600 26px 'Readex Pro', sans-serif", lineHeight: 1.2 }}>
+            {formatEgpValue(data.walletBalancePiasters)} <span style={{ fontSize: 14, fontWeight: 500, color: '#5B6964' }}>ج.م</span>
+          </strong>
+          <span style={{ fontSize: 12, color: '#5B6964' }}>العمولات: {formatEgp(data.totalCommissionPiasters)}</span>
         </div>
       </div>
 
-      {data.needsRefundCount > 0 && (
-        <div className="st-alert st-alert-danger" role="alert">
-          تنبيه مهم: يوجد {data.needsRefundCount} طلب بحاجة إلى استرداد مالي (دفع متأخر بعد نفاد المخزون أو دفع مزدوج). راجع تفاصيل الطلب فورًا.
-        </div>
-      )}
-
-      {/* Top 4 KPI Stat Tiles */}
-      <div className="st-stat-grid">
-        <StatTile
-          label="إجمالي المبيعات المدفوعة"
-          value={formatEgpValue(data.totalPaidSalesPiasters)}
-          sub={`ج.م · ${analytics.paidCount} طلب مدفوع`}
-          accent
-        />
-        <StatTile
-          label="متوسط قيمة الطلب (AOV)"
-          value={formatEgpValue(analytics.aovPiasters)}
-          sub="ج.م لكل طلب مدفوع"
-        />
-        <StatTile
-          label="نسبة إتمام الطلبات"
-          value={`${analytics.completionRate}%`}
-          sub={`${data.completedOrdersCount} مكتمل من ${data.totalOrdersCount}`}
-        />
-        <StatTile
-          label="رصيد المحفظة"
-          value={formatEgpValue(data.walletBalancePiasters)}
-          sub={`العمولات: ${formatEgp(data.totalCommissionPiasters)} (1%)`}
-        />
-      </div>
-
-      {/* Charts Row: 7-Day Sales Bar Chart + Order Status Donut Chart */}
-      <div className="st-two-col">
-        {/* 7-Day Sales Dark Chart Card */}
+      {/* Row 3: 3-Column Analytics Row (Bar Chart + Donut + Store Health) */}
+      <div className="st-cockpit-charts">
+        {/* Col 1: Dark 7-Day Sales Bar Chart */}
         <section
           style={{
-            background: '#0A100F',
+            background: 'linear-gradient(160deg, #0E1B18 0%, #0A100F 100%)',
             color: '#FFFFFF',
-            borderRadius: 28,
-            padding: 32,
+            borderRadius: 22,
+            padding: '18px 22px',
             display: 'flex',
             flexDirection: 'column',
-            gap: 24,
+            justifyContent: 'space-between',
+            gap: 12,
+            minHeight: 0,
             border: '1px solid #1C2B26'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
             <div>
-              <p style={{ color: '#AEBDB8', fontSize: 14 }}>أداء المبيعات · آخر 7 أيام</p>
-              <strong style={{ font: "500 36px 'Readex Pro', sans-serif" }}>
-                {formatEgp(data.totalPaidSalesPiasters)}
-              </strong>
+              <p style={{ color: '#AEBDB8', fontSize: 12 }}>أداء المبيعات · آخر 7 أيام</p>
+              <strong style={{ font: "600 24px 'Readex Pro', sans-serif" }}>{formatEgp(data.totalPaidSalesPiasters)}</strong>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#57E3B5' }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#57E3B5', display: 'inline-block' }} />
+            <span style={{ fontSize: 12, color: '#57E3B5', background: 'rgba(87, 227, 181, 0.1)', padding: '4px 12px', borderRadius: 99 }}>
               {hoveredDay !== null
-                ? `${analytics.days[hoveredDay].label} (${analytics.days[hoveredDay].dateShort}): ${formatEgp(analytics.days[hoveredDay].salesPiasters)} · ${analytics.days[hoveredDay].orderCount} طلب`
-                : 'حرّك الماوس فوق أي عمود للتفاصيل'}
-            </div>
+                ? `${analytics.days[hoveredDay].label} (${analytics.days[hoveredDay].dateShort}): ${formatEgp(analytics.days[hoveredDay].salesPiasters)}`
+                : 'مباشر'}
+            </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, height: 190, paddingTop: 16 }}>
+          <div
+            style={{
+              flex: 1,
+              minHeight: 110,
+              display: 'flex',
+              alignItems: 'flex-end',
+              gap: 10,
+              paddingTop: 8,
+              backgroundImage: 'repeating-linear-gradient(to top, rgba(255,255,255,0.04) 0 1px, transparent 1px 36px)'
+            }}
+          >
             {analytics.days.map((day, idx) => {
               const pct = day.salesPiasters > 0
-                ? Math.max(16, Math.round((day.salesPiasters / analytics.maxSales) * 100))
-                : 10;
+                ? Math.max(18, Math.round((day.salesPiasters / analytics.maxSales) * 100))
+                : 12;
               const isToday = idx === 6;
               const isHovered = hoveredDay === idx;
               return (
@@ -212,154 +254,142 @@ export function DashboardPage() {
                     flexDirection: 'column',
                     justifyContent: 'flex-end',
                     alignItems: 'center',
-                    gap: 8,
+                    gap: 5,
                     cursor: 'pointer'
                   }}
                 >
-                  <span style={{ fontSize: 11, color: isHovered || isToday ? '#57E3B5' : '#73857F', fontWeight: 500 }}>
+                  <span style={{ fontSize: 11, color: isHovered || isToday ? '#57E3B5' : '#73857F' }}>
                     {day.salesPiasters > 0 ? formatEgpValue(day.salesPiasters) : '0'}
                   </span>
                   <div
                     style={{
                       width: '100%',
                       height: `${pct}%`,
-                      borderRadius: 10,
+                      borderRadius: 8,
                       background:
                         isToday || isHovered
                           ? 'linear-gradient(180deg, #57E3B5 0%, #0B6B53 100%)'
                           : day.salesPiasters > 0
                             ? '#244A3E'
-                            : '#17231F',
-                      transition: 'height 0.4s ease, background 0.2s ease, transform 0.2s ease',
-                      transform: isHovered ? 'translateY(-4px)' : 'none'
+                            : '#172521',
+                      transition: 'height 0.35s ease, transform 0.2s ease',
+                      transform: isHovered ? 'translateY(-3px)' : 'none'
                     }}
                   />
-                  <span style={{ fontSize: 12, color: isToday ? '#FFFFFF' : '#AEBDB8' }}>{day.label}</span>
+                  <span style={{ fontSize: 11, color: isToday ? '#FFFFFF' : '#AEBDB8' }}>{day.label}</span>
                 </div>
               );
             })}
           </div>
         </section>
 
-        {/* Order Status Donut Chart + Store Health */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <Card>
+        {/* Col 2: Order Status Donut Chart */}
+        <section className="st-cockpit-card" style={{ justifyContent: 'space-between' }}>
+          <h2 style={{ fontSize: 16, fontWeight: 600 }}>توزيع الطلبات</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: 1 }}>
+            <div style={{ position: 'relative', width: 108, height: 108, flex: 'none' }}>
+              <svg width="108" height="108" viewBox="0 0 108 108" style={{ transform: 'rotate(-90deg)' }}>
+                <circle cx="54" cy="54" r={radius} fill="none" stroke="#EDF0EF" strokeWidth="13" />
+                {analytics.segments.map((seg) => {
+                  if (seg.count === 0) return null;
+                  const dash = (seg.count / analytics.donutTotal) * circumference;
+                  const dashOffset = -offset;
+                  offset += dash;
+                  return (
+                    <circle
+                      key={seg.label}
+                      cx="54"
+                      cy="54"
+                      r={radius}
+                      fill="none"
+                      stroke={seg.color}
+                      strokeWidth="13"
+                      strokeDasharray={`${dash} ${circumference - dash}`}
+                      strokeDashoffset={dashOffset}
+                      strokeLinecap="round"
+                    />
+                  );
+                })}
+              </svg>
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <strong style={{ font: "600 22px 'Readex Pro', sans-serif", lineHeight: 1 }}>{data.totalOrdersCount}</strong>
+                <span style={{ fontSize: 11, color: '#5B6964' }}>طلب</span>
+              </div>
+            </div>
+
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 7, fontSize: 13 }}>
+              {analytics.segments.map((seg) => (
+                <div key={seg.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#3F4C48' }}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: seg.color }} />
+                    {seg.label}
+                  </span>
+                  <strong>{seg.count}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Col 3: Store & Inventory Health */}
+        <section className="st-cockpit-card" style={{ justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h2 style={{ fontSize: 16, fontWeight: 600 }}>مؤشرات المخزون</h2>
+            <span style={{ fontSize: 12, color: '#0B6B53', fontWeight: 600 }}>{totalStockUnits} قطعة</span>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 1, justifyContent: 'center' }}>
             <div>
-              <h2 style={{ fontSize: 20 }}>توزيع حالات الطلبات</h2>
-              <p style={{ color: '#5B6964', fontSize: 14 }}>النسب الفعلية لحالة كل طلب في متجرك.</p>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <div style={{ position: 'relative', width: 144, height: 144, flex: 'none' }}>
-                <svg width="144" height="144" viewBox="0 0 144 144" style={{ transform: 'rotate(-90deg)' }}>
-                  <circle cx="72" cy="72" r={radius} fill="none" stroke="#EDF0EF" strokeWidth="16" />
-                  {analytics.segments.map((seg) => {
-                    if (seg.count === 0) return null;
-                    const dash = (seg.count / analytics.donutTotal) * circumference;
-                    const dashOffset = -offset;
-                    offset += dash;
-                    return (
-                      <circle
-                        key={seg.label}
-                        cx="72"
-                        cy="72"
-                        r={radius}
-                        fill="none"
-                        stroke={seg.color}
-                        strokeWidth="16"
-                        strokeDasharray={`${dash} ${circumference - dash}`}
-                        strokeDashoffset={dashOffset}
-                        strokeLinecap="round"
-                      />
-                    );
-                  })}
-                </svg>
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                >
-                  <strong style={{ font: "600 28px 'Readex Pro', sans-serif", lineHeight: 1.1 }}>{data.totalOrdersCount}</strong>
-                  <span style={{ fontSize: 12, color: '#5B6964' }}>إجمالي الطلبات</span>
-                </div>
+              <div className="st-kv" style={{ fontSize: 13, marginBottom: 5 }}>
+                <span className="st-kv-label">المنتجات المنشورة</span>
+                <strong>{publishedProducts}/{totalProducts} ({publishedPct}%)</strong>
               </div>
-
-              <div style={{ flex: 1, minWidth: 160, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {analytics.segments.map((seg) => (
-                  <div key={seg.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 14 }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: seg.color, display: 'inline-block' }} />
-                      {seg.label}
-                    </span>
-                    <strong>{seg.count}</strong>
-                  </div>
-                ))}
+              <div style={{ height: 7, borderRadius: 99, background: '#EDF0EF', overflow: 'hidden' }}>
+                <div style={{ width: `${publishedPct}%`, height: '100%', background: '#0B6B53', borderRadius: 99 }} />
               </div>
             </div>
-          </Card>
 
-          {/* Store & Inventory Health Bars */}
-          <Card>
-            <div><h2 style={{ fontSize: 20 }}>مؤشرات المتجر والمخزون</h2></div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div>
-                <div className="st-kv" style={{ fontSize: 14, marginBottom: 6 }}>
-                  <span className="st-kv-label">المنتجات المنشورة</span>
-                  <strong>{publishedProducts} / {totalProducts} ({publishedPct}%)</strong>
-                </div>
-                <div style={{ height: 8, borderRadius: 99, background: '#EDF0EF', overflow: 'hidden' }}>
-                  <div style={{ width: `${publishedPct}%`, height: '100%', background: '#0B6B53', borderRadius: 99 }} />
-                </div>
+            <div>
+              <div className="st-kv" style={{ fontSize: 13, marginBottom: 5 }}>
+                <span className="st-kv-label">توفّر المخزون</span>
+                <strong>{totalProducts - outOfStockProducts} متاح · {outOfStockProducts} نفد</strong>
               </div>
-
-              <div>
-                <div className="st-kv" style={{ fontSize: 14, marginBottom: 6 }}>
-                  <span className="st-kv-label">توفّر المخزون</span>
-                  <strong>{totalProducts - outOfStockProducts} متاح · {outOfStockProducts} نفد</strong>
-                </div>
-                <div style={{ height: 8, borderRadius: 99, background: '#EDF0EF', overflow: 'hidden' }}>
-                  <div style={{ width: `${inStockPct}%`, height: '100%', background: '#57E3B5', borderRadius: 99 }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="st-kv" style={{ fontSize: 14, marginBottom: 6 }}>
-                  <span className="st-kv-label">نسبة نجاح الدفع</span>
-                  <strong>{analytics.paymentSuccessRate}%</strong>
-                </div>
-                <div style={{ height: 8, borderRadius: 99, background: '#EDF0EF', overflow: 'hidden' }}>
-                  <div style={{ width: `${analytics.paymentSuccessRate}%`, height: '100%', background: '#0A100F', borderRadius: 99 }} />
-                </div>
+              <div style={{ height: 7, borderRadius: 99, background: '#EDF0EF', overflow: 'hidden' }}>
+                <div style={{ width: `${inStockPct}%`, height: '100%', background: '#57E3B5', borderRadius: 99 }} />
               </div>
             </div>
-          </Card>
-        </div>
+
+            <div>
+              <div className="st-kv" style={{ fontSize: 13, marginBottom: 5 }}>
+                <span className="st-kv-label">نجاح الدفع</span>
+                <strong>{analytics.paymentSuccessRate}%</strong>
+              </div>
+              <div style={{ height: 7, borderRadius: 99, background: '#EDF0EF', overflow: 'hidden' }}>
+                <div style={{ width: `${analytics.paymentSuccessRate}%`, height: '100%', background: '#0A100F', borderRadius: 99 }} />
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
-      {/* Recent Orders Table */}
-      <Card>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <h2 style={{ fontSize: 20 }}>أحدث الطلبات</h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      {/* Row 4: Compact Recent Orders Table (internal scroll only, never scrolls page) */}
+      <section className="st-cockpit-card" style={{ gap: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <h2 style={{ fontSize: 16, fontWeight: 600 }}>أحدث الطلبات</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {[
               ['ALL', `الكل ${data.recentOrders.length}`],
-              ['PendingPayment', `في انتظار الدفع ${pendingCount}`],
+              ['PendingPayment', `بانتظار الدفع ${pendingCount}`],
               ['IN_PROGRESS', `قيد الشحن ${inProgressCount}`],
               ['Completed', `مكتمل ${data.completedOrdersCount}`],
-              ...(data.needsRefundCount > 0 ? [['NEEDS_REFUND', `يتطلب استرداد ${data.needsRefundCount}`]] : [])
+              ...(data.needsRefundCount > 0 ? [['NEEDS_REFUND', `استرداد ${data.needsRefundCount}`]] : [])
             ].map(([key, label]) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setFilter(key)}
                 className={`st-badge ${filter === key ? 'st-badge-success' : 'st-badge-neutral'}`}
-                style={{ border: 'none', cursor: 'pointer', padding: '6px 16px' }}
+                style={{ border: 'none', cursor: 'pointer', padding: '4px 12px', fontSize: 12 }}
               >
                 {label}
               </button>
@@ -367,19 +397,22 @@ export function DashboardPage() {
           </div>
         </div>
 
-        {filtered.length === 0 ? (
-          <EmptyState title="لا توجد طلبات مطابقة" description="عندما يُتم عميل طلبًا من متجرك سيظهر هنا لحظيًا مع تحديث الرسوم البيانية." />
-        ) : (
-          <div className="st-table-wrap">
-            <table className="st-table" style={{ minWidth: 640 }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          {filtered.length === 0 ? (
+            <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#5B6964', gap: 4, padding: 16 }}>
+              <strong style={{ color: '#0B1210', fontSize: 15 }}>لا توجد طلبات مطابقة بعد</strong>
+              <span style={{ fontSize: 13 }}>أي طلب جديد من متجرك هيظهر هنا فورًا مع تحديث الإحصائيات والرسوم البيانية.</span>
+            </div>
+          ) : (
+            <table className="st-table st-cockpit-table" style={{ minWidth: 600 }}>
               <thead>
                 <tr>
-                  <th scope="col" style={{ width: '14%' }}>الطلب</th>
-                  <th scope="col" style={{ width: '20%' }}>العميل</th>
-                  <th scope="col" style={{ width: '16%' }}>الإجمالي</th>
-                  <th scope="col" style={{ width: '16%' }}>الدفع</th>
-                  <th scope="col" style={{ width: '18%' }}>الشحنة</th>
-                  <th scope="col" style={{ width: '16%' }}>الحالة</th>
+                  <th scope="col">الطلب</th>
+                  <th scope="col">العميل</th>
+                  <th scope="col">الإجمالي</th>
+                  <th scope="col">الدفع</th>
+                  <th scope="col">الشحنة</th>
+                  <th scope="col">الحالة</th>
                 </tr>
               </thead>
               <tbody>
@@ -393,10 +426,9 @@ export function DashboardPage() {
                         <Link to={`/orders/${o.orderId}`} className="ltr" style={{ fontWeight: 600 }}>
                           {o.orderNumber}
                         </Link>
-                        {o.needsRefund && <div style={{ marginTop: 4 }}><StatusBadge label="يتطلب استرداد" variant="danger" /></div>}
                       </th>
                       <td>{o.customerName}</td>
-                      <td>{formatEgp(o.totalPiasters)}</td>
+                      <td><strong>{formatEgp(o.totalPiasters)}</strong></td>
                       <td><StatusBadge label={ps.label} variant={ps.variant} /></td>
                       <td>{ss ? <StatusBadge label={ss.label} variant={ss.variant} /> : <span style={{ color: '#5B6964' }}>—</span>}</td>
                       <td><StatusBadge label={os.label} variant={os.variant} /></td>
@@ -405,9 +437,9 @@ export function DashboardPage() {
                 })}
               </tbody>
             </table>
-          </div>
-        )}
-      </Card>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
