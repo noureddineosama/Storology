@@ -1,9 +1,8 @@
 using Storology.Domain.Common;
-using Storology.Domain.Enums;
-using Storology.Domain.Events;
-using Storology.Domain.Primitives;
+using Storology.Domain.Shipments.Enums;
+using Storology.Domain.Shipments.Events;
 
-namespace Storology.Domain.Entities;
+namespace Storology.Domain.Shipments;
 
 public sealed class Shipment : AggregateRoot
 {
@@ -113,35 +112,4 @@ public sealed class Shipment : AggregateRoot
         ShipmentStatus.Delivered => ("تم التسليم", "تم تسليم الشحنة بنجاح للعميل."),
         _ => ("تم إنشاء الشحنة", "تم إنشاء الشحنة.")
     };
-}
-
-public sealed class ShipmentEvent : Entity
-{
-    public Guid StoreId { get; private set; }
-    public Guid ShipmentId { get; private set; }
-    public ShipmentStatus Status { get; private set; }
-    public string TitleAr { get; private set; } = string.Empty;
-    public string DescriptionAr { get; private set; } = string.Empty;
-    public DateTimeOffset OccurredAtUtc { get; private set; }
-
-    private ShipmentEvent() { }
-
-    internal static ShipmentEvent Create(
-        Guid storeId,
-        Guid shipmentId,
-        ShipmentStatus status,
-        string titleAr,
-        string descriptionAr,
-        DateTimeOffset occurredAtUtc)
-    {
-        return new ShipmentEvent
-        {
-            StoreId = storeId,
-            ShipmentId = shipmentId,
-            Status = status,
-            TitleAr = titleAr,
-            DescriptionAr = descriptionAr,
-            OccurredAtUtc = occurredAtUtc
-        };
-    }
 }

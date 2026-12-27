@@ -1,52 +1,10 @@
 using Storology.Domain.Common;
-using Storology.Domain.Enums;
-using Storology.Domain.Events;
-using Storology.Domain.Primitives;
+using Storology.Domain.Orders.Enums;
+using Storology.Domain.Orders.Events;
+using Storology.Domain.Payments.Enums;
 using Storology.Domain.ValueObjects;
 
-namespace Storology.Domain.Entities;
-
-public sealed class Customer : Entity
-{
-    public Guid StoreId { get; private set; }
-    public string FullName { get; private set; } = string.Empty;
-    public string Phone { get; private set; } = string.Empty;
-    public string? AltPhone { get; private set; }
-    public string? Email { get; private set; }
-    public DateTimeOffset CreatedAtUtc { get; private set; }
-
-    private Customer() { }
-
-    public static Customer Create(
-        Guid storeId,
-        string fullName,
-        string phone,
-        string? altPhone,
-        string? email,
-        DateTimeOffset nowUtc)
-    {
-        return new Customer
-        {
-            StoreId = storeId,
-            FullName = fullName.Trim(),
-            Phone = NormalizePhone(phone),
-            AltPhone = string.IsNullOrWhiteSpace(altPhone) ? null : NormalizePhone(altPhone),
-            Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToLowerInvariant(),
-            CreatedAtUtc = nowUtc
-        };
-    }
-
-    public static string NormalizePhone(string phone) =>
-        new(phone.Where(char.IsDigit).ToArray());
-}
-
-public enum PaymentApplicationOutcome
-{
-    ConfirmedNormal = 0,
-    ReactivatedFromCancelled = 1,
-    NeedsRefundOutOfStock = 2,
-    NeedsRefundDuplicatePayment = 3
-}
+namespace Storology.Domain.Orders;
 
 public sealed class Order : AggregateRoot
 {
@@ -145,16 +103,11 @@ public sealed class Order : AggregateRoot
         return Result.Success();
     }
 
-    /// <summary>
-    /// Applies a cryptographically verified payment to the order, handling normal confirmation,
-    /// late payment after cancellation (re-reserved vs needs_refund), and duplicate payment on an already-paid order.
-    /// </summary>
     public PaymentApplicationOutcome ApplyVerifiedPayment(
         Guid paymentAttemptId,
         bool stockSecured,
         DateTimeOffset nowUtc)
     {
-        // Case 1: Order is already paid -> record duplicate payment & flag NeedsRefund (never crash!)
         if (PaymentStatus == PaymentStatus.Paid)
         {
             if (PrimaryPaymentAttemptId != paymentAttemptId)
@@ -167,7 +120,6 @@ public sealed class Order : AggregateRoot
             return PaymentApplicationOutcome.NeedsRefundDuplicatePayment;
         }
 
-        // Case 2: Order was Cancelled (e.g. reservation expired) before late payment arrived
         if (Status == OrderStatus.Cancelled)
         {
             PaymentStatus = PaymentStatus.Paid;
@@ -187,7 +139,6 @@ public sealed class Order : AggregateRoot
             return PaymentApplicationOutcome.NeedsRefundOutOfStock;
         }
 
-        // Case 3: Normal PendingPayment (including late arrival for a previously Failed attempt)
         PaymentStatus = PaymentStatus.Paid;
         PrimaryPaymentAttemptId = paymentAttemptId;
         PaidAtUtc = nowUtc;
@@ -207,13 +158,7 @@ public sealed class Order : AggregateRoot
 
     public Result MarkPaymentFailed(DateTimeOffset nowUtc)
     {
-        // Paid never goes back in Cycle 1
-        if (PaymentStatus == PaymentStatus.Paid)
-        {
-            return Result.Success();
-        }
-
-        if (Status != OrderStatus.PendingPayment)
+        if (PaymentStatus == PaymentStatus.Paid || Status != OrderStatus.PendingPayment)
         {
             return Result.Success();
         }
@@ -249,7 +194,6 @@ public sealed class Order : AggregateRoot
 
     public Result MarkShipped(DateTimeOffset nowUtc)
     {
-        // Per D-06: Order stays Confirmed until merchant prepares (Processing) OR shipment is picked up.
         if (Status is not (OrderStatus.Confirmed or OrderStatus.Processing))
         {
             return Result.Failure(Error.Conflict("order.invalid_transition", $"لا يمكن نقل الطلب من {Status} إلى Shipped."));
@@ -272,59 +216,4 @@ public sealed class Order : AggregateRoot
         UpdatedAtUtc = nowUtc;
         return Result.Success();
     }
-}
-
-public sealed class OrderItem : Entity
-{
-    public Guid StoreId { get; private set; }
-    public Guid OrderId { get; private set; }
-    public Guid ProductId { get; private set; }
-    public Guid VariantId { get; private set; }
-    public string ProductNameSnapshot { get; private set; } = string.Empty;
-    public string VariantLabelSnapshot { get; private set; } = string.Empty;
-    public string SkuSnapshot { get; private set; } = string.Empty;
-    public long UnitPricePiasters { get; private set; }
-    public int Quantity { get; private set; }
-    public long LineTotalPiasters { get; private set; }
-    public int UnitWeightGrams { get; private set; }
-
-    private OrderItem() { }
-
-    public static Result<OrderItem> Create(
-        Guid storeId,
-        Guid productId,
-        Guid variantId,
-        string productNameSnapshot,
-        string variantLabelSnapshot,
-        string skuSnapshot,
-        long unitPricePiasters,
-        int quantity,
-        int unitWeightGrams)
-    {
-        if (quantity <= 0)
-        {
-            return Error.Validation("order_item.qty_invalid", "الكمية يجب أن تكون أكبر من صفر.");
-        }
-
-        if (unitPricePiasters <= 0)
-        {
-            return Error.Validation("order_item.price_invalid", "سعر الوحدة غير صالح.");
-        }
-
-        return new OrderItem
-        {
-            StoreId = storeId,
-            ProductId = productId,
-            VariantId = variantId,
-            ProductNameSnapshot = productNameSnapshot,
-            VariantLabelSnapshot = variantLabelSnapshot,
-            SkuSnapshot = skuSnapshot,
-            UnitPricePiasters = unitPricePiasters,
-            Quantity = quantity,
-            LineTotalPiasters = checked(unitPricePiasters * quantity),
-            UnitWeightGrams = Math.Max(0, unitWeightGrams)
-        };
-    }
-
-    internal void AttachToOrder(Guid orderId) => OrderId = orderId;
 }

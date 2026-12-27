@@ -70,7 +70,7 @@ public sealed class LookupTrackingHandler(
 {
     public async Task<Result<TrackingLookupResult>> Handle(LookupTrackingCommand cmd, CancellationToken ct)
     {
-        var normalizedPhone = Domain.Entities.Customer.NormalizePhone(cmd.Phone);
+        var normalizedPhone = Domain.Customers.Customer.NormalizePhone(cmd.Phone);
         var match = await queryService.FindForTrackingLookupAsync(
             cmd.StoreSlug.Trim().ToLowerInvariant(),
             cmd.Code.Trim(),

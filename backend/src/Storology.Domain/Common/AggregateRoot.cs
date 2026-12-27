@@ -1,4 +1,4 @@
-namespace Storology.Domain.Primitives;
+namespace Storology.Domain.Common;
 
 public interface IDomainEvent
 {

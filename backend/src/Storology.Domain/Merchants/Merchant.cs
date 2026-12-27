@@ -1,7 +1,6 @@
 using Storology.Domain.Common;
-using Storology.Domain.Primitives;
 
-namespace Storology.Domain.Entities;
+namespace Storology.Domain.Merchants;
 
 public sealed class Merchant : AggregateRoot
 {

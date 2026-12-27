@@ -1,3 +1,21 @@
+using Storology.Domain.Catalog;
+using Storology.Domain.Catalog.Enums;
+using Storology.Domain.Common;
+using Storology.Domain.Customers;
+using Storology.Domain.Idempotency;
+using Storology.Domain.Merchants;
+using Storology.Domain.Orders;
+using Storology.Domain.Orders.Enums;
+using Storology.Domain.Orders.Events;
+using Storology.Domain.Payments;
+using Storology.Domain.Payments.Enums;
+using Storology.Domain.Payments.Events;
+using Storology.Domain.Shipments;
+using Storology.Domain.Shipments.Enums;
+using Storology.Domain.Shipments.Events;
+using Storology.Domain.Stores;
+using Storology.Domain.Wallets;
+using Storology.Domain.Wallets.Enums;
 using Riok.Mapperly.Abstractions;
 using Storology.Application.Features.Catalog.Dtos;
 using Storology.Application.Features.Checkout.Dtos;
@@ -5,7 +23,6 @@ using Storology.Application.Features.Identity.Dtos;
 using Storology.Application.Features.Shipping.Dtos;
 using Storology.Application.Features.Stores.Dtos;
 using Storology.Application.Features.Wallet.Dtos;
-using Storology.Domain.Entities;
 
 namespace Storology.Application.Common.Mappings;
 
