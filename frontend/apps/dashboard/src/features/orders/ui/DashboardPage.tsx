@@ -14,6 +14,7 @@ const DAY_NAMES_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', '�
 // RTL Egyptian week order: Saturday (rightmost) -> Friday (leftmost)
 const WEEK_ORDER_SAT_TO_FRI = [6, 0, 1, 2, 3, 4, 5];
 const TICK_COUNT = 34;
+const ORDERS_PAGE_SIZE = 5;
 
 /** Smooth monotone cubic Bézier curve through (x, y) points without overshoot */
 function buildSmoothCurvePath(pts: Array<{ x: number; y: number }>): string {
@@ -40,6 +41,7 @@ function buildSmoothCurvePath(pts: Array<{ x: number; y: number }>): string {
 
 export function DashboardPage() {
   const [filter, setFilter] = useState<string>('ALL');
+  const [page, setPage] = useState<number>(1);
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
 
   const { data, isLoading, isError } = useQuery({
@@ -134,6 +136,11 @@ export function DashboardPage() {
     if (filter === 'IN_PROGRESS') return o.orderStatus === 'Confirmed' || o.orderStatus === 'Processing' || o.orderStatus === 'Shipped';
     return o.orderStatus === filter;
   });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ORDERS_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageStartIdx = (currentPage - 1) * ORDERS_PAGE_SIZE;
+  const pageOrders = filtered.slice(pageStartIdx, pageStartIdx + ORDERS_PAGE_SIZE);
 
   const totalProducts = products?.totalProducts ?? 0;
   const publishedProducts = products?.publishedCount ?? 0;
@@ -588,7 +595,10 @@ export function DashboardPage() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setFilter(key)}
+                onClick={() => {
+                  setFilter(key);
+                  setPage(1);
+                }}
                 style={{
                   border: 'none',
                   cursor: 'pointer',
@@ -637,7 +647,7 @@ export function DashboardPage() {
           ) : (
             <>
               <div style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto' }}>
-                {filtered.map((o) => {
+                {pageOrders.map((o) => {
                   const ps = paymentStatusLabel(o.paymentStatus);
                   const ss = o.shipmentStatus ? shipmentStatusLabel(o.shipmentStatus) : null;
                   return (
@@ -674,8 +684,83 @@ export function DashboardPage() {
                   );
                 })}
               </div>
-              <div style={{ flex: 'none', display: 'flex', justifyContent: 'flex-start', padding: '7px 14px 0', fontSize: 11.5, color: '#7D8B86' }}>
-                عرض {filtered.length} من {data.totalOrdersCount} طلب
+              <div
+                style={{
+                  flex: 'none',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '8px 14px 0',
+                  fontSize: 11.5,
+                  color: '#7D8B86'
+                }}
+              >
+                <span>
+                  عرض {pageStartIdx + 1}–{Math.min(pageStartIdx + ORDERS_PAGE_SIZE, filtered.length)} من {filtered.length} طلب
+                </span>
+                {totalPages > 1 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <button
+                      type="button"
+                      disabled={currentPage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      style={{
+                        border: 'none',
+                        borderRadius: 99,
+                        padding: '4px 10px',
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                        fontFamily: 'inherit',
+                        background: '#F3F5F4',
+                        color: currentPage <= 1 ? '#B5C0BC' : '#0B1210',
+                        cursor: currentPage <= 1 ? 'not-allowed' : 'pointer'
+                      }}
+                    >
+                      السابق
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setPage(n)}
+                        style={{
+                          border: 'none',
+                          borderRadius: 99,
+                          minWidth: 26,
+                          height: 26,
+                          padding: '0 8px',
+                          fontSize: 11.5,
+                          fontWeight: 600,
+                          fontFamily: "'Readex Pro', sans-serif",
+                          background: n === currentPage ? '#0A100F' : '#F3F5F4',
+                          color: n === currentPage ? '#FFFFFF' : '#5B6964',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={currentPage >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      style={{
+                        border: 'none',
+                        borderRadius: 99,
+                        padding: '4px 10px',
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                        fontFamily: 'inherit',
+                        background: '#F3F5F4',
+                        color: currentPage >= totalPages ? '#B5C0BC' : '#0B1210',
+                        cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer'
+                      }}
+                    >
+                      التالي
+                    </button>
+                  </div>
+                )}
               </div>
             </>
           )}
