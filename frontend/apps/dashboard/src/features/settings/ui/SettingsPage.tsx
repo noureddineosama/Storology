@@ -255,6 +255,8 @@ export function SettingsPage() {
   const [deliveryEta, setDeliveryEta] = useState('2 إلى 4 أيام عمل');
   const [returnPolicy, setReturnPolicy] = useState('استبدال واسترجاع خلال 14 يومًا.');
   const [privacyPolicy, setPrivacyPolicy] = useState('نحافظ على خصوصية بياناتك.');
+  const [coverUrl, setCoverUrl] = useState<string | null>(null);
+  const [coverUploading, setCoverUploading] = useState(false);
   const [storeMsg, setStoreMsg] = useState<string | null>(null);
   const [storeErr, setStoreErr] = useState<string | null>(null);
 
@@ -297,6 +299,7 @@ export function SettingsPage() {
     setDeliveryEta(store.deliveryEta);
     setReturnPolicy(store.returnPolicy ?? '');
     setPrivacyPolicy(store.privacyPolicy ?? '');
+    setCoverUrl(store.coverUrl ?? null);
   }, [store]);
 
   useEffect(() => {
@@ -308,7 +311,7 @@ export function SettingsPage() {
   }, [paymentSettings]);
 
   const storeMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (override?: { coverUrl?: string | null }) =>
       api.upsertStore({
         name,
         slug,
@@ -316,7 +319,7 @@ export function SettingsPage() {
         tagline,
         description,
         logoUrl: store?.logoUrl ?? null,
-        coverUrl: store?.coverUrl ?? null,
+        coverUrl: override && 'coverUrl' in override ? (override.coverUrl ?? null) : coverUrl,
         ownerName,
         contactEmail,
         contactPhone,
@@ -340,6 +343,33 @@ export function SettingsPage() {
       setStoreMsg(null);
     }
   });
+
+  const handleCoverUpload = async (file: File | undefined, saveImmediately: boolean) => {
+    if (!file) return;
+    setCoverUploading(true);
+    setStoreErr(null);
+    setStoreMsg(null);
+    try {
+      const uploaded = await api.uploadImage(file);
+      setCoverUrl(uploaded.url);
+      if (saveImmediately && store) {
+        storeMutation.mutate({ coverUrl: uploaded.url });
+      }
+    } catch (err) {
+      setStoreErr(err instanceof ApiError ? err.message : 'تعذر رفع صورة المتجر.');
+    } finally {
+      setCoverUploading(false);
+    }
+  };
+
+  const handleRemoveCover = (saveImmediately: boolean) => {
+    setCoverUrl(null);
+    setStoreErr(null);
+    setStoreMsg(null);
+    if (saveImmediately && store) {
+      storeMutation.mutate({ coverUrl: null });
+    }
+  };
 
   const changePwdMutation = useMutation({
     mutationFn: () => api.changePassword({ currentPassword, newPassword }),
@@ -632,32 +662,129 @@ export function SettingsPage() {
                   </div>
                   <div
                     style={{
-                      background: '#E2EEEA',
-                      borderRadius: 18,
-                      textAlign: 'center',
-                      padding: 0,
                       marginTop: 14,
+                      borderRadius: 18,
                       overflow: 'hidden',
-                      border: '1px solid #D8E6DF'
+                      border: coverUrl ? '1px solid #D8E6DF' : '1.5px dashed #B7E4D1',
+                      background: coverUrl ? '#E2EEEA' : '#F6FBF8'
                     }}
                   >
-                    <img
-                      src={
-                        store?.coverUrl
-                          ? store.coverUrl.startsWith('http')
-                            ? store.coverUrl
-                            : `${API_BASE_URL}${store.coverUrl}`
-                          : '/store-cover-default.jpg'
-                      }
-                      alt={name || 'صورة غلاف المتجر'}
-                      style={{
-                        width: '100%',
-                        height: 175,
-                        objectFit: 'cover',
-                        display: 'block'
-                      }}
-                    />
+                    {coverUrl ? (
+                      <img
+                        src={coverUrl.startsWith('http') ? coverUrl : `${API_BASE_URL}${coverUrl}`}
+                        alt={name || 'صورة واجهة المتجر'}
+                        style={{
+                          width: '100%',
+                          height: 175,
+                          objectFit: 'cover',
+                          display: 'block'
+                        }}
+                      />
+                    ) : (
+                      <label
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 8,
+                          height: 175,
+                          padding: 18,
+                          textAlign: 'center',
+                          cursor: coverUploading ? 'wait' : 'pointer',
+                          color: '#0B6B4F'
+                        }}
+                      >
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={coverUploading}
+                          style={{ display: 'none' }}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            e.target.value = '';
+                            void handleCoverUpload(f, true);
+                          }}
+                        />
+                        <span
+                          style={{
+                            width: 48,
+                            height: 48,
+                            borderRadius: 14,
+                            background: '#E2F6ED',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#0B6B4F'
+                          }}
+                        >
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="3" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <path d="M21 15l-5-5L5 21" />
+                          </svg>
+                        </span>
+                        <span style={{ fontSize: 14, fontWeight: 600, color: '#0C0F0E' }}>
+                          {coverUploading ? 'جاري رفع الصورة...' : 'إضافة صورة واجهة المتجر'}
+                        </span>
+                        <span style={{ fontSize: 12.5, color: '#56605D' }}>
+                          اضغط لاختيار صورة تظهر في واجهة متجرك
+                        </span>
+                      </label>
+                    )}
                   </div>
+
+                  {coverUrl && (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}>
+                      <label
+                        style={{
+                          minHeight: 36,
+                          padding: '0 16px',
+                          borderRadius: 99,
+                          background: '#E2F6ED',
+                          color: '#0B6B4F',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          cursor: coverUploading ? 'wait' : 'pointer'
+                        }}
+                      >
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={coverUploading}
+                          style={{ display: 'none' }}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            e.target.value = '';
+                            void handleCoverUpload(f, true);
+                          }}
+                        />
+                        {coverUploading ? 'جاري الرفع...' : 'تغيير صورة المتجر'}
+                      </label>
+                      <button
+                        type="button"
+                        disabled={coverUploading || storeMutation.isPending}
+                        onClick={() => handleRemoveCover(true)}
+                        style={{
+                          minHeight: 36,
+                          padding: '0 14px',
+                          borderRadius: 99,
+                          border: '1px solid #E3E9E6',
+                          background: '#FFFFFF',
+                          color: '#B42318',
+                          fontFamily: 'inherit',
+                          fontSize: 13,
+                          fontWeight: 500,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        حذف
+                      </button>
+                    </div>
+                  )}
                   <div dir="ltr" style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, marginTop: 12, wordBreak: 'break-all' }}>
                     <a
                       href={`${STOREFRONT_BASE_URL}/s/${slug || 'your-store'}`}
