@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
 import { api } from '../../../shared/api';
 
-export function PaymentsPage() {
+export function PaymentsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({
     queryKey: ['payment-settings'],
@@ -85,29 +85,30 @@ export function PaymentsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
-      {/* Header */}
-      <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600 }}>وسائل الدفع</h1>
-          <p style={{ margin: 0, fontSize: 14, color: '#56615d' }}>
-            فعّل الدفع بالبطاقات واضبط مفاتيح Paymob Test Mode (الأسرار تُشفَّر في الخادم).
-          </p>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span
-            style={{
-              padding: '10px 16px',
-              borderRadius: 22,
-              background: '#fdf0cf',
-              color: '#6e4c00',
-              fontSize: 13,
-              fontWeight: 600
-            }}
-          >
-            وضع الاختبار
-          </span>
-        </div>
-      </header>
+      {!embedded && (
+        <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600 }}>وسائل الدفع</h1>
+            <p style={{ margin: 0, fontSize: 14, color: '#56615d' }}>
+              فعّل الدفع بالبطاقات واضبط مفاتيح Paymob Test Mode (الأسرار تُشفَّر في الخادم).
+            </p>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span
+              style={{
+                padding: '10px 16px',
+                borderRadius: 22,
+                background: '#fdf0cf',
+                color: '#6e4c00',
+                fontSize: 13,
+                fontWeight: 600
+              }}
+            >
+              وضع الاختبار
+            </span>
+          </div>
+        </header>
+      )}
 
       {error && (
         <div className="st-alert st-alert-danger" role="alert">

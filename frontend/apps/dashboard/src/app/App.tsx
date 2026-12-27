@@ -4,7 +4,6 @@ import { MerchantLayout } from './MerchantLayout';
 import { LoginPage } from '../features/auth/ui/LoginPage';
 import { ProductsPage } from '../features/catalog/ui/ProductsPage';
 import { ProductEditPage } from '../features/catalog/ui/ProductEditPage';
-import { PaymentsPage } from '../features/payments/ui/PaymentsPage';
 import { DashboardPage } from '../features/orders/ui/DashboardPage';
 import { OrderDetailPage } from '../features/orders/ui/OrderDetailPage';
 import { ShippingSimulatorPage } from '../features/shipping/ui/ShippingSimulatorPage';
@@ -31,7 +30,7 @@ export function App() {
             <Route path="/setup" element={<Navigate to="/settings" replace />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/products/:productId" element={<ProductEditPage />} />
-            <Route path="/payments" element={<PaymentsPage />} />
+            <Route path="/payments" element={<Navigate to="/settings?tab=payments" replace />} />
             <Route path="/orders/:orderId" element={<OrderDetailPage />} />
             <Route path="/shipping" element={<ShippingSimulatorPage />} />
             <Route path="/wallet" element={<WalletPage />} />

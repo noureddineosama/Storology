@@ -128,13 +128,6 @@ export function MerchantLayout() {
             <span className="st-sidebar-label">المنتجات</span>
           </NavLink>
 
-          <NavLink to="/payments" title="وسائل الدفع" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ flex: 'none' }}>
-              <path d="M3 6h18v12H3zM3 10h18M7 15h4" />
-            </svg>
-            <span className="st-sidebar-label">وسائل الدفع</span>
-          </NavLink>
-
           <NavLink to="/shipping" title="الشحن" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ flex: 'none' }}>
               <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />

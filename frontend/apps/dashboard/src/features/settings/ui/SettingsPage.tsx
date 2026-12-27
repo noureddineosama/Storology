@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, type CurrentMerchantDto } from '@storology/api-client';
 import { Button, Card, Field, PageHeader, ProductArtwork, StatusBadge, formatEgp } from '@storology/ui';
 import { api, API_BASE_URL, STOREFRONT_BASE_URL } from '../../../shared/api';
+import { PaymentsPage } from '../../payments/ui/PaymentsPage';
 
 const GOVERNORATES = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية', 'المنوفية', 'الغربية', 'بورسعيد', 'الإسماعيلية', 'السويس', 'المنيا', 'أسيوط', 'الأقصر', 'أسوان'];
 const CATEGORIES = ['ملابس وأزياء', 'إكسسوارات', 'إلكترونيات', 'منزل ومطبخ', 'جمال وعناية', 'صيدلية', 'سوبر ماركت', 'أخرى'];
@@ -14,15 +15,26 @@ export function SettingsPage() {
   const me = useOutletContext<CurrentMerchantDto>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [tab, setTab] = useState<SettingsTab>('store');
+  const initialTab = searchParams.get('tab');
+  const [tab, setTab] = useState<SettingsTab>(
+    initialTab === 'account' ? 'account' : initialTab === 'payments' || initialTab === 'system' ? 'system' : 'store'
+  );
+
+  useEffect(() => {
+    const t = searchParams.get('tab');
+    if (t === 'account') setTab('account');
+    else if (t === 'payments' || t === 'system') setTab('system');
+    else if (t === 'store') setTab('store');
+  }, [searchParams]);
+
+  const selectTab = (next: SettingsTab) => {
+    setTab(next);
+    setSearchParams(next === 'store' ? {} : { tab: next === 'system' ? 'payments' : next }, { replace: true });
+  };
 
   const { data: store, isLoading: storeLoading } = useQuery({ queryKey: ['store'], queryFn: () => api.getStore() });
-  const { data: paymentSettings } = useQuery({
-    queryKey: ['payment-settings'],
-    queryFn: () => api.getPaymentSettings(),
-    enabled: Boolean(me.store)
-  });
 
   // Store Setup form state (moved from StoreSetupPage)
   const [name, setName] = useState('');
@@ -173,7 +185,7 @@ export function SettingsPage() {
           <button
             key={key}
             type="button"
-            onClick={() => setTab(key as SettingsTab)}
+            onClick={() => selectTab(key as SettingsTab)}
             className={`st-btn ${tab === key ? 'st-btn-dark' : 'st-btn-outline'}`}
             style={{ minHeight: 46, padding: '0 24px', fontSize: 15 }}
           >
@@ -311,7 +323,13 @@ export function SettingsPage() {
                     <StatusBadge label="المنتجات" variant="warning" />
                   </li>
                   <li style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Link to="/payments" style={{ color: '#0B1210' }}>وسيلة دفع مفعّلة</Link>
+                    <button
+                      type="button"
+                      onClick={() => selectTab('system')}
+                      style={{ background: 'none', border: 0, padding: 0, color: '#0B1210', fontFamily: 'inherit', fontSize: 'inherit', cursor: 'pointer' }}
+                    >
+                      وسيلة دفع مفعّلة
+                    </button>
                     <StatusBadge label="الدفع" variant="neutral" />
                   </li>
                 </ul>
@@ -378,80 +396,53 @@ export function SettingsPage() {
 
       {/* TAB 3: Payments, System & Demo Accounts */}
       {tab === 'system' && (
-        <div className="st-two-col">
-          <div className="st-two-col-main">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {me.store ? (
+            <PaymentsPage embedded />
+          ) : (
             <Card>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <p style={{ color: '#5B6964', margin: 0 }}>أنشئ متجرك أولًا لعرض إعدادات وسائل الدفع.</p>
+            </Card>
+          )}
+
+          <div className="st-two-col">
+            <div className="st-two-col-main">
+              <Card>
                 <div>
-                  <h2 style={{ fontSize: 20 }}>بوابة الدفع والربط (Paymob)</h2>
-                  <p style={{ color: '#5B6964', fontSize: 14 }}>حالة تفعيل الدفع الإلكتروني ورابط الـ Webhook.</p>
+                  <h2 style={{ fontSize: 20 }}>الحسابات التجريبية المتاحة</h2>
+                  <p style={{ color: '#5B6964', fontSize: 14 }}>للتبديل بين المتاجر المعزولة واختبار عزل البيانات:</p>
                 </div>
-                <Link to="/payments" className="st-btn st-btn-outline" style={{ minHeight: 42, padding: '0 20px', fontSize: 14 }}>
-                  إدارة وسائل الدفع
-                </Link>
-              </div>
-              {paymentSettings ? (
-                <>
-                  <div className="st-kv">
-                    <span className="st-kv-label">بطاقة بنكية (Paymob)</span>
-                    <StatusBadge label={paymentSettings.paymobCardEnabled ? 'مفعّلة' : 'غير مفعّلة'} variant={paymentSettings.paymobCardEnabled ? 'success' : 'neutral'} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14 }}>
+                  <div style={{ padding: 14, borderRadius: 16, background: '#F6F7F7', border: '1px solid #E4E9E7' }}>
+                    <strong>متجر بيت القطن (/s/bayt-elqotn)</strong>
+                    <div dir="ltr" style={{ color: '#5B6964', marginTop: 4 }}>mina@baytelqotn.test / Storology123!</div>
                   </div>
-                  <div className="st-kv">
-                    <span className="st-kv-label">وضع التشغيل</span>
-                    <StatusBadge label={paymentSettings.useFakeGateway ? 'محاكي التطوير (Fake Gateway)' : 'Paymob Test Mode'} variant="warning" />
+                  <div style={{ padding: 14, borderRadius: 16, background: '#F6F7F7', border: '1px solid #E4E9E7' }}>
+                    <strong>متجر ديمو (/s/demo-store)</strong>
+                    <div dir="ltr" style={{ color: '#5B6964', marginTop: 4 }}>demo@storology.test / Storology123!</div>
                   </div>
-                  <div className="st-kv">
-                    <span className="st-kv-label">المفاتيح السرية</span>
-                    <StatusBadge
-                      label={paymentSettings.hasSecretKey && paymentSettings.hasHmacSecret ? 'محفوظة ومشفّرة ✓' : 'غير مكتملة'}
-                      variant={paymentSettings.hasSecretKey && paymentSettings.hasHmacSecret ? 'success' : 'neutral'}
-                    />
+                  <div style={{ padding: 14, borderRadius: 16, background: '#F6F7F7', border: '1px solid #E4E9E7' }}>
+                    <strong>حساب الإدارة (Admin)</strong>
+                    <div dir="ltr" style={{ color: '#5B6964', marginTop: 4 }}>admin@storology.test / Storology123!</div>
                   </div>
-                  <div className="st-kv">
-                    <span className="st-kv-label">Webhook URL</span>
-                    <span dir="ltr" style={{ fontSize: 13, color: '#0B6B53', wordBreak: 'break-all' }}>{paymentSettings.webhookUrl}</span>
-                  </div>
-                </>
-              ) : (
-                <p style={{ color: '#5B6964' }}>أنشئ متجرك أولًا لعرض إعدادات الدفع.</p>
-              )}
-            </Card>
+                </div>
+              </Card>
+            </div>
 
-            <Card>
-              <div>
-                <h2 style={{ fontSize: 20 }}>الحسابات التجريبية المتاحة</h2>
-                <p style={{ color: '#5B6964', fontSize: 14 }}>للتبديل بين المتاجر المعزولة واختبار عزل البيانات:</p>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14 }}>
-                <div style={{ padding: 14, borderRadius: 16, background: '#F6F7F7', border: '1px solid #E4E9E7' }}>
-                  <strong>متجر بيت القطن (/s/bayt-elqotn)</strong>
-                  <div dir="ltr" style={{ color: '#5B6964', marginTop: 4 }}>mina@baytelqotn.test / Storology123!</div>
+            <aside className="st-two-col-aside">
+              <div className="st-card" style={{ background: '#F5F7F6', border: '1px solid #E3E9E6' }}>
+                <div>
+                  <span style={{ color: '#0B6B4F', fontSize: 13, fontWeight: 600 }}>معلومات النظام</span>
+                  <h2 style={{ fontSize: 22, marginTop: 4, color: '#0C100F' }}>Storology Platform</h2>
                 </div>
-                <div style={{ padding: 14, borderRadius: 16, background: '#F6F7F7', border: '1px solid #E4E9E7' }}>
-                  <strong>متجر ديمو (/s/demo-store)</strong>
-                  <div dir="ltr" style={{ color: '#5B6964', marginTop: 4 }}>demo@storology.test / Storology123!</div>
-                </div>
-                <div style={{ padding: 14, borderRadius: 16, background: '#F6F7F7', border: '1px solid #E4E9E7' }}>
-                  <strong>حساب الإدارة (Admin)</strong>
-                  <div dir="ltr" style={{ color: '#5B6964', marginTop: 4 }}>admin@storology.test / Storology123!</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14 }}>
+                  <div className="st-kv"><span style={{ color: '#55645E' }}>الواجهة الخلفية</span><span dir="ltr" style={{ color: '#0B6B4F', fontWeight: 600 }}>{API_BASE_URL}</span></div>
+                  <div className="st-kv"><span style={{ color: '#55645E' }}>واجهة المتاجر</span><span dir="ltr" style={{ color: '#0B6B4F', fontWeight: 600 }}>{STOREFRONT_BASE_URL}</span></div>
+                  <div className="st-kv"><span style={{ color: '#55645E' }}>عمولة المنصة</span><strong style={{ color: '#0C100F' }}>1% لكل طلب مؤكد</strong></div>
                 </div>
               </div>
-            </Card>
+            </aside>
           </div>
-
-          <aside className="st-two-col-aside">
-            <Card dark>
-              <div>
-                <span style={{ color: '#57E3B5', fontSize: 13 }}>معلومات النظام</span>
-                <h2 style={{ fontSize: 22, marginTop: 4 }}>Storology Platform</h2>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14 }}>
-                <div className="st-kv"><span style={{ color: '#AEBDB8' }}>الواجهة الخلفية</span><span dir="ltr" style={{ color: '#57E3B5' }}>{API_BASE_URL}</span></div>
-                <div className="st-kv"><span style={{ color: '#AEBDB8' }}>واجهة المتاجر</span><span dir="ltr" style={{ color: '#57E3B5' }}>{STOREFRONT_BASE_URL}</span></div>
-                <div className="st-kv"><span style={{ color: '#AEBDB8' }}>عمولة المنصة</span><span>1% لكل طلب مؤكد</span></div>
-              </div>
-            </Card>
-          </aside>
         </div>
       )}
     </div>
