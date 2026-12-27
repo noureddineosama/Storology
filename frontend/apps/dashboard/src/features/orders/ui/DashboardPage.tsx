@@ -362,24 +362,24 @@ export function DashboardPage() {
 
             {/* Segmented Order Distribution Bar */}
             {hasOrderDist ? (
-              <div style={{ display: 'flex', gap: '0.25rem', height: '0.4375rem', width: '100%' }}>
+              <div style={{ display: 'flex', gap: '0.25rem', height: 7, flex: 'none', width: '100%' }}>
                 {analytics.completedCount > 0 && (
-                  <span style={{ flex: analytics.completedCount, borderRadius: '99rem', background: '#4CC99A', display: 'block' }} />
+                  <span style={{ flex: analytics.completedCount, borderRadius: '99rem', background: '#4CC99A', display: 'block', height: '100%' }} />
                 )}
                 {analytics.inProgressCount > 0 && (
-                  <span style={{ flex: analytics.inProgressCount, borderRadius: '99rem', background: '#4C7DF0', display: 'block' }} />
+                  <span style={{ flex: analytics.inProgressCount, borderRadius: '99rem', background: '#4C7DF0', display: 'block', height: '100%' }} />
                 )}
                 {analytics.pendingCount > 0 && (
-                  <span style={{ flex: analytics.pendingCount, borderRadius: '99rem', background: '#D49A0A', display: 'block' }} />
+                  <span style={{ flex: analytics.pendingCount, borderRadius: '99rem', background: '#D49A0A', display: 'block', height: '100%' }} />
                 )}
                 {analytics.cancelledCount > 0 && (
-                  <span style={{ flex: analytics.cancelledCount, borderRadius: '99rem', background: '#C0352B', display: 'block' }} />
+                  <span style={{ flex: analytics.cancelledCount, borderRadius: '99rem', background: '#C0352B', display: 'block', height: '100%' }} />
                 )}
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: `repeat(${TICK_COUNT}, 1fr)`, gap: '0.1875rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: `repeat(${TICK_COUNT}, 1fr)`, gap: '0.1875rem', flex: 'none' }}>
                 {Array.from({ length: TICK_COUNT }, (_, i) => (
-                  <span key={i} style={{ height: '0.4375rem', borderRadius: '0.25rem', background: '#EAEFED', display: 'block' }} />
+                  <span key={i} style={{ height: 7, borderRadius: '0.25rem', background: '#EAEFED', display: 'block' }} />
                 ))}
               </div>
             )}
