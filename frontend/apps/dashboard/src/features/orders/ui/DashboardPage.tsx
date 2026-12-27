@@ -103,24 +103,9 @@ export function DashboardPage() {
         title="لوحة التحكم"
         subtitle="تابع مبيعات متجرك والطلبات والمخزون لحظة بلحظة."
         actions={
-          <>
-            {data.needsRefundCount > 0 && (
-              <StatusBadge label={`${data.needsRefundCount} يتطلب استرداد`} variant="danger" />
-            )}
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 7,
-                fontSize: 13,
-                color: '#0A5A43',
-                fontWeight: 500
-              }}
-            >
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#0B6B53' }} />
-              تحديث مباشر
-            </span>
-          </>
+          data.needsRefundCount > 0 ? (
+            <StatusBadge label={`${data.needsRefundCount} يتطلب استرداد`} variant="danger" />
+          ) : undefined
         }
       />
 
