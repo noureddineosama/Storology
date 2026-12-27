@@ -79,6 +79,7 @@ public sealed class ShipmentEventConfiguration : IEntityTypeConfiguration<Shipme
     {
         builder.ToTable("shipment_events");
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(24);
         builder.Property(x => x.TitleAr).IsRequired().HasMaxLength(120);
         builder.Property(x => x.DescriptionAr).IsRequired().HasMaxLength(400);

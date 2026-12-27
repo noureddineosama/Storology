@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Npgsql;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
 using Testcontainers.PostgreSql;
@@ -45,6 +46,18 @@ public sealed class StorologyWebAppFactory : WebApplicationFactory<Program>, IAs
                 .Build();
             await _postgres.StartAsync();
         }
+        else
+        {
+            await using var conn = new NpgsqlConnection(_externalConnectionString);
+            await conn.OpenAsync();
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = "DROP SCHEMA IF EXISTS wolverine CASCADE; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;";
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        // Ensure WebApplication.CreateBuilder(args) reads the test DB before ConfigureAppConfiguration runs
+        Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", ConnectionString);
+        Environment.SetEnvironmentVariable("ConnectionStrings__Redis", "");
 
         // Force server startup so migrations + seed run once
         _ = CreateClient();

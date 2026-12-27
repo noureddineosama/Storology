@@ -31,6 +31,7 @@ public sealed class OrderRepository(StorologyDbContext db) : IOrderRepository
 
     public async Task<string> GenerateNextOrderNumberAsync(Guid storeId, CancellationToken ct = default)
     {
+        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(774124)", ct);
         var count = await db.Orders.CountAsync(x => x.StoreId == storeId, ct);
         return $"ST-{1001 + count}";
     }

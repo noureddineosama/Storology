@@ -25,7 +25,7 @@ public sealed class StoreWalletRepository(StorologyDbContext db) : IStoreWalletR
 {
     public Task<StoreWallet?> GetForUpdateAsync(Guid storeId, CancellationToken ct = default) =>
         db.StoreWallets
-            .FromSql($"SELECT * FROM store_wallets WHERE \"StoreId\" = {storeId} FOR UPDATE")
+            .FromSql($"SELECT *, xmin FROM store_wallets WHERE \"StoreId\" = {storeId} FOR UPDATE")
             .FirstOrDefaultAsync(ct);
 
     public Task<bool> CommissionEntryExistsAsync(Guid orderId, CancellationToken ct = default) =>

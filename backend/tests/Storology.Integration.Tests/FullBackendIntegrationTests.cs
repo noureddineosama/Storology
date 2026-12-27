@@ -469,7 +469,7 @@ public sealed class FullBackendIntegrationTests(StorologyWebAppFactory factory) 
             var db = scope.ServiceProvider.GetRequiredService<StorologyDbContext>();
             await using var tx = await db.Database.BeginTransactionAsync();
             var bogusOrderId = Guid.CreateVersion7();
-            await db.Database.ExecuteSqlAsync($"INSERT INTO wolverine.wolverine_outgoing_envelopes (id, owner_id, destination, deliver_by, body, attempts) VALUES ({bogusOrderId}, 0, 'local://test', NULL, {new byte[] { 1 }}, 0)");
+            await db.Database.ExecuteSqlAsync($"INSERT INTO wolverine.wolverine_outgoing_envelopes (id, owner_id, destination, deliver_by, body, attempts, message_type) VALUES ({bogusOrderId}, 0, 'local://test', NULL, {new byte[] { 1 }}, 0, 'TestMessage')");
             await tx.RollbackAsync();
 
             var count = await db.Database.SqlQuery<int>($"SELECT COUNT(*)::int AS \"Value\" FROM wolverine.wolverine_outgoing_envelopes WHERE id = {bogusOrderId}").FirstAsync();

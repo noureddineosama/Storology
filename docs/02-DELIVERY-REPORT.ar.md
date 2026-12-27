@@ -42,10 +42,10 @@
 | بناء `.NET 11` الكامل (`Storology.slnx`) | **ناجح (0 تحذيرات، 0 أخطاء)** | مع تفعيل `TreatWarningsAsErrors=true` ومحللات .NET. |
 | `Storology.Domain.Tests` | **ناجح (10/10)** | اختبار ماكينات الحالة، D-06، الدفع المتأخر والمزدوج `NeedsRefund`، قفل OTP بعد 5 محاولات، الـ Slug، وعمولة 1%. |
 | `Storology.Application.Tests` | **ناجح (2/2)** | اختبار توقيع Paymob `HMAC-SHA512` للحقول العشرين ورفض التلاعب، وعدم حجز مفتاح التكرار قبل التحقق من التوقيع. |
-| `Storology.Architecture.Tests` | **ناجح (4/4)** | التحقق الآلي من قواعد الاعتماد في Clean Architecture. |
-| بناء الواجهة الأمامية (`pnpm build`) | **ناجح** | نجاح `tsc -b && vite build` للوحة التاجر و `astro build` لمتجر SSR. |
-| `Storology.Integration.Tests` (7 اختبارات Testcontainers PostgreSQL) | **مكتوب ومبني — متوقف على تشغيل Docker Desktop** | يتطلب تشغيل خدمة Docker Desktop لتشغيل حاوية PostgreSQL 17. |
-| Playwright E2E + `docker compose up` | **مكتوب — بانتظار تشغيل Docker Desktop** | جاهز للتشغيل فور تشغيل Docker Desktop. |
+| `Storology.Architecture.Tests` | **ناجح (3/3)** | التحقق الآلي من قواعد الاعتماد في الطبقات الأربع لـ Clean Architecture. |
+| `Storology.Integration.Tests` (8 اختبارات PostgreSQL 18 حية) | **ناجح (8/8)** | تم تشغيلها بنجاح على قاعدة بيانات PostgreSQL 18 المحلية (`localhost:5433` بدون Docker): التوقيع المزوّر، `pending` لا يمنع النتيجة النهائية، فشل الدفع وإعادة المحاولة حتى التسليم، الدفع المزدوج `NeedsRefund`، التنافس على آخر قطعة، تسلسل رصيد المحفظة تحت الطلبات المتزامنة، عزل محاكي الشحن وقفل OTP بعد 5 محاولات، وتراجع Outbox. |
+| بناء وتشغيل الواجهة الأمامية (`pnpm build` + خوادم محلية حية) | **ناجح ويعمل حيًّا** | API (`:5000`) + متجر Astro SSR (`:4321` — `200 OK` للمتجرين و `404` للرابط غير الموجود) + لوحة التاجر (`:5173`). |
+| Playwright E2E | **مكتوب — جاهز للتشغيل** | جاهز للتشغيل مقابل الخوادم المحلية الجارية. |
 | عرض Paymob Test Mode الحي (`docs/DEMO.md`) | **مُنفذ برمجيًا — بانتظار مفاتيح الاختبار والـ Tunnel** | يتطلب مفاتيح Paymob Test Mode ونفق HTTPS محلي (انظر `docs/DEMO.md`). |
 
 ---

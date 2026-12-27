@@ -61,11 +61,12 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
-
-        services.AddDbContextWithWolverineIntegration<StorologyDbContext>(
-            opts => opts.UseNpgsql(connectionString));
+        services.AddDbContextWithWolverineIntegration<StorologyDbContext>((sp, opts) =>
+        {
+            var conn = sp.GetRequiredService<IConfiguration>().GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+            opts.UseNpgsql(conn);
+        });
 
         services.AddIdentityCore<ApplicationUser>(opts =>
         {
@@ -149,6 +150,7 @@ public static class DependencyInjection
 
         hostBuilder.UseWolverine(opts =>
         {
+            opts.ServiceLocationPolicy = JasperFx.CodeGeneration.Model.ServiceLocationPolicy.AllowedButWarn;
             opts.Discovery.IncludeAssembly(typeof(Storology.Application.DependencyInjection).Assembly);
             opts.Discovery.IncludeAssembly(typeof(DependencyInjection).Assembly);
 

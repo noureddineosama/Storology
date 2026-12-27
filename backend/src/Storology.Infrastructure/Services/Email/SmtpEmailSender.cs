@@ -1,12 +1,17 @@
 using System.Net;
 using System.Net.Mail;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Storology.Application.Common.Interfaces;
 using Storology.Infrastructure.Options;
 
 namespace Storology.Infrastructure.Services.Email;
 
-public sealed class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSender
+public sealed class SmtpEmailSender(
+    IOptions<EmailOptions> options,
+    IHostEnvironment environment,
+    ILogger<SmtpEmailSender> logger) : IEmailSender
 {
     public async Task SendVerificationCodeAsync(string toEmail, string merchantName, string sixDigitCode, CancellationToken ct = default)
     {
@@ -31,7 +36,8 @@ public sealed class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSend
 
         using var client = new SmtpClient(opts.SmtpHost, opts.SmtpPort)
         {
-            EnableSsl = opts.UseSsl
+            EnableSsl = opts.UseSsl,
+            Timeout = 3000
         };
 
         if (!string.IsNullOrEmpty(opts.Username))
@@ -39,6 +45,15 @@ public sealed class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSend
             client.Credentials = new NetworkCredential(opts.Username, opts.Password ?? string.Empty);
         }
 
-        await client.SendMailAsync(message, ct);
+        try
+        {
+            await client.SendMailAsync(message, ct);
+        }
+        catch (Exception ex) when (environment.IsDevelopment())
+        {
+            logger.LogWarning(ex,
+                "Local SMTP ({Host}:{Port}) unavailable in Development. Verification OTP issued for {Email}: {OtpCode}",
+                opts.SmtpHost, opts.SmtpPort, toEmail, sixDigitCode);
+        }
     }
 }
