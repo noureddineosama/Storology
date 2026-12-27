@@ -2,60 +2,299 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { DASHBOARD_URL } from '../shared/api';
 ---
-<BaseLayout title="Storology — الصفحة الرئيسية">
+<BaseLayout title="Storology — ابدأ متجرك الإلكتروني">
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .lp-hero-shell {
+      position: relative;
+      overflow: hidden;
+      background: #0A100F;
+      color: #FFFFFF;
+      margin: 12px;
+      border-radius: 36px;
+      isolation: isolate;
+    }
+
+    .lp-hero-glow {
+      position: absolute;
+      inset: -20% -10% auto -10%;
+      height: 560px;
+      background:
+        radial-gradient(600px 320px at 50% 25%, rgba(87, 227, 181, 0.16), transparent 70%),
+        radial-gradient(460px 260px at 80% 10%, rgba(11, 107, 83, 0.24), transparent 72%);
+      pointer-events: none;
+      z-index: -1;
+      animation: lpGlowPulse 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes lpGlowPulse {
+      0% { opacity: 0.78; transform: scale(1) translateY(0); }
+      100% { opacity: 1; transform: scale(1.06) translateY(-10px); }
+    }
+
+    @keyframes lpFadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes lpBarGrow {
+      from { transform: scaleY(0); opacity: 0.3; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    @keyframes lpPulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(87, 227, 181, 0.65); }
+      50% { box-shadow: 0 0 0 8px rgba(87, 227, 181, 0); }
+    }
+
+    .lp-enter {
+      opacity: 0;
+      animation: lpFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .lp-d1 { animation-delay: 0.08s; }
+    .lp-d2 { animation-delay: 0.16s; }
+    .lp-d3 { animation-delay: 0.24s; }
+    .lp-d4 { animation-delay: 0.34s; }
+    .lp-d5 { animation-delay: 0.44s; }
+
+    .lp-nav-link {
+      position: relative;
+      color: #AEBDB8;
+      padding: 10px 0;
+      transition: color 0.2s ease;
+    }
+    .lp-nav-link::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 4px;
+      width: 0;
+      height: 2px;
+      background: #57E3B5;
+      border-radius: 99px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lp-nav-link:hover {
+      color: #FFFFFF;
+    }
+    .lp-nav-link:hover::after {
+      width: 100%;
+    }
+
+    .lp-cta-mint {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.2s ease;
+    }
+    .lp-cta-mint:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -10px rgba(87, 227, 181, 0.55);
+      opacity: 1 !important;
+    }
+    .lp-cta-ghost {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .lp-cta-ghost:hover {
+      transform: translateY(-2px);
+      border-color: #57E3B5 !important;
+      background: rgba(87, 227, 181, 0.08) !important;
+      opacity: 1 !important;
+    }
+
+    .lp-live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #57E3B5;
+      animation: lpPulseDot 2.2s ease-in-out infinite;
+    }
+
+    .lp-bar {
+      flex: 1;
+      border-radius: 8px;
+      transform-origin: bottom;
+      transform: scaleY(0);
+      animation: lpBarGrow 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: filter 0.2s ease, transform 0.25s ease;
+    }
+    .lp-bar:hover {
+      filter: brightness(1.25);
+    }
+
+    .lp-order-preview {
+      flex: 1 1 280px;
+      background: #FFFFFF;
+      color: #0B1210;
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .lp-order-preview:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.45);
+    }
+    .lp-order-preview svg {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lp-order-preview:hover svg {
+      transform: scale(1.07) rotate(-2deg);
+    }
+
+    .lp-bento-card {
+      background: #FFFFFF;
+      color: #0B1210;
+      border: 1px solid #E4E9E7;
+      border-radius: 32px;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 250px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.25s ease;
+    }
+    .lp-bento-card:hover {
+      transform: translateY(-6px);
+      border-color: #9FB3AD;
+      box-shadow: 0 24px 46px -26px rgba(10, 16, 15, 0.25);
+      color: #0B1210;
+    }
+    .lp-bento-card-dark {
+      background: linear-gradient(145deg, #0E1B18 0%, #0A100F 100%);
+      color: #FFFFFF;
+      border: 1px solid #1E2E29;
+      border-radius: 32px;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 250px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.25s ease;
+    }
+    .lp-bento-card-dark:hover {
+      transform: translateY(-6px);
+      border-color: #57E3B5;
+      box-shadow: 0 24px 48px -22px rgba(10, 16, 15, 0.45);
+      color: #FFFFFF;
+    }
+
+    .lp-pill-chip {
+      border: 1px solid #CBD5D1;
+      border-radius: 99px;
+      padding: 8px 18px;
+      font-size: 14px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .lp-bento-card:hover .lp-pill-chip {
+      border-color: #0B6B53;
+      background: #F3F9F7;
+    }
+
+    .lp-pricing-card {
+      background: #FFFFFF;
+      border: 1px solid #E4E9E7;
+      border-radius: 36px;
+      padding: 48px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      align-items: center;
+      box-shadow: 0 18px 40px -28px rgba(10, 16, 15, 0.22);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+    .lp-pricing-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 26px 52px -28px rgba(10, 16, 15, 0.28);
+    }
+
+    /* Scroll reveal */
+    .lp-reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lp-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lp-hero-glow, .lp-enter, .lp-bar, .lp-live-dot {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .lp-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+
   <div style="background: #F6F7F7; color: #0B1210; min-height: 100vh;">
-    <div style="background: #0A100F; color: #FFFFFF; margin: 12px; border-radius: 36px;">
+    <div class="lp-hero-shell">
+      <div class="lp-hero-glow" aria-hidden="true"></div>
+
       <header style="max-width: 1200px; margin: 0 auto; padding: 28px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
         <div dir="ltr" style="font: 600 24px 'Readex Pro', sans-serif;">
           Storology<span style="color: #57E3B5;">.</span>
         </div>
         <nav style="display: flex; flex-wrap: wrap; gap: 34px; font-size: 15px;">
-          <a href="#steps" style="color: #AEBDB8; padding: 10px 0;">إزاي بتشتغل</a>
-          <a href="#pricing" style="color: #AEBDB8; padding: 10px 0;">العمولة</a>
-          <a href="/s/bayt-elqotn" style="color: #AEBDB8; padding: 10px 0;">متجر بيت القطن</a>
-          <a href="/s/demo-store" style="color: #AEBDB8; padding: 10px 0;">متجر ديمو</a>
+          <a href="#steps" class="lp-nav-link">إزاي بتشتغل</a>
+          <a href="#pricing" class="lp-nav-link">العمولة</a>
+          <a href="/s/bayt-elqotn" class="lp-nav-link">متجر بيت القطن</a>
+          <a href="/s/demo-store" class="lp-nav-link">متجر ديمو</a>
         </nav>
-        <a href={`${DASHBOARD_URL}/login`} class="st-btn st-btn-white">ابدأ متجرك</a>
+        <a href={`${DASHBOARD_URL}/login`} class="st-btn st-btn-white lp-cta-mint">ابدأ متجرك</a>
       </header>
 
-      <section style="max-width: 900px; margin: 0 auto; padding: 72px 28px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px;">
-        <span style="border: 1px solid #2A3A35; border-radius: 99px; padding: 7px 20px; font-size: 14px; color: #AEBDB8;">
-          بدون اشتراك شهري
+      <section style="max-width: 900px; margin: 0 auto; padding: 64px 28px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px;">
+        <span class="lp-enter lp-d1" style="display: inline-flex; align-items: center; gap: 8px; border: 1px solid #2A3A35; background: rgba(255,255,255,0.03); border-radius: 99px; padding: 7px 20px; font-size: 14px; color: #AEBDB8;">
+          <span class="lp-live-dot" aria-hidden="true"></span>
+          بدون اشتراك شهري · عمولة 1% فقط عند البيع
         </span>
-        <h1 style="font-size: clamp(36px, 6vw, 68px); font-weight: 500; line-height: 1.35;">
+        <h1 class="lp-enter lp-d2" style="font-size: clamp(36px, 6vw, 68px); font-weight: 500; line-height: 1.32;">
           التجارة بتاعتك،<br /><span style="color: #57E3B5;">في مستوى تاني.</span>
         </h1>
-        <p style="font-size: 20px; color: #AEBDB8; max-width: 600px; font-weight: 300;">
+        <p class="lp-enter lp-d3" style="font-size: 20px; color: #AEBDB8; max-width: 600px; font-weight: 300;">
           متجر أنيق، دفع آمن، وشحن تقدر تتابعه. كل ده من لوحة تحكم واحدة.
         </p>
-        <div style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;">
-          <a href={`${DASHBOARD_URL}/login`} class="st-btn st-btn-mint">أنشئ متجرك مجانًا</a>
-          <a href="/s/bayt-elqotn" class="st-btn st-btn-ghost-dark">جرّب الشراء كعميل</a>
+        <div class="lp-enter lp-d4" style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;">
+          <a href={`${DASHBOARD_URL}/login`} class="st-btn st-btn-mint lp-cta-mint">أنشئ متجرك مجانًا ←</a>
+          <a href="/s/bayt-elqotn" class="st-btn st-btn-ghost-dark lp-cta-ghost">جرّب الشراء كعميل</a>
         </div>
       </section>
 
-      <section style="max-width: 1100px; margin: 0 auto; padding: 0 28px 64px;">
-        <div style="background: #111A18; border: 1px solid #24322E; border-radius: 32px; padding: 22px; display: flex; flex-wrap: wrap; gap: 18px;">
-          <div style="flex: 2 1 460px; background: #0A100F; border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 22px;">
+      <section class="lp-enter lp-d5" style="max-width: 1100px; margin: 0 auto; padding: 0 28px 64px;">
+        <div style="background: rgba(17, 26, 24, 0.88); border: 1px solid #24322E; border-radius: 32px; padding: 22px; display: flex; flex-wrap: wrap; gap: 18px; backdrop-filter: blur(8px);">
+          <div style="flex: 2 1 460px; background: #0A100F; border: 1px solid #1B2925; border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 22px;">
             <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-end;">
               <div>
                 <p style="color: #AEBDB8; font-size: 14px;">إجمالي المبيعات · مثال توضيحي</p>
                 <strong style="font: 500 40px 'Readex Pro', sans-serif;">760 ج.م</strong>
               </div>
-              <span style="color: #57E3B5;">طلب مكتمل</span>
+              <span style="display: inline-flex; align-items: center; gap: 8px; color: #57E3B5; font-size: 14px;">
+                <span class="lp-live-dot" aria-hidden="true"></span>
+                طلب مكتمل
+              </span>
             </div>
             <div aria-hidden="true" style="display: flex; gap: 10px; align-items: flex-end; height: 130px;">
-              <div style="flex: 1; height: 30px; border-radius: 8px; background: #1D2B27;"></div>
-              <div style="flex: 1; height: 52px; border-radius: 8px; background: #1D2B27;"></div>
-              <div style="flex: 1; height: 44px; border-radius: 8px; background: #1D2B27;"></div>
-              <div style="flex: 1; height: 74px; border-radius: 8px; background: #1D2B27;"></div>
-              <div style="flex: 1; height: 62px; border-radius: 8px; background: #1D2B27;"></div>
-              <div style="flex: 1; height: 96px; border-radius: 8px; background: #1D2B27;"></div>
-              <div style="flex: 1; height: 130px; border-radius: 8px; background: #57E3B5;"></div>
+              <div class="lp-bar" style="height: 30px; background: #1D2B27; animation-delay: 0.45s;"></div>
+              <div class="lp-bar" style="height: 52px; background: #1D2B27; animation-delay: 0.52s;"></div>
+              <div class="lp-bar" style="height: 44px; background: #1D2B27; animation-delay: 0.59s;"></div>
+              <div class="lp-bar" style="height: 74px; background: #1D2B27; animation-delay: 0.66s;"></div>
+              <div class="lp-bar" style="height: 62px; background: #1D2B27; animation-delay: 0.73s;"></div>
+              <div class="lp-bar" style="height: 96px; background: #1D2B27; animation-delay: 0.80s;"></div>
+              <div class="lp-bar" style="height: 130px; background: linear-gradient(180deg, #57E3B5 0%, #0B6B53 100%); animation-delay: 0.88s;"></div>
             </div>
           </div>
 
-          <div style="flex: 1 1 280px; background: #FFFFFF; color: #0B1210; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+          <a href="/s/bayt-elqotn/products/egyptian-cotton-tee" class="lp-order-preview">
             <div style="height: 150px; border-radius: 20px; background: #E3EEEA; display: flex; align-items: center; justify-content: center;">
               <svg aria-hidden="true" width="122" height="122" viewBox="0 0 100 104">
                 <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
@@ -68,59 +307,66 @@ import { DASHBOARD_URL } from '../shared/api';
               <span class="st-badge st-badge-success">تم التسليم</span>
             </div>
             <p style="color: #5B6964; font-size: 14px;">تيشيرت قطن مصري × 2 · القاهرة</p>
-          </div>
+          </a>
         </div>
       </section>
     </div>
 
-    <section id="steps" style="max-width: 1200px; margin: 0 auto; padding: 110px 24px 90px; display: flex; flex-direction: column; gap: 44px;">
-      <h2 style="font-size: 42px; font-weight: 500; text-align: center;">من أول منتج لآخر توصيلة</h2>
+    <section id="steps" style="max-width: 1200px; margin: 0 auto; padding: 100px 24px 90px; display: flex; flex-direction: column; gap: 44px;">
+      <div class="lp-reveal" style="text-align: center; display: flex; flex-direction: column; gap: 10px;">
+        <h2 style="font-size: 42px; font-weight: 500;">من أول منتج لآخر توصيلة</h2>
+        <p style="color: #5B6964; font-size: 17px;">أربع خطوات واضحة تبدأ بيها البيع أونلاين في نفس اليوم.</p>
+      </div>
+
       <div style="display: flex; flex-wrap: wrap; gap: 18px;">
-        <a href={`${DASHBOARD_URL}/store-setup`} style="flex: 1 1 320px; background: #FFFFFF; color: #0B1210; border: 1px solid #E4E9E7; border-radius: 32px; padding: 36px; display: flex; flex-direction: column; gap: 14px; min-height: 250px;">
-          <span style="font: 300 15px 'Readex Pro', sans-serif; color: #0B6B53;">01</span>
+        <a href={`${DASHBOARD_URL}/setup`} class="lp-bento-card lp-reveal" style="flex: 1 1 320px; transition-delay: 0.05s;">
+          <span style="font: 400 15px 'Readex Pro', sans-serif; color: #0B6B53;">01</span>
           <h3 style="font-size: 26px; font-weight: 500;">جهّز المتجر</h3>
-          <p style="color: #5B6964;">اسم ورابط وبيانات التواصل.</p>
+          <p style="color: #5B6964;">اسم ورابط مستقل وبيانات التواصل وسياسات الشحن.</p>
         </a>
-        <a href={`${DASHBOARD_URL}/products`} style="flex: 2 1 440px; background: #FFFFFF; color: #0B1210; border: 1px solid #E4E9E7; border-radius: 32px; padding: 36px; display: flex; flex-direction: column; gap: 14px; min-height: 250px;">
-          <span style="font: 300 15px 'Readex Pro', sans-serif; color: #0B6B53;">02</span>
+
+        <a href={`${DASHBOARD_URL}/products`} class="lp-bento-card lp-reveal" style="flex: 2 1 440px; transition-delay: 0.12s;">
+          <span style="font: 400 15px 'Readex Pro', sans-serif; color: #0B6B53;">02</span>
           <h3 style="font-size: 26px; font-weight: 500;">اعرض منتجاتك</h3>
-          <p style="color: #5B6964;">صور وسعر ووصف ومخزون، في صفحة واحدة.</p>
+          <p style="color: #5B6964;">صور وسعر ووصف ومخزون ذري، في صفحة واحدة.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto;">
-            <span style="border: 1px solid #CBD5D1; border-radius: 99px; padding: 8px 18px; font-size: 14px;">الصور</span>
-            <span style="border: 1px solid #CBD5D1; border-radius: 99px; padding: 8px 18px; font-size: 14px;">السعر</span>
-            <span style="border: 1px solid #CBD5D1; border-radius: 99px; padding: 8px 18px; font-size: 14px;">المخزون</span>
+            <span class="lp-pill-chip">الصور</span>
+            <span class="lp-pill-chip">السعر</span>
+            <span class="lp-pill-chip">المخزون</span>
           </div>
         </a>
-        <a href={`${DASHBOARD_URL}/payments`} style="flex: 2 1 440px; background: #FFFFFF; color: #0B1210; border: 1px solid #E4E9E7; border-radius: 32px; padding: 36px; display: flex; flex-direction: column; gap: 14px; min-height: 250px;">
-          <span style="font: 300 15px 'Readex Pro', sans-serif; color: #0B6B53;">03</span>
+
+        <a href={`${DASHBOARD_URL}/payments`} class="lp-bento-card lp-reveal" style="flex: 2 1 440px; transition-delay: 0.18s;">
+          <span style="font: 400 15px 'Readex Pro', sans-serif; color: #0B6B53;">03</span>
           <h3 style="font-size: 26px; font-weight: 500;">استقبل الدفع</h3>
-          <p style="color: #5B6964;">اختار الوسائل المتاحة لعملائك.</p>
+          <p style="color: #5B6964;">تحقق خادم موقّع بـ HMAC-SHA512 واختار الوسائل المتاحة لعملائك.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto;">
-            <span style="border: 1px solid #CBD5D1; border-radius: 99px; padding: 8px 18px; font-size: 14px;">بطاقة بنكية</span>
-            <span style="border: 1px solid #CBD5D1; border-radius: 99px; padding: 8px 18px; font-size: 14px;">Paymob الآمن</span>
+            <span class="lp-pill-chip">بطاقة بنكية</span>
+            <span class="lp-pill-chip">Paymob الآمن</span>
           </div>
         </a>
-        <a href="/s/bayt-elqotn/track" style="flex: 1 1 320px; background: #0A100F; color: #FFFFFF; border: 1px solid #0A100F; border-radius: 32px; padding: 36px; display: flex; flex-direction: column; gap: 14px; min-height: 250px;">
-          <span style="font: 300 15px 'Readex Pro', sans-serif; color: #57E3B5;">04</span>
+
+        <a href="/s/bayt-elqotn/track" class="lp-bento-card-dark lp-reveal" style="flex: 1 1 320px; transition-delay: 0.24s;">
+          <span style="font: 400 15px 'Readex Pro', sans-serif; color: #57E3B5;">04</span>
           <h3 style="font-size: 26px; font-weight: 500;">اشحن وتابع</h3>
-          <p style="color: #AEBDB8;">رقم تتبع وحالة واضحة لحد التسليم.</p>
+          <p style="color: #AEBDB8;">رقم تتبع وتحديثات لحظية عبر SignalR لحد التسليم.</p>
         </a>
       </div>
     </section>
 
     <section id="pricing" style="max-width: 1200px; margin: 0 auto; padding: 0 24px 100px;">
-      <div style="background: #FFFFFF; border: 1px solid #E4E9E7; border-radius: 36px; padding: 48px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center;">
-        <div style="flex: 2 1 340px;">
+      <div class="lp-pricing-card lp-reveal">
+        <div style="flex: 2 1 340px; display: flex; flex-direction: column; gap: 10px;">
           <h2 style="font-size: 34px; font-weight: 500;">بتدفع لما تبيع بس.</h2>
-          <p style="color: #5B6964; font-size: 17px;">نسبة من قيمة كل طلب، من غير أي التزام شهري.</p>
+          <p style="color: #5B6964; font-size: 17px;">نسبة واضحة من قيمة كل طلب مؤكد، من غير أي التزام شهري.</p>
         </div>
         <div style="flex: 1 1 200px;">
           <div style="font: 300 76px 'Readex Pro', sans-serif; color: #0B6B53; line-height: 1.1;">1%</div>
-          <p>المتجر العادي</p>
+          <p style="font-weight: 500;">المتجر العادي</p>
         </div>
         <div style="flex: 1 1 200px;">
           <div style="font: 300 76px 'Readex Pro', sans-serif; color: #0B6B53; line-height: 1.1;">2%</div>
-          <p>متعدد البائعين</p>
+          <p style="font-weight: 500;">متعدد البائعين</p>
         </div>
       </div>
     </section>
@@ -129,4 +375,24 @@ import { DASHBOARD_URL } from '../shared/api';
       Storology · الدورة التجارية الأولى
     </footer>
   </div>
+
+  <script>
+    const els = document.querySelectorAll('.lp-reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+      els.forEach((el) => io.observe(el));
+    } else {
+      els.forEach((el) => el.classList.add('is-visible'));
+    }
+  </script>
 </BaseLayout>
