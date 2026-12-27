@@ -180,6 +180,12 @@ b {
   gap: 0.875rem;
 }
 
+/* Align every page header precisely with the inner content start of the first card below it */
+.st-merchant-main > div > header {
+  padding-inline: 1.375rem;
+  box-sizing: border-box;
+}
+
 /* Dashboard Cockpit (rem-based, proportional at 1280px+) */
 .st-cockpit {
   display: flex;
