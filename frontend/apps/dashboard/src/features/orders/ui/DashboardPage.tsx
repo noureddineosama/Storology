@@ -506,15 +506,32 @@ export function DashboardPage() {
       {/* ROW 2: Full-Width Recent Orders Card */}
       <section className="st-cockpit-card st-cockpit-orders">
         <div className="st-dash-orders-head">
-          <h2 className="st-dash-card-title">الطلبات الأخيرة</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h2 className="st-dash-card-title">الطلبات الأخيرة</h2>
+            <span
+              style={{
+                fontSize: 'max(12px, 0.75rem)',
+                fontWeight: 600,
+                color: '#0B6B4F',
+                background: '#DEF5EA',
+                border: '1px solid #B7E4D1',
+                borderRadius: '99rem',
+                padding: '0.1rem 0.5625rem'
+              }}
+            >
+              {filtered.length}
+            </span>
+          </div>
           <div className="st-dash-filters">
-            {[
-              ['ALL', `الكل ${data.recentOrders.length}`],
-              ['PendingPayment', `بانتظار الدفع ${analytics.pendingCount}`],
-              ['IN_PROGRESS', `قيد الشحن ${analytics.inProgressCount}`],
-              ['Completed', `مكتمل ${data.completedOrdersCount}`],
-              ...(data.needsRefundCount > 0 ? [['NEEDS_REFUND', `استرداد ${data.needsRefundCount}`]] : [])
-            ].map(([key, label]) => (
+            {(
+              [
+                ['ALL', 'الكل', data.recentOrders.length],
+                ['PendingPayment', 'بانتظار الدفع', analytics.pendingCount],
+                ['IN_PROGRESS', 'قيد الشحن', analytics.inProgressCount],
+                ['Completed', 'مكتمل', data.completedOrdersCount],
+                ...(data.needsRefundCount > 0 ? [['NEEDS_REFUND', 'استرداد', data.needsRefundCount]] : [])
+              ] as Array<[string, string, number]>
+            ).map(([key, label, count]) => (
               <button
                 key={key}
                 type="button"
@@ -524,7 +541,8 @@ export function DashboardPage() {
                   setPage(1);
                 }}
               >
-                {label}
+                <span>{label}</span>
+                <span className="st-dash-filter-count">{count}</span>
               </button>
             ))}
           </div>
@@ -537,6 +555,7 @@ export function DashboardPage() {
             <span>الإجمالي</span>
             <span>الدفع</span>
             <span>الشحنة</span>
+            <span aria-hidden="true" />
           </div>
 
           {filtered.length === 0 ? (
@@ -550,12 +569,14 @@ export function DashboardPage() {
                 {pageOrders.map((o) => {
                   const ps = paymentStatusLabel(o.paymentStatus);
                   const ss = o.shipmentStatus ? shipmentStatusLabel(o.shipmentStatus) : null;
+                  const initial = (o.customerName?.trim().charAt(0) || 'ع').toUpperCase();
                   return (
-                    <div key={o.orderId} className="st-dash-order-row">
-                      <Link to={`/orders/${o.orderId}`} className="st-dash-order-id">
-                        {o.orderNumber}
-                      </Link>
-                      <span className="st-dash-order-customer">{o.customerName}</span>
+                    <Link key={o.orderId} to={`/orders/${o.orderId}`} className="st-dash-order-row">
+                      <span className="st-dash-order-id">{o.orderNumber}</span>
+                      <span className="st-dash-order-customer">
+                        <span className="st-dash-customer-avatar" aria-hidden="true">{initial}</span>
+                        <span className="st-dash-order-customer-name">{o.customerName}</span>
+                      </span>
                       <strong className="st-dash-order-total">{formatEgp(o.totalPiasters)}</strong>
                       <span className="st-dash-order-pay"><StatusBadge label={ps.label} variant={ps.variant} /></span>
                       <span className="st-dash-order-ship">
@@ -564,10 +585,13 @@ export function DashboardPage() {
                         ) : o.orderStatus === 'Cancelled' ? (
                           <StatusBadge label="ملغي" variant="danger" />
                         ) : (
-                          <span style={{ color: '#5B6964' }}>—</span>
+                          <span style={{ fontSize: 'max(12px, 0.75rem)', color: '#7A8A84', background: '#F3F6F5', padding: '0.15rem 0.55rem', borderRadius: '99rem' }}>
+                            قيد التجهيز
+                          </span>
                         )}
                       </span>
-                    </div>
+                      <span className="st-dash-order-arrow" aria-hidden="true">←</span>
+                    </Link>
                   );
                 })}
               </div>
