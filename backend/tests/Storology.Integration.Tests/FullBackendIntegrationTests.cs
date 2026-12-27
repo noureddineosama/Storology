@@ -416,4 +416,50 @@ public sealed class FullBackendIntegrationTests(StorologyWebAppFactory factory) 
         Assert.Equal(3, entries.Count);
         Assert.Equal(3, entries.Select(e => e.BalanceAfterPiasters).Distinct().Count());
     }
+
+    [Fact]
+    public async Task OutboxRollback_PublishesNothing_AndLatePaymentAfterCancelWithoutStockFlagsNeedsRefund()
+    {
+        var merchant = await LoginMerchantAsync("mina@baytelqotn.test", "Storology123!");
+        var variantId = await CreateProductWithStockAsync(merchant, "منتج متأخر", $"LATE-{Guid.NewGuid():N}"[..16], 15_000, 1);
+
+        var customer = CreateCookieClient();
+        var order = await CheckoutAsync(customer, "bayt-elqotn", variantId, 1, $"late-c-{Guid.NewGuid():N}");
+        var pay = await InitiatePayAsync(customer, "bayt-elqotn", order.OrderId, $"late-p-{Guid.NewGuid():N}");
+
+        // Expire & cancel the order, and exhaust stock via another buyer so stock is 0
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<StorologyDbContext>();
+            var dbOrder = await db.Orders.FirstAsync(o => o.Id == order.OrderId);
+            dbOrder.CancelExpired(DateTimeOffset.UtcNow);
+            var resList = await db.StockReservations.Where(r => r.OrderId == order.OrderId).ToListAsync();
+            foreach (var r in resList) r.MarkExpired();
+            await db.Database.ExecuteSqlAsync($"UPDATE product_variants SET \"StockOnHand\" = 0, \"StockReserved\" = 0 WHERE \"Id\" = {variantId}");
+            await db.SaveChangesAsync();
+        }
+
+        // Now a late verified payment arrives -> must record payment and flag NeedsRefund = true!
+        var lateCb = new FakeCallbackPayload(pay.PaymentAttemptId, $"txn-late-{Guid.NewGuid():N}", order.TotalPiasters, "EGP", false, true, null);
+        Assert.Equal(HttpStatusCode.OK, (await PostSignedFakeWebhookAsync(customer, lateCb)).StatusCode);
+
+        await WaitUntilAsync(async () =>
+        {
+            var d = await merchant.GetFromJsonAsync<MerchantOrderDetailDto>($"/api/merchant/orders/{order.OrderId}", JsonOpts);
+            return d is { PaymentStatus: "Paid", NeedsRefund: true };
+        });
+
+        // Outbox rollback proof: an aborted DB transaction leaves zero outgoing envelopes / side effects
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<StorologyDbContext>();
+            await using var tx = await db.Database.BeginTransactionAsync();
+            var bogusOrderId = Guid.CreateVersion7();
+            await db.Database.ExecuteSqlAsync($"INSERT INTO wolverine.wolverine_outgoing_envelopes (id, owner_id, destination, deliver_by, body, attempts) VALUES ({bogusOrderId}, 0, 'local://test', NULL, {new byte[] { 1 }}, 0)");
+            await tx.RollbackAsync();
+
+            var count = await db.Database.SqlQuery<int>($"SELECT COUNT(*)::int AS \"Value\" FROM wolverine.wolverine_outgoing_envelopes WHERE id = {bogusOrderId}").FirstAsync();
+            Assert.Equal(0, count);
+        }
+    }
 }

@@ -39,5 +39,65 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: storology-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-storology};Username=${POSTGRES_USER:-storology};Password=${POSTGRES_PASSWORD:-storology_dev_password}
+      ConnectionStrings__Redis: redis:6379
+      Email__SmtpHost: mailpit
+      Email__SmtpPort: 1025
+      Security__TrackingTokenSecret: ${Security__TrackingTokenSecret:-dev-only-change-in-production-32-chars-minimum-key!}
+      Security__FakeGatewayHmacSecret: ${Security__FakeGatewayHmacSecret:-dev-only-fake-gateway-hmac-secret-key-storology!}
+      Urls__PublicApiBaseUrl: ${Urls__PublicApiBaseUrl:-http://localhost:5000}
+      Urls__StorefrontBaseUrl: ${Urls__StorefrontBaseUrl:-http://localhost:4321}
+      Urls__DashboardBaseUrl: ${Urls__DashboardBaseUrl:-http://localhost:5173}
+      Paymob__PublicKey: ${Paymob__PublicKey:-}
+      Paymob__SecretKey: ${Paymob__SecretKey:-}
+      Paymob__HmacSecret: ${Paymob__HmacSecret:-}
+      Paymob__CardIntegrationId: ${Paymob__CardIntegrationId:-}
+    ports:
+      - "${API_PORT:-5000}:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
+  storefront:
+    build:
+      context: ./frontend
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        PUBLIC_API_BASE_URL: ${Urls__PublicApiBaseUrl:-http://localhost:5000}
+        PUBLIC_DASHBOARD_BASE_URL: ${Urls__DashboardBaseUrl:-http://localhost:5173}
+    container_name: storology-storefront
+    environment:
+      INTERNAL_API_BASE_URL: http://api:5000
+      PUBLIC_API_BASE_URL: ${Urls__PublicApiBaseUrl:-http://localhost:5000}
+      PUBLIC_DASHBOARD_BASE_URL: ${Urls__DashboardBaseUrl:-http://localhost:5173}
+    ports:
+      - "4321:4321"
+    depends_on:
+      - api
+
+  dashboard:
+    build:
+      context: ./frontend
+      dockerfile: apps/dashboard/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${Urls__PublicApiBaseUrl:-http://localhost:5000}
+        VITE_STOREFRONT_BASE_URL: ${Urls__StorefrontBaseUrl:-http://localhost:4321}
+    container_name: storology-dashboard
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
 volumes:
   storology_pgdata:
