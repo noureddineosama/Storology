@@ -178,6 +178,16 @@ import { DASHBOARD_URL } from '../shared/api';
       50% { box-shadow: 0 0 0 7px rgba(11, 107, 79, 0); }
     }
 
+    @keyframes lpFloatHero {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.012); }
+    }
+
+    @keyframes lpFloatMedia {
+      0%, 100% { transform: translateY(0) scale(1.01); }
+      50% { transform: translateY(-7px) scale(1.035); }
+    }
+
     .lp-enter {
       opacity: 0;
       animation: lpFadeUp 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
@@ -221,6 +231,7 @@ import { DASHBOARD_URL } from '../shared/api';
       max-height: 580px;
       object-fit: cover;
       display: block;
+      animation: lpFloatHero 6.8s ease-in-out infinite;
     }
 
     .lp-hero-badges {
@@ -347,11 +358,17 @@ import { DASHBOARD_URL } from '../shared/api';
       height: clamp(240px, 26vw, 380px);
       object-fit: cover;
       display: block;
-      transition: transform 520ms cubic-bezier(0.25, 0.1, 0.25, 1);
+      animation: lpFloatMedia 7.4s ease-in-out infinite;
+      transition: filter 400ms ease;
+    }
+
+    .lp-feature-card.is-reversed .lp-feature-media img {
+      animation-duration: 8.2s;
+      animation-delay: -2.4s;
     }
 
     .lp-feature-card:hover .lp-feature-media img {
-      transform: scale(1.03);
+      filter: brightness(1.02);
     }
 
     .lp-feature-copy {
@@ -425,7 +442,7 @@ import { DASHBOARD_URL } from '../shared/api';
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .lp-hero-glow, .lp-enter, .lp-live-dot {
+      .lp-hero-glow, .lp-enter, .lp-live-dot, .lp-hero-art-frame img, .lp-feature-media img {
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
@@ -551,9 +568,9 @@ import { DASHBOARD_URL } from '../shared/api';
         </div>
 
         <div class="lp-hero-badges lp-enter lp-d5">
-          <span class="lp-hero-chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0B6B4F;"></span>إعداد المتجر في دقيقتين</span>
-          <span class="lp-hero-chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0B6B4F;"></span>تحقق دفع موقّع بـ HMAC-SHA512</span>
-          <span class="lp-hero-chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0B6B4F;"></span>تتبع شحنات لحظي عبر SignalR</span>
+          <span class="lp-hero-chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0B6B4F;"></span>متجرك جاهز للبيع في دقيقتين</span>
+          <span class="lp-hero-chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0B6B4F;"></span>دفع إلكتروني آمن ومضمون</span>
+          <span class="lp-hero-chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0B6B4F;"></span>تتبع مباشر للشحنات حتى باب العميل</span>
         </div>
       </section>
     </div>
@@ -578,7 +595,7 @@ import { DASHBOARD_URL } from '../shared/api';
         <a href={`${DASHBOARD_URL}/products`} class="lp-step-card lp-reveal" style="transition-delay: 0.1s;">
           <span class="lp-step-num">02</span>
           <h3 style="margin: 0; font-size: 21px; font-weight: 600;">اعرض منتجاتك</h3>
-          <p style="margin: 0; color: #55645E; font-size: 14.5px; line-height: 1.7;">صور ومتغيرات (مقاسات وألوان) ومخزون ذري مضبوط تلقائيًا.</p>
+          <p style="margin: 0; color: #55645E; font-size: 14.5px; line-height: 1.7;">صور ومتغيرات (مقاسات وألوان) وإدارة مخزون تلقائية مع كل طلب.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px;">
             <span class="lp-pill-chip">الصور</span>
             <span class="lp-pill-chip">المتغيرات</span>
@@ -589,20 +606,20 @@ import { DASHBOARD_URL } from '../shared/api';
         <a href={`${DASHBOARD_URL}/settings?tab=payments`} class="lp-step-card lp-reveal" style="transition-delay: 0.16s;">
           <span class="lp-step-num">03</span>
           <h3 style="margin: 0; font-size: 21px; font-weight: 600;">استقبل الدفع</h3>
-          <p style="margin: 0; color: #55645E; font-size: 14.5px; line-height: 1.7;">ربط آمن بالبطاقات وتحقق خادم موقّع بـ HMAC مع عمولة 1%.</p>
+          <p style="margin: 0; color: #55645E; font-size: 14.5px; line-height: 1.7;">استقبل مدفوعات البطاقات البنكية بأمان كامل وبعمولة 1% فقط.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px;">
             <span class="lp-pill-chip">بطاقة بنكية</span>
-            <span class="lp-pill-chip">Paymob الآمن</span>
+            <span class="lp-pill-chip">دفع آمن</span>
           </div>
         </a>
 
         <a href="/s/bayt-elqotn/track" class="lp-step-card lp-reveal" style="transition-delay: 0.22s;">
           <span class="lp-step-num">04</span>
           <h3 style="margin: 0; font-size: 21px; font-weight: 600;">اشحن وتابع</h3>
-          <p style="margin: 0; color: #55645E; font-size: 14.5px; line-height: 1.7;">رقم تتبع لكل طلب وتحديثات لحظية للعميل لحد التسليم.</p>
+          <p style="margin: 0; color: #55645E; font-size: 14.5px; line-height: 1.7;">رقم تتبع لكل طلب وتحديثات فورية لعميلك حتى استلام الشحنة.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px;">
             <span class="lp-pill-chip">تتبع مباشر</span>
-            <span class="lp-pill-chip">SignalR</span>
+            <span class="lp-pill-chip">تحديثات فورية</span>
           </div>
         </a>
       </div>
@@ -620,7 +637,7 @@ import { DASHBOARD_URL } from '../shared/api';
             دفع إلكتروني آمن وشفافية كاملة في كل معاملة.
           </h2>
           <p style="margin: 0; color: #55645E; font-size: 15.5px; line-height: 1.8;">
-            كل عملية دفع يتم التحقق منها على الخادم بتوقيع HMAC-SHA512 قبل تأكيد الطلب، مع خصم تلقائي لعمولة المنصة 1% وسجل محفظة لحظي واضح لكل تاجر.
+            كل عملية دفع مؤمّنة بالكامل قبل تأكيد الطلب، مع خصم تلقائي لعمولة المنصة 1% وسجل محفظة لحظي واضح لكل تاجر.
           </p>
           <div style="margin-top: 6px;">
             <a href={`${DASHBOARD_URL}/login?mode=signup`} class="lp-btn-soft">
