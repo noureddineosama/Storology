@@ -1,30 +1,8 @@
-using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Hosting;
 using Storology.Application.Common.Interfaces;
-using Storology.Application.Common.Models;
 using Storology.Domain.Common;
 
-namespace Storology.Infrastructure.Services;
-
-public sealed class MockShippingProvider(IShipmentRepository shipments, IClock clock) : IShippingProvider
-{
-    public string CarrierName => "Mock Shipping";
-
-    public Task<string> CreateTrackingNumberAsync(Guid storeId, Guid orderId, CancellationToken ct = default)
-    {
-        var today = DateOnly.FromDateTime(clock.UtcNow.UtcDateTime);
-        return shipments.GenerateNextTrackingNumberAsync(today, ct);
-    }
-}
-
-public sealed class HybridCatalogCacheInvalidator(HybridCache cache) : ICatalogCacheInvalidator
-{
-    public async Task InvalidateStoreAsync(Guid storeId, string slug, CancellationToken ct = default)
-    {
-        await cache.RemoveByTagAsync($"store:{storeId:N}", ct);
-        await cache.RemoveAsync($"storefront:catalog:{storeId:N}", ct);
-    }
-}
+namespace Storology.Infrastructure.Services.Storage;
 
 public sealed class LocalFileStorageService(IHostEnvironment environment) : IFileStorageService
 {
@@ -77,15 +55,12 @@ public sealed class LocalFileStorageService(IHostEnvironment environment) : IFil
     {
         if (bytes.Length < 12) return null;
 
-        // PNG: 89 50 4E 47 0D 0A 1A 0A
         if (bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47)
             return ".png";
 
-        // JPEG: FF D8 FF
         if (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF)
             return ".jpg";
 
-        // WEBP: RIFF....WEBP
         if (bytes[0] == 0x52 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x46 &&
             bytes[8] == 0x57 && bytes[9] == 0x45 && bytes[10] == 0x42 && bytes[11] == 0x50)
             return ".webp";

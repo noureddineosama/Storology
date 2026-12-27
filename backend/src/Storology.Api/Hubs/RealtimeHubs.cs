@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Storology.Api.Extensions;
 using Storology.Application.Common.Interfaces;
-using Storology.Infrastructure.Services;
+using Storology.Infrastructure.Services.Auth;
 
 namespace Storology.Api.Hubs;
 
