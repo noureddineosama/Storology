@@ -192,19 +192,19 @@ export function DashboardPage() {
               >
                 <defs>
                   <linearGradient id="stSalesArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#57E3B5" stopOpacity="0.22" />
-                    <stop offset="85%" stopColor="#57E3B5" stopOpacity="0.04" />
-                    <stop offset="100%" stopColor="#57E3B5" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#6FE3B6" stopOpacity="0.16" />
+                    <stop offset="85%" stopColor="#6FE3B6" stopOpacity="0.03" />
+                    <stop offset="100%" stopColor="#6FE3B6" stopOpacity="0" />
                   </linearGradient>
                 </defs>
-                <line x1="16" y1="18" x2="684" y2="18" stroke="#182420" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                <line x1="16" y1="55" x2="684" y2="55" stroke="#182420" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                <line x1="16" y1="92" x2="684" y2="92" stroke="#182420" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <line x1="16" y1="18" x2="684" y2="18" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <line x1="16" y1="55" x2="684" y2="55" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <line x1="16" y1="92" x2="684" y2="92" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
                 <path d={areaStr} fill="url(#stSalesArea)" />
                 <path
                   d={curveStr}
                   fill="none"
-                  stroke="#57E3B5"
+                  stroke="#6FE3B6"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -342,7 +342,7 @@ export function DashboardPage() {
               <span style={{ fontSize: 'max(13px, 0.8125rem)', fontWeight: 500 }}>ج.م</span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'max(13px, 0.8125rem)', fontWeight: 500, lineHeight: 1.4, borderTop: '1px solid rgba(4,32,26,0.12)', paddingTop: '0.5rem', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'max(13px, 0.8125rem)', fontWeight: 500, lineHeight: 1.4, borderTop: '1px solid #5FC79F', paddingTop: '0.75rem', gap: '0.5rem' }}>
               <span>عمولة المنصة 1%</span>
               <strong style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{formatEgp(data.totalCommissionPiasters)}</strong>
             </div>
@@ -361,16 +361,16 @@ export function DashboardPage() {
             {hasOrderDist ? (
               <div style={{ display: 'flex', gap: '0.25rem', height: '0.4375rem', width: '100%' }}>
                 {analytics.completedCount > 0 && (
-                  <span style={{ flex: analytics.completedCount, borderRadius: '99rem', background: '#2EC896', display: 'block' }} />
+                  <span style={{ flex: analytics.completedCount, borderRadius: '99rem', background: '#4CC99A', display: 'block' }} />
                 )}
                 {analytics.inProgressCount > 0 && (
-                  <span style={{ flex: analytics.inProgressCount, borderRadius: '99rem', background: '#3B82F6', display: 'block' }} />
+                  <span style={{ flex: analytics.inProgressCount, borderRadius: '99rem', background: '#4C7DF0', display: 'block' }} />
                 )}
                 {analytics.pendingCount > 0 && (
-                  <span style={{ flex: analytics.pendingCount, borderRadius: '99rem', background: '#D99B00', display: 'block' }} />
+                  <span style={{ flex: analytics.pendingCount, borderRadius: '99rem', background: '#D49A0A', display: 'block' }} />
                 )}
                 {analytics.cancelledCount > 0 && (
-                  <span style={{ flex: analytics.cancelledCount, borderRadius: '99rem', background: '#C9362C', display: 'block' }} />
+                  <span style={{ flex: analytics.cancelledCount, borderRadius: '99rem', background: '#C0352B', display: 'block' }} />
                 )}
               </div>
             ) : (
@@ -381,35 +381,35 @@ export function DashboardPage() {
               </div>
             )}
 
-            {/* 2x2 Minimal Order Status Counts */}
+            {/* 2x2 Soft Pill Order Status Counts */}
             <div className="st-dash-summary-counts">
               <div className="st-dash-summary-stat">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: '#5B6964' }}>
-                  <span style={{ width: '0.375rem', height: '0.375rem', borderRadius: '50%', background: '#2EC896' }} />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#0C100F' }}>
+                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#4CC99A', flex: 'none' }} />
                   مكتمل
                 </span>
                 <strong>{analytics.completedCount}</strong>
               </div>
 
               <div className="st-dash-summary-stat">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: '#5B6964' }}>
-                  <span style={{ width: '0.375rem', height: '0.375rem', borderRadius: '50%', background: '#3B82F6' }} />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#0C100F' }}>
+                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#4C7DF0', flex: 'none' }} />
                   قيد الشحن
                 </span>
                 <strong>{analytics.inProgressCount}</strong>
               </div>
 
               <div className="st-dash-summary-stat">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: '#5B6964' }}>
-                  <span style={{ width: '0.375rem', height: '0.375rem', borderRadius: '50%', background: '#D99B00' }} />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#0C100F' }}>
+                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#D49A0A', flex: 'none' }} />
                   بانتظار الدفع
                 </span>
                 <strong>{analytics.pendingCount}</strong>
               </div>
 
               <div className="st-dash-summary-stat">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: '#5B6964' }}>
-                  <span style={{ width: '0.375rem', height: '0.375rem', borderRadius: '50%', background: '#C9362C' }} />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#0C100F' }}>
+                  <span style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: '#C0352B', flex: 'none' }} />
                   ملغي
                 </span>
                 <strong>{analytics.cancelledCount}</strong>
