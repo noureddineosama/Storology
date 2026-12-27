@@ -174,7 +174,7 @@ export function DashboardPage() {
             background: '#0A100F',
             color: '#FFFFFF',
             borderRadius: 22,
-            padding: '18px 24px 14px',
+            padding: '16px 24px 12px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -184,8 +184,8 @@ export function DashboardPage() {
           {/* Top Header + Live Pill */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
             <div>
-              <h1 style={{ fontSize: 24, fontWeight: 600, color: '#FFFFFF', lineHeight: 1.25 }}>لوحة التحكم</h1>
-              <p style={{ color: '#7D928B', fontSize: 12, marginTop: 2 }}>
+              <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 28, fontWeight: 600, color: '#FFFFFF', lineHeight: 1.25 }}>لوحة التحكم</h1>
+              <p style={{ color: '#9FB0AA', fontSize: 13, lineHeight: 1.6, marginTop: 2 }}>
                 تابع مبيعات متجرك والطلبات والمخزون لحظة بلحظة.
               </p>
             </div>
@@ -200,10 +200,11 @@ export function DashboardPage() {
                   gap: 6,
                   border: '1px solid #22352F',
                   background: '#111C19',
-                  color: '#AEBDB8',
+                  color: '#9FB0AA',
                   borderRadius: 99,
-                  padding: '3px 10px',
-                  fontSize: 11.5
+                  padding: '3px 12px',
+                  fontSize: 13,
+                  lineHeight: 1.4
                 }}
               >
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#57E3B5' }} />
@@ -213,29 +214,29 @@ export function DashboardPage() {
           </div>
 
           {/* Inline Sales KPIs */}
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 30, flexWrap: 'wrap', marginTop: 4 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 30, flexWrap: 'wrap', marginTop: 2 }}>
             <div>
-              <span style={{ fontSize: 11, color: '#7D928B', display: 'block' }}>إجمالي المبيعات</span>
-              <strong style={{ font: "600 32px 'Readex Pro', sans-serif", lineHeight: 1.1 }}>
+              <span style={{ fontSize: 13, color: '#9FB0AA', lineHeight: 1.6, display: 'block' }}>إجمالي المبيعات</span>
+              <strong style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 38, lineHeight: 1.2 }}>
                 {formatEgpValue(data.totalPaidSalesPiasters)}{' '}
-                <span style={{ fontSize: 13, fontWeight: 400, color: '#7D928B' }}>ج.م</span>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 400, color: '#9FB0AA' }}>ج.م</span>
               </strong>
             </div>
-            <div style={{ paddingBottom: 3 }}>
-              <span style={{ fontSize: 11, color: '#7D928B', display: 'block' }}>طلبات مدفوعة</span>
-              <strong style={{ font: "500 17px 'Readex Pro', sans-serif" }}>{analytics.paidCount}</strong>
+            <div style={{ paddingBottom: 4 }}>
+              <span style={{ fontSize: 13, color: '#9FB0AA', lineHeight: 1.6, display: 'block' }}>طلبات مدفوعة</span>
+              <strong style={{ fontFamily: 'var(--font-heading)', fontWeight: 500, fontSize: 20, lineHeight: 1.2 }}>{analytics.paidCount}</strong>
             </div>
-            <div style={{ paddingBottom: 3 }}>
-              <span style={{ fontSize: 11, color: '#7D928B', display: 'block' }}>مبيعات آخر 7 أيام</span>
-              <strong style={{ font: "500 17px 'Readex Pro', sans-serif" }}>
+            <div style={{ paddingBottom: 4 }}>
+              <span style={{ fontSize: 13, color: '#9FB0AA', lineHeight: 1.6, display: 'block' }}>مبيعات آخر 7 أيام</span>
+              <strong style={{ fontFamily: 'var(--font-heading)', fontWeight: 500, fontSize: 20, lineHeight: 1.2 }}>
                 {formatEgp(analytics.weekSalesPiasters)}
               </strong>
             </div>
           </div>
 
           {/* 7-Day Smooth Curved Chart + Interactive Hover Points + Weekday Axis */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4 }}>
-            <div style={{ position: 'relative', width: '100%', height: 74 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 2 }}>
+            <div style={{ position: 'relative', width: '100%', height: 68 }}>
               <svg
                 viewBox="0 0 700 104"
                 preserveAspectRatio="none"
@@ -341,16 +342,17 @@ export function DashboardPage() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: 10,
-                      fontSize: 12
+                      fontSize: 13,
+                      lineHeight: 1.5
                     }}
                   >
-                    <span style={{ color: '#9AB0A8', fontWeight: 500 }}>
+                    <span style={{ color: '#9FB0AA', fontWeight: 500 }}>
                       {activePoint.day.label} {activePoint.day.dateShort}
                     </span>
-                    <strong style={{ color: '#57E3B5', fontFamily: "'Readex Pro', sans-serif", fontSize: 13 }}>
+                    <strong style={{ color: '#57E3B5', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 14 }}>
                       {formatEgp(activePoint.day.salesPiasters)}
                     </strong>
-                    <span style={{ color: '#7D928B' }}>
+                    <span style={{ color: '#9FB0AA' }}>
                       {activePoint.day.paidOrderCount} مدفوع
                     </span>
                   </div>
@@ -372,10 +374,11 @@ export function DashboardPage() {
                       border: 'none',
                       padding: '2px 0',
                       cursor: 'pointer',
-                      fontSize: 12,
+                      fontSize: 13,
+                      lineHeight: 1.5,
                       fontFamily: 'inherit',
                       fontWeight: isToday ? 600 : 400,
-                      color: isToday || hoveredDay === idx ? '#57E3B5' : '#6A7D77'
+                      color: isToday || hoveredDay === idx ? '#57E3B5' : '#9FB0AA'
                     }}
                   >
                     {day.label}
@@ -395,7 +398,7 @@ export function DashboardPage() {
               background: '#57E3B5',
               color: '#04201A',
               borderRadius: 20,
-              padding: '16px 18px',
+              padding: '15px 18px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
@@ -403,22 +406,22 @@ export function DashboardPage() {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>رصيد المحفظة</span>
+              <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.5 }}>رصيد المحفظة</span>
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#04201A" strokeWidth="1.8" strokeLinejoin="round">
                 <path d="M3 7h16v12H3zM3 7l13-3v3M15 13h4" />
               </svg>
             </div>
 
             <div style={{ textAlign: 'left' }}>
-              <strong style={{ font: "600 33px 'Readex Pro', sans-serif", lineHeight: 1.1 }}>
+              <strong style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 36, lineHeight: 1.2 }}>
                 {formatEgpValue(data.walletBalancePiasters)}
               </strong>{' '}
-              <span style={{ fontSize: 12, fontWeight: 500 }}>ج.م</span>
+              <span style={{ fontSize: 14, fontWeight: 500 }}>ج.م</span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, borderTop: '1px solid rgba(4,32,26,0.12)', paddingTop: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, lineHeight: 1.5, borderTop: '1px solid rgba(4,32,26,0.12)', paddingTop: 8 }}>
               <span>عمولة المنصة 1%</span>
-              <strong>{formatEgp(data.totalCommissionPiasters)}</strong>
+              <strong style={{ fontWeight: 600 }}>{formatEgp(data.totalCommissionPiasters)}</strong>
             </div>
           </Link>
 
@@ -429,16 +432,16 @@ export function DashboardPage() {
               flexDirection: 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
-              padding: '13px 18px'
+              padding: '12px 18px'
             }}
           >
             <div>
-              <span style={{ fontSize: 12, color: '#5B6964', display: 'block' }}>إجمالي الطلبات</span>
-              <strong style={{ font: "600 26px 'Readex Pro', sans-serif", lineHeight: 1.2 }}>
+              <span style={{ fontSize: 13, color: '#5B6964', lineHeight: 1.6, display: 'block' }}>إجمالي الطلبات</span>
+              <strong style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 32, lineHeight: 1.2 }}>
                 {data.totalOrdersCount}
               </strong>
             </div>
-            <div style={{ textAlign: 'left', fontSize: 11.5, color: '#5B6964', lineHeight: 1.7 }}>
+            <div style={{ textAlign: 'left', fontSize: 13, color: '#5B6964', lineHeight: 1.6 }}>
               <div>{data.completedOrdersCount} مكتمل</div>
               <div>{analytics.inProgressCount} قيد الشحن</div>
             </div>
@@ -450,7 +453,7 @@ export function DashboardPage() {
       <div className="st-cockpit-mid">
         {/* Right 50%: Order Distribution with Segmented Strip + 2x2 Grid */}
         <section className="st-cockpit-card" style={{ justifyContent: 'space-between' }}>
-          <h2 style={{ fontSize: 15, fontWeight: 600 }}>توزيع الطلبات</h2>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 18, fontWeight: 600, lineHeight: 1.35 }}>توزيع الطلبات</h2>
 
           {/* Order Distribution Bar: proportional rounded segments when populated, ticks when empty */}
           {analytics.completedCount + analytics.inProgressCount + analytics.pendingCount + analytics.cancelledCount > 0 ? (
@@ -478,36 +481,36 @@ export function DashboardPage() {
 
           {/* 2x2 Status Tiles */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, flex: 1 }}>
-            <div style={{ background: '#F6F7F7', borderRadius: 14, padding: '10px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#5B6964' }}>
+            <div style={{ background: '#F6F7F7', borderRadius: 14, padding: '8px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: 1.6, color: '#5B6964' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#57E3B5' }} />
                 مكتمل
               </span>
-              <strong style={{ font: "600 19px 'Readex Pro', sans-serif" }}>{analytics.completedCount}</strong>
+              <strong style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 20, lineHeight: 1.2 }}>{analytics.completedCount}</strong>
             </div>
 
-            <div style={{ background: '#F6F7F7', borderRadius: 14, padding: '10px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#5B6964' }}>
+            <div style={{ background: '#F6F7F7', borderRadius: 14, padding: '8px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: 1.6, color: '#5B6964' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#3B82F6' }} />
                 قيد الشحن
               </span>
-              <strong style={{ font: "600 19px 'Readex Pro', sans-serif" }}>{analytics.inProgressCount}</strong>
+              <strong style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 20, lineHeight: 1.2 }}>{analytics.inProgressCount}</strong>
             </div>
 
-            <div style={{ background: '#F6F7F7', borderRadius: 14, padding: '10px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#5B6964' }}>
+            <div style={{ background: '#F6F7F7', borderRadius: 14, padding: '8px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: 1.6, color: '#5B6964' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#F59E0B' }} />
                 بانتظار الدفع
               </span>
-              <strong style={{ font: "600 19px 'Readex Pro', sans-serif" }}>{analytics.pendingCount}</strong>
+              <strong style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 20, lineHeight: 1.2 }}>{analytics.pendingCount}</strong>
             </div>
 
-            <div style={{ background: '#F6F7F7', borderRadius: 14, padding: '10px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#5B6964' }}>
+            <div style={{ background: '#F6F7F7', borderRadius: 14, padding: '8px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: 1.6, color: '#5B6964' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#DC2626' }} />
                 ملغي
               </span>
-              <strong style={{ font: "600 19px 'Readex Pro', sans-serif" }}>{analytics.cancelledCount}</strong>
+              <strong style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 20, lineHeight: 1.2 }}>{analytics.cancelledCount}</strong>
             </div>
           </div>
         </section>
@@ -515,15 +518,15 @@ export function DashboardPage() {
         {/* Left 50%: Inventory Statistics */}
         <section className="st-cockpit-card" style={{ justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ fontSize: 15, fontWeight: 600 }}>إحصائيات المخزون</h2>
-            <span style={{ fontSize: 12, color: '#5B6964', fontWeight: 500 }}>{totalStockUnits} قطعة</span>
+            <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 18, fontWeight: 600, lineHeight: 1.35 }}>إحصائيات المخزون</h2>
+            <span style={{ fontSize: 13, color: '#5B6964', fontWeight: 500, lineHeight: 1.6 }}>{totalStockUnits} قطعة</span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div>
-              <div className="st-kv" style={{ fontSize: 12, marginBottom: 5 }}>
+              <div className="st-kv" style={{ fontSize: 14, lineHeight: 1.6, marginBottom: 4 }}>
                 <span className="st-kv-label">المنتجات المنشورة</span>
-                <strong>{publishedProducts} من {totalProducts}</strong>
+                <strong style={{ fontWeight: 600 }}>{publishedProducts} من {totalProducts}</strong>
               </div>
               <div style={{ height: 7, borderRadius: 99, background: '#EDF0EF', overflow: 'hidden' }}>
                 <div style={{ width: `${publishedPct}%`, height: '100%', background: '#0B6B53', borderRadius: 99 }} />
@@ -531,9 +534,9 @@ export function DashboardPage() {
             </div>
 
             <div>
-              <div className="st-kv" style={{ fontSize: 12, marginBottom: 5 }}>
+              <div className="st-kv" style={{ fontSize: 14, lineHeight: 1.6, marginBottom: 4 }}>
                 <span className="st-kv-label">المتاح بالمخزون</span>
-                <strong>{inStockProducts} متاح · {outOfStockProducts} نفد</strong>
+                <strong style={{ fontWeight: 600 }}>{inStockProducts} متاح · {outOfStockProducts} نفد</strong>
               </div>
               <div style={{ height: 7, borderRadius: 99, background: '#EDF0EF', overflow: 'hidden', display: 'flex', gap: 2 }}>
                 <div style={{ width: `${inStockPct}%`, height: '100%', background: '#57E3B5', borderRadius: 99 }} />
@@ -544,9 +547,9 @@ export function DashboardPage() {
             </div>
 
             <div>
-              <div className="st-kv" style={{ fontSize: 12, marginBottom: 5 }}>
+              <div className="st-kv" style={{ fontSize: 14, lineHeight: 1.6, marginBottom: 4 }}>
                 <span className="st-kv-label">نجاح الدفع</span>
-                <strong>{analytics.paymentSuccessRate}%</strong>
+                <strong style={{ fontWeight: 600 }}>{analytics.paymentSuccessRate}%</strong>
               </div>
               <div style={{ height: 7, borderRadius: 99, background: '#EDF0EF', overflow: 'hidden' }}>
                 <div style={{ width: `${analytics.paymentSuccessRate}%`, height: '100%', background: '#0B6B53', borderRadius: 99 }} />
@@ -564,8 +567,9 @@ export function DashboardPage() {
                 background: '#FDECEC',
                 color: '#8C2317',
                 borderRadius: 12,
-                padding: '8px 14px',
-                fontSize: 12,
+                padding: '7px 14px',
+                fontSize: 14,
+                lineHeight: 1.5,
                 fontWeight: 600
               }}
             >
@@ -581,10 +585,10 @@ export function DashboardPage() {
       </div>
 
       {/* ROW 3: Full-Width Recent Orders Card (takes remaining height; only rows scroll) */}
-      <section className="st-cockpit-card st-cockpit-orders" style={{ gap: 10 }}>
+      <section className="st-cockpit-card st-cockpit-orders" style={{ gap: 8 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, flex: 'none' }}>
-          <h2 style={{ fontSize: 15, fontWeight: 600 }}>الطلبات الأخيرة</h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 18, fontWeight: 600, lineHeight: 1.35 }}>الطلبات الأخيرة</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {[
               ['ALL', `الكل ${data.recentOrders.length}`],
               ['PendingPayment', `بانتظار الدفع ${analytics.pendingCount}`],
@@ -603,8 +607,9 @@ export function DashboardPage() {
                   border: 'none',
                   cursor: 'pointer',
                   borderRadius: 99,
-                  padding: '5px 13px',
-                  fontSize: 11.5,
+                  padding: '4px 13px',
+                  fontSize: 13,
+                  lineHeight: 1.5,
                   fontWeight: 600,
                   fontFamily: 'inherit',
                   background: filter === key ? '#0A100F' : '#F3F5F4',
@@ -626,8 +631,9 @@ export function DashboardPage() {
               gridTemplateColumns: '1.1fr 1.3fr 1fr 1fr 1fr',
               background: '#F6F7F7',
               borderRadius: 10,
-              padding: '7px 14px',
-              fontSize: 12,
+              padding: '6px 14px',
+              fontSize: 13,
+              lineHeight: 1.6,
               color: '#5B6964',
               fontWeight: 500
             }}
@@ -641,8 +647,8 @@ export function DashboardPage() {
 
           {filtered.length === 0 ? (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#5B6964', gap: 4, padding: 12 }}>
-              <strong style={{ color: '#0B1210', fontSize: 13 }}>لا توجد طلبات بعد</strong>
-              <span style={{ fontSize: 11.5 }}>ستظهر الطلبات الجديدة هنا تلقائيًا فور إتمامها من المتجر.</span>
+              <strong style={{ color: '#0B1210', fontSize: 14, lineHeight: 1.6 }}>لا توجد طلبات بعد</strong>
+              <span style={{ fontSize: 13, lineHeight: 1.6 }}>ستظهر الطلبات الجديدة هنا تلقائيًا فور إتمامها من المتجر.</span>
             </div>
           ) : (
             <>
@@ -657,9 +663,10 @@ export function DashboardPage() {
                         display: 'grid',
                         gridTemplateColumns: '1.1fr 1.3fr 1fr 1fr 1fr',
                         alignItems: 'center',
-                        padding: '8px 14px',
+                        padding: '6px 14px',
                         borderBottom: '1px solid #EEF1F0',
-                        fontSize: 12.5
+                        fontSize: 14,
+                        lineHeight: 1.6
                       }}
                     >
                       <Link
@@ -669,7 +676,7 @@ export function DashboardPage() {
                         {o.orderNumber}
                       </Link>
                       <span>{o.customerName}</span>
-                      <strong>{formatEgp(o.totalPiasters)}</strong>
+                      <strong style={{ fontWeight: 600 }}>{formatEgp(o.totalPiasters)}</strong>
                       <span><StatusBadge label={ps.label} variant={ps.variant} /></span>
                       <span>
                         {ss ? (
@@ -691,9 +698,10 @@ export function DashboardPage() {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   gap: 12,
-                  padding: '8px 14px 0',
-                  fontSize: 11.5,
-                  color: '#7D8B86'
+                  padding: '6px 14px 0',
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                  color: '#5B6964'
                 }}
               >
                 <span>
@@ -708,9 +716,10 @@ export function DashboardPage() {
                       style={{
                         border: 'none',
                         borderRadius: 99,
-                        padding: '4px 10px',
-                        fontSize: 11.5,
-                        fontWeight: 600,
+                        padding: '3px 12px',
+                        fontSize: 13,
+                        lineHeight: 1.5,
+                        fontWeight: 500,
                         fontFamily: 'inherit',
                         background: '#F3F5F4',
                         color: currentPage <= 1 ? '#B5C0BC' : '#0B1210',
@@ -727,12 +736,12 @@ export function DashboardPage() {
                         style={{
                           border: 'none',
                           borderRadius: 99,
-                          minWidth: 26,
-                          height: 26,
+                          minWidth: 28,
+                          height: 28,
                           padding: '0 8px',
-                          fontSize: 11.5,
+                          fontSize: 13,
                           fontWeight: 600,
-                          fontFamily: "'Readex Pro', sans-serif",
+                          fontFamily: 'var(--font-heading)',
                           background: n === currentPage ? '#0A100F' : '#F3F5F4',
                           color: n === currentPage ? '#FFFFFF' : '#5B6964',
                           cursor: 'pointer'
@@ -748,9 +757,10 @@ export function DashboardPage() {
                       style={{
                         border: 'none',
                         borderRadius: 99,
-                        padding: '4px 10px',
-                        fontSize: 11.5,
-                        fontWeight: 600,
+                        padding: '3px 12px',
+                        fontSize: 13,
+                        lineHeight: 1.5,
+                        fontWeight: 500,
                         fontFamily: 'inherit',
                         background: '#F3F5F4',
                         color: currentPage >= totalPages ? '#B5C0BC' : '#0B1210',

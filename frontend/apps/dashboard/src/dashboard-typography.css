@@ -1,0 +1,46 @@
+/* Self-hosted dashboard typography tokens & inheritance (dashboard only) */
+:root {
+  --font-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-heading: 'Readex Pro', system-ui, sans-serif;
+  --st-font-body: var(--font-body);
+  --st-font-heading: var(--font-heading);
+  --st-muted: #5B6964;
+  --st-dark-muted: #9FB0AA;
+}
+
+html,
+body {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+.st-btn {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+.st-heading {
+  font-family: var(--font-heading);
+  letter-spacing: 0;
+}
+
+.st-badge {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
