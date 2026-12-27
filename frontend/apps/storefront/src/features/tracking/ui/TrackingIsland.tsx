@@ -74,9 +74,9 @@ export function TrackingIsland({ slug }: { slug: string }) {
             <Field label="رقم الطلب أو رقم التتبع" ltr value={code} onChange={(e) => setCode(e.target.value)} required placeholder="ST-1001" />
             <Field label="رقم الموبايل المسجل في الطلب" ltr value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="01000000000" />
             {error && <p role="alert" style={{ color: '#8C2317' }}>{error}</p>}
-            <Button type="submit" variant="dark" disabled={busy}>
-              {busy ? 'جاري البحث...' : 'بحث'}
-            </Button>
+            <button type="submit" className="st-btn st-btn-emerald" disabled={busy}>
+              {busy ? 'جاري البحث...' : 'بحث عن الشحنة ←'}
+            </button>
           </form>
         </Card>
       </div>
@@ -88,37 +88,82 @@ export function TrackingIsland({ slug }: { slug: string }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      <section style={{ background: '#0A100F', color: '#FFFFFF', borderRadius: 36, padding: 40, display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'space-between', alignItems: 'center' }}>
+      <section
+        style={{
+          background: 'linear-gradient(155deg, #FAFCFB 0%, #E7F5EE 100%)',
+          border: '1px solid #D6EAE0',
+          color: '#0C100F',
+          borderRadius: 30,
+          padding: '32px 36px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 24,
+          justifyContent: 'space-between',
+          alignItems: 'center'
+        }}
+      >
         <div>
-          <p style={{ color: '#AEBDB8' }}>الحالة الحالية</p>
-          <h1 style={{ fontSize: 40, color: '#57E3B5' }}>{badge.label}</h1>
+          <p style={{ margin: 0, color: '#55645E', fontSize: 13.5 }}>الحالة الحالية</p>
+          <h1 style={{ margin: '4px 0 0', fontSize: 34, fontWeight: 700, color: '#0B6B4F' }}>{badge.label}</h1>
         </div>
-        <div>
-          <p style={{ color: '#AEBDB8' }}>رقم التتبع</p>
-          <strong dir="ltr" style={{ font: "500 24px 'Readex Pro', sans-serif" }}>{tracking.trackingNumber}</strong>
+        <div style={{ background: '#FFFFFF', border: '1px solid #D8EAE1', borderRadius: 18, padding: '12px 20px' }}>
+          <p style={{ margin: 0, color: '#55645E', fontSize: 13 }}>رقم التتبع</p>
+          <strong dir="ltr" style={{ display: 'block', marginTop: 4, fontSize: 20, fontWeight: 700, color: '#0C100F' }}>
+            {tracking.trackingNumber}
+          </strong>
         </div>
-        <div>
-          <p style={{ color: '#AEBDB8' }}>شركة الشحن</p>
-          <strong style={{ fontSize: 22 }}>{tracking.carrier}</strong>
+        <div style={{ background: '#FFFFFF', border: '1px solid #D8EAE1', borderRadius: 18, padding: '12px 20px' }}>
+          <p style={{ margin: 0, color: '#55645E', fontSize: 13 }}>شركة الشحن</p>
+          <strong style={{ display: 'block', marginTop: 4, fontSize: 18, fontWeight: 600, color: '#0C100F' }}>
+            {tracking.carrier}
+          </strong>
         </div>
       </section>
 
       <Card>
-        <div><h2 style={{ fontSize: 20 }}>مسار الشحنة</h2></div>
-        <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-          {STEP_LABELS.map((label, k) => (
-            <li
-              key={label}
-              style={{
-                flex: '1 1 130px',
-                borderTop: `6px solid ${k <= activeIndex ? '#0B6B53' : '#D5DDDA'}`,
-                paddingTop: 12
-              }}
-            >
-              <strong style={{ color: k <= activeIndex ? '#0B1210' : '#5B6964' }}>{label}</strong>
-              <p style={{ color: '#5B6964', fontSize: 13 }}>{k <= activeIndex ? 'تم' : 'لسه'}</p>
-            </li>
-          ))}
+        <div><h2 style={{ fontSize: 20, margin: 0 }}>مسار الشحنة</h2></div>
+        <ol style={{ listStyle: 'none', margin: '12px 0 0', padding: 0, display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>
+          {STEP_LABELS.map((label, k) => {
+            const done = activeIndex === 4;
+            const past = k < activeIndex || done;
+            const now = k === activeIndex && !done;
+            const bg = past ? '#0B6B4F' : '#FFFFFF';
+            const fg = past ? '#FFFFFF' : now ? '#0B6B4F' : '#6B7672';
+            const ring = past || now ? '#0B6B4F' : '#CBD5D1';
+            const before = k === 0 ? 'transparent' : k <= activeIndex ? '#0B6B4F' : '#DFE6E3';
+            const after = k === 4 ? 'transparent' : k < activeIndex ? '#0B6B4F' : '#DFE6E3';
+
+            return (
+              <li key={label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
+                <div style={{ width: '100%', display: 'flex', alignItems: 'center' }}>
+                  <span style={{ flex: 1, height: 3, background: before }} />
+                  <span
+                    style={{
+                      flex: 'none',
+                      width: 34,
+                      height: 34,
+                      boxSizing: 'border-box',
+                      borderRadius: '50%',
+                      border: `2px solid ${ring}`,
+                      background: bg,
+                      color: fg,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 13,
+                      fontWeight: 600
+                    }}
+                  >
+                    {past ? '✓' : k + 1}
+                  </span>
+                  <span style={{ flex: 1, height: 3, background: after }} />
+                </div>
+                <strong style={{ fontSize: 13, fontWeight: now ? 600 : 500, color: past || now ? '#0C100F' : '#55645E' }}>
+                  {label}
+                </strong>
+              </li>
+            );
+          })}
         </ol>
       </Card>
 

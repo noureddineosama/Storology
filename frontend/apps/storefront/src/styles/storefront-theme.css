@@ -1,0 +1,329 @@
+/* Storology Customer Storefront — Cohesive Light Emerald Theme */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #EEF2F0;
+  color: #0C100F;
+  font-family: 'Alexandria', system-ui, -apple-system, sans-serif;
+  font-synthesis: none;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, .st-heading {
+  font-family: 'Alexandria', system-ui, -apple-system, sans-serif;
+  letter-spacing: 0;
+}
+
+/* Sticky Frosted Storefront Header */
+.st-sf-header {
+  position: sticky;
+  top: 12px;
+  z-index: 60;
+  background: transparent;
+  border-bottom: none;
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 12px clamp(16px, 2.2vw, 36px) 0;
+  box-sizing: border-box;
+}
+
+.st-sf-header-inner {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px);
+  border: 1px solid #DDE7E2;
+  border-radius: 99px;
+  min-height: 66px;
+  padding: 10px 16px;
+  padding-inline: 26px 14px;
+  box-shadow: 0 16px 36px -24px rgba(11, 107, 79, 0.22);
+}
+
+.st-sf-nav {
+  gap: 26px;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.st-sf-nav a {
+  position: relative;
+  color: #55645E;
+  padding: 6px 0;
+  text-decoration: none;
+  transition: color 260ms ease;
+}
+
+.st-sf-nav a::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: #0B6B4F;
+  border-radius: 99px;
+  transition: width 300ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.st-sf-nav a:hover,
+.st-sf-nav a.st-sf-track {
+  color: #0B6B4F;
+}
+
+.st-sf-nav a:hover::after {
+  width: 100%;
+}
+
+/* Wider Fluid Storefront Container */
+.st-sf-container {
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 2.2vw, 36px) 64px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: stSfEnter 420ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+@keyframes stSfEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stSfFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.st-sf-fade {
+  animation: stSfFade 420ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* Light Emerald Storefront Hero */
+.st-sf-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #FAFCFB 0%, #E7F5EE 100%);
+  border: 1px solid #D6EAE0;
+  border-radius: 34px;
+  padding: clamp(28px, 3.6vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 3vw, 44px);
+  align-items: center;
+  box-shadow: 0 24px 54px -38px rgba(11, 107, 79, 0.24);
+}
+
+.st-sf-hero-media {
+  height: clamp(280px, 30vw, 400px);
+  border-radius: 26px;
+  overflow: hidden;
+  background: #E2F1EA;
+  border: 1px solid #CFE5DA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 20px 44px -28px rgba(11, 107, 79, 0.25);
+}
+
+.st-sf-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 520ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.st-sf-hero:hover .st-sf-hero-media img {
+  transform: scale(1.03);
+}
+
+/* Unified Light Theme Cards & Tiles */
+.st-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E9E6;
+  border-radius: 26px;
+  box-shadow: 0 14px 32px -28px rgba(11, 107, 79, 0.16);
+  transition: border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.st-card:hover {
+  border-color: #C4DDD2;
+  box-shadow: 0 18px 36px -26px rgba(11, 107, 79, 0.22);
+}
+
+.st-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.st-stat-tile {
+  background: #FAFDFB;
+  border: 1.5px solid #D8EDE3;
+  border-radius: 22px;
+  padding: 20px 22px;
+  transition: background-color 280ms ease, border-color 280ms ease, transform 280ms ease, box-shadow 280ms ease;
+}
+
+.st-stat-tile:hover {
+  background: #F1FAF5;
+  border-color: #6CC7A2;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -20px rgba(11, 107, 79, 0.24);
+}
+
+.st-stat-label {
+  color: #0B6B4F;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.st-stat-value {
+  color: #0C100F;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* Product Grid & Cards */
+.st-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.st-product-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E9E6;
+  border-radius: 26px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 320ms cubic-bezier(0.25, 0.1, 0.25, 1), border-color 280ms ease, box-shadow 300ms ease;
+}
+
+.st-product-card:hover {
+  transform: translateY(-4px);
+  border-color: #A8DEC6;
+  box-shadow: 0 22px 44px -26px rgba(11, 107, 79, 0.26);
+}
+
+.st-product-card a img,
+.st-product-card a svg {
+  transition: transform 420ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.st-product-card:hover a img,
+.st-product-card:hover a svg {
+  transform: scale(1.04);
+}
+
+/* Light Emerald Buttons Override for Storefront */
+.st-btn-emerald {
+  background: #0B6B4F;
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  box-shadow: 0 10px 22px -14px rgba(11, 107, 79, 0.55);
+  transition: background-color 260ms ease, transform 260ms ease, box-shadow 260ms ease;
+}
+
+.st-btn-emerald:hover:not(:disabled) {
+  background: #095840;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -14px rgba(11, 107, 79, 0.65);
+}
+
+.st-sf-pill-tab {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 99px;
+  border: 1px solid #D5E2DC;
+  background: #FFFFFF;
+  color: #55645E;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease;
+}
+
+.st-sf-pill-tab:hover {
+  background: #F2FAF6;
+  border-color: #8FD4B8;
+  color: #0B6B4F;
+}
+
+.st-sf-pill-tab.is-active {
+  background: #DEF5EA;
+  border-color: #0B6B4F;
+  color: #0B5C42;
+  font-weight: 600;
+}
+
+/* Light Theme Storefront Footer */
+.st-footer {
+  background: #F5F7F6;
+  color: #55645E;
+  border-top: 1px solid #DDE7E2;
+  margin-top: 40px;
+}
+
+.st-footer-inner {
+  max-width: 1520px;
+  padding: 40px clamp(16px, 2.2vw, 36px);
+}
+
+.st-footer strong {
+  color: #0C100F;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .st-sf-hero {
+    grid-template-columns: 1fr;
+  }
+  .st-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .st-sf-header-inner {
+    border-radius: 22px;
+    padding: 10px 14px;
+  }
+  .st-sf-hero {
+    border-radius: 26px;
+    padding: 24px 18px;
+  }
+  .st-stat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-sf-container,
+  .st-sf-fade {
+    animation: none !important;
+  }
+  .st-product-card:hover,
+  .st-stat-tile:hover {
+    transform: none !important;
+  }
+}

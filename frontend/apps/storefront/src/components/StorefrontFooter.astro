@@ -10,20 +10,26 @@ const { storeName, tagline, governorate, contactPhone, contactEmail } = Astro.pr
 ---
 <footer class="st-footer">
   <div class="st-footer-inner">
-    <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px;">
-      <strong style="color: #FFFFFF;">{storeName}</strong>
-      <span>{tagline || 'متجر إلكتروني على Storology'}</span>
-      <span>{governorate || 'القاهرة'}</span>
+    <div style="flex: 1.3 1 220px; display: flex; flex-direction: column; gap: 8px;">
+      <strong style="font-size: 18px;">{storeName}</strong>
+      <span style="font-size: 14px;">{tagline || 'متجر إلكتروني متكامل'}</span>
+      <span style="font-size: 13.5px; color: #0B6B4F; font-weight: 500;">{governorate || 'القاهرة'}</span>
     </div>
-    <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px;">
-      <strong style="color: #FFFFFF;">خدمة العملاء</strong>
-      <span class="ltr" style="text-align: right;">{contactPhone || '010 0000 0000'}</span>
-      <span class="ltr" style="text-align: right;">{contactEmail || 'help@storology.local'}</span>
+    <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 8px;">
+      <strong style="font-size: 15px;">خدمة العملاء</strong>
+      <span dir="ltr" style="text-align: right; font-size: 14px;">{contactPhone || '010 0000 0000'}</span>
+      <span dir="ltr" style="text-align: right; font-size: 14px;">{contactEmail || 'help@storology.local'}</span>
     </div>
-    <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px;">
-      <strong style="color: #FFFFFF;">السياسات</strong>
-      <span>الاستبدال والاسترجاع</span>
-      <span>الخصوصية</span>
+    <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 8px;">
+      <strong style="font-size: 15px;">السياسات والضمان</strong>
+      <span style="font-size: 14px;">الاستبدال والاسترجاع خلال 14 يومًا</span>
+      <span style="font-size: 14px;">دفع إلكتروني آمن ومضمون</span>
     </div>
+  </div>
+  <div style="border-top: 1px solid #E3E9E6; padding: 16px 24px; text-align: center; font-size: 13px; color: #55645E;">
+    مدعوم بواسطة{' '}
+    <a href="/" dir="ltr" style="color: #0C100F; font-weight: 700; text-decoration: none;">
+      Storology<span style="color: #0B6B4F;">.</span>
+    </a>
   </div>
 </footer>

@@ -59,17 +59,21 @@ export function ProductPurchaseIsland({
         <div>
           <div className="st-label" style={{ marginBottom: 8 }}>اختر المقاس / اللون</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {product.variants.map((v) => (
-              <Button
-                key={v.variantId}
-                type="button"
-                variant={v.variantId === selected.variantId ? 'dark' : 'outline'}
-                disabled={v.availableStock <= 0}
-                onClick={() => setSelectedId(v.variantId)}
-              >
-                {v.displayLabel} ({v.availableStock})
-              </Button>
-            ))}
+            {product.variants.map((v) => {
+              const active = v.variantId === selected.variantId;
+              return (
+                <button
+                  key={v.variantId}
+                  type="button"
+                  className={`st-sf-pill-tab ${active ? 'is-active' : ''}`}
+                  disabled={v.availableStock <= 0}
+                  onClick={() => setSelectedId(v.variantId)}
+                  style={{ opacity: v.availableStock <= 0 ? 0.5 : 1, cursor: v.availableStock <= 0 ? 'not-allowed' : 'pointer' }}
+                >
+                  {v.displayLabel} ({v.availableStock})
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -80,9 +84,15 @@ export function ProductPurchaseIsland({
         <Button variant="mint" disabled={isOutOfStock} onClick={() => handleAdd(false)} style={{ flex: 1 }}>
           {isOutOfStock ? 'نفد المخزون' : 'أضف للسلة'}
         </Button>
-        <Button variant="dark" disabled={isOutOfStock} onClick={() => handleAdd(true)} style={{ flex: 1 }}>
-          اشتري الآن
-        </Button>
+        <button
+          type="button"
+          className="st-btn st-btn-emerald"
+          disabled={isOutOfStock}
+          onClick={() => handleAdd(true)}
+          style={{ flex: 1 }}
+        >
+          اشتري الآن ←
+        </button>
       </div>
 
       <div style={{ fontSize: 13, color: 'var(--st-muted)' }}>

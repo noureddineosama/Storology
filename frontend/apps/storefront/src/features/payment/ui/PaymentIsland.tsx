@@ -96,9 +96,16 @@ export function PaymentIsland({ slug }: { slug: string }) {
               </div>
               <h2>شكرًا لطلبك! تم تأكيد الدفع عبر الخادم</h2>
               {status.trackingNumber ? (
-                <div className="st-card-dark" style={{ padding: 20 }}>
-                  <div style={{ fontSize: 13, color: 'var(--st-dark-muted)' }}>رقم تتبع الشحنة (Mock Shipping)</div>
-                  <div className="ltr st-heading" style={{ fontSize: 26, color: 'var(--st-mint)', marginTop: 4 }}>
+                <div
+                  style={{
+                    padding: '20px 24px',
+                    borderRadius: 20,
+                    background: 'linear-gradient(155deg, #FAFCFB 0%, #E7F5EE 100%)',
+                    border: '1.5px solid #B7E4D1'
+                  }}
+                >
+                  <div style={{ fontSize: 13, color: '#0B6B4F', fontWeight: 600 }}>رقم تتبع الشحنة</div>
+                  <div dir="ltr" className="st-heading" style={{ fontSize: 26, color: '#0C100F', fontWeight: 700, marginTop: 4, textAlign: 'right' }}>
                     {status.trackingNumber}
                   </div>
                 </div>
@@ -107,7 +114,7 @@ export function PaymentIsland({ slug }: { slug: string }) {
               )}
 
               {status.trackingToken && (
-                <a href={`/s/${slug}/track?token=${encodeURIComponent(status.trackingToken)}`} className="st-btn st-btn-mint">
+                <a href={`/s/${slug}/track?token=${encodeURIComponent(status.trackingToken)}`} className="st-btn st-btn-emerald">
                   تابع شحنتك الآن ←
                 </a>
               )}

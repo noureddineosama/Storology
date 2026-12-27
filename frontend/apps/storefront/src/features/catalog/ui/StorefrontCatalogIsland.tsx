@@ -60,81 +60,171 @@ export function StorefrontCatalogIsland({ storeId, slug, products }: Props) {
   }
 
   return (
-    <div id="catalog" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      <h2 style={{ fontSize: 30 }}>كل المنتجات</h2>
+    <section id="catalog" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      {/* Section Header + Controls */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          border: '1px solid #E3E9E6',
+          borderRadius: 24,
+          padding: '18px 22px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 14
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>كل المنتجات</h2>
+          <span
+            style={{
+              background: '#DEF5EA',
+              border: '1px solid #B7E4D1',
+              color: '#0B6B4F',
+              borderRadius: 99,
+              padding: '2px 10px',
+              fontSize: 13,
+              fontWeight: 600
+            }}
+          >
+            {filtered.length}
+          </span>
+        </div>
 
-      <div className="st-row">
-        <div className="st-field">
-          <label htmlFor="sf-q" className="st-label">ابحث في المتجر</label>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={`st-sf-pill-tab ${category === c ? 'is-active' : ''}`}
+              onClick={() => setCategory(c)}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', flex: '1 1 280px', justifyContent: 'flex-end' }}>
           <input
             id="sf-q"
+            type="search"
+            aria-label="ابحث في المتجر"
             className="st-input"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="ابحث باسم المنتج..."
+            style={{ flex: '1 1 180px', maxWidth: 260, height: 42, borderRadius: 14 }}
           />
-        </div>
-        <div className="st-field">
-          <label htmlFor="sf-cat" className="st-label">التصنيف</label>
-          <select id="sf-cat" className="st-select" value={category} onChange={(e) => setCategory(e.target.value)}>
-            {categories.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
-        </div>
-        <div className="st-field">
-          <label htmlFor="sf-sort" className="st-label">الترتيب</label>
           <select
             id="sf-sort"
+            aria-label="ترتيب المنتجات"
             className="st-select"
             value={sort}
             onChange={(e) => setSort(e.target.value as 'latest' | 'price_asc' | 'price_desc')}
+            style={{ width: 'auto', minWidth: 165, height: 42, borderRadius: 14 }}
           >
-            <option value="latest">الأحدث</option>
+            <option value="latest">الترتيب: الأحدث</option>
             <option value="price_asc">السعر: من الأقل</option>
             <option value="price_desc">السعر: من الأعلى</option>
           </select>
         </div>
       </div>
 
-      <div className="st-product-grid">
-        {filtered.map((p) => {
-          const soldOut = p.totalAvailableStock === 0;
-          const isAdded = addedId === p.productId;
-          return (
-            <article key={p.productId} className="st-product-card">
-              <a href={`/s/${slug}/products/${p.slug}`} aria-label={`تفاصيل ${p.name}`}>
-                <ProductArtwork
-                  imageUrl={p.primaryImageUrl ? `${PUBLIC_API_URL}${p.primaryImageUrl}` : null}
-                  alt={p.name}
-                  hint={`${p.slug} ${p.name} ${p.category}`}
-                  height={320}
-                />
-              </a>
-              <div style={{ padding: '0 8px' }}>
-                <h3 style={{ fontSize: 18 }}>
-                  <a href={`/s/${slug}/products/${p.slug}`} style={{ color: '#0B1210' }}>{p.name}</a>
-                </h3>
-                <p style={{ color: '#5B6964', fontSize: 14 }}>{p.variantSummary}</p>
-                <strong style={{ fontSize: 20 }}>{formatEgp(p.minPricePiasters)}</strong>
-              </div>
-              {soldOut ? (
-                <button type="button" disabled className="st-btn st-btn-full">
-                  نفد المخزون
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleQuickAdd(p)}
-                  className={`st-btn st-btn-full ${isAdded ? 'st-btn-mint' : 'st-btn-dark'}`}
+      {/* Product Cards Grid */}
+      {filtered.length === 0 ? (
+        <div
+          className="st-card st-sf-fade"
+          style={{ padding: 48, textAlign: 'center', alignItems: 'center', color: '#55645E' }}
+        >
+          <strong style={{ color: '#0C100F', fontSize: 17 }}>لا توجد منتجات مطابقة</strong>
+          <span style={{ fontSize: 14 }}>جرّب البحث بكلمة أخرى أو اختر تصنيف «الكل».</span>
+        </div>
+      ) : (
+        <div key={`${category}-${sort}`} className="st-product-grid st-sf-fade">
+          {filtered.map((p) => {
+            const soldOut = p.totalAvailableStock === 0;
+            const isAdded = addedId === p.productId;
+            return (
+              <article key={p.productId} className="st-product-card">
+                <a
+                  href={`/s/${slug}/products/${p.slug}`}
+                  aria-label={`تفاصيل ${p.name}`}
+                  style={{ display: 'block', borderRadius: 20, overflow: 'hidden', position: 'relative' }}
                 >
-                  {isAdded ? 'تمت الإضافة ✓' : 'أضف للسلة'}
-                </button>
-              )}
-            </article>
-          );
-        })}
-      </div>
-    </div>
+                  <ProductArtwork
+                    imageUrl={p.primaryImageUrl ? `${PUBLIC_API_URL}${p.primaryImageUrl}` : null}
+                    alt={p.name}
+                    hint={`${p.slug} ${p.name} ${p.category}`}
+                    height={300}
+                  />
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: 12,
+                      right: 12,
+                      background: 'rgba(255, 255, 255, 0.92)',
+                      border: '1px solid #DDE7E2',
+                      borderRadius: 99,
+                      padding: '4px 12px',
+                      fontSize: 12.5,
+                      fontWeight: 600,
+                      color: '#0B6B4F'
+                    }}
+                  >
+                    {p.category}
+                  </span>
+                </a>
+
+                <div style={{ padding: '4px 8px 0', display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
+                  <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>
+                    <a href={`/s/${slug}/products/${p.slug}`} style={{ color: '#0C100F', textDecoration: 'none' }}>
+                      {p.name}
+                    </a>
+                  </h3>
+                  <p style={{ margin: 0, color: '#55645E', fontSize: 13.5 }}>{p.variantSummary}</p>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+                    <strong style={{ fontSize: 20, fontWeight: 700, color: '#0B6B4F' }}>
+                      {formatEgp(p.minPricePiasters)}
+                    </strong>
+                    <span
+                      style={{
+                        fontSize: 12.5,
+                        fontWeight: 500,
+                        padding: '3px 10px',
+                        borderRadius: 99,
+                        background: soldOut ? '#FDECEC' : '#DEF5EA',
+                        color: soldOut ? '#97201A' : '#0B6B4F'
+                      }}
+                    >
+                      {soldOut ? 'نفد المخزون' : `متوفر (${p.totalAvailableStock})`}
+                    </span>
+                  </div>
+                </div>
+
+                {soldOut ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="st-btn st-btn-full"
+                    style={{ background: '#F3F6F5', color: '#8A9893', cursor: 'not-allowed' }}
+                  >
+                    نفد المخزون
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleQuickAdd(p)}
+                    className={`st-btn st-btn-full ${isAdded ? 'st-btn-mint' : 'st-btn-emerald'}`}
+                  >
+                    {isAdded ? 'تمت الإضافة للسلة ✓' : 'أضف للسلة'}
+                  </button>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }

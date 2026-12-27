@@ -58,7 +58,7 @@ export function CartIsland({
           description="لسه ما ضفتش أي منتج."
           action={
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <a href={`/s/${slug}`} className="st-btn st-btn-dark">تصفّح المنتجات</a>
+              <a href={`/s/${slug}`} className="st-btn st-btn-emerald">تصفّح المنتجات ←</a>
               {lastRemoved && (
                 <Button variant="outline" onClick={undoRemove}>تراجع عن الحذف</Button>
               )}
@@ -101,7 +101,7 @@ export function CartIsland({
               <div className="st-kv"><span className="st-kv-label">المنتجات</span><span>{formatEgp(subtotal)}</span></div>
               <div className="st-kv"><span className="st-kv-label">الشحن</span><span>{formatEgp(flatShippingFeePiasters)}</span></div>
               <div className="st-kv-total"><span>الإجمالي</span><span>{formatEgp(total)}</span></div>
-              <a href={`/s/${slug}/checkout`} className="st-btn st-btn-mint st-btn-full">إتمام الشراء</a>
+              <a href={`/s/${slug}/checkout`} className="st-btn st-btn-emerald st-btn-full">إتمام الشراء ←</a>
               <a href={`/s/${slug}`} className="st-btn st-btn-outline st-btn-full">كمّل تسوّق</a>
             </Card>
           </aside>

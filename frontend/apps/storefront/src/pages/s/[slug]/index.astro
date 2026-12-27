@@ -18,11 +18,11 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
 ---
 {!catalog ? (
   <BaseLayout title="المتجر غير موجود — Storology">
-    <main class="st-sf-container" style="padding: 64px 24px; text-align: center;">
-      <section class="st-card" style="align-items: center;">
-        <h1 style="font-size: 34px;">المتجر غير موجود (404)</h1>
-        <p style="color: #5B6964;">تأكد من رابط المتجر أو جرّب المتجر التجريبي.</p>
-        <a href="/s/bayt-elqotn" class="st-btn st-btn-mint">تصفّح متجر بيت القطن</a>
+    <main class="st-sf-container" style="padding: 72px 24px; text-align: center;">
+      <section class="st-card" style="align-items: center; max-width: 520px; margin: 0 auto; padding: 40px;">
+        <h1 style="font-size: 30px; margin: 0;">المتجر غير موجود (404)</h1>
+        <p style="color: #55645E; margin: 8px 0 18px;">تأكد من رابط المتجر أو جرّب المتجر التجريبي.</p>
+        <a href="/s/bayt-elqotn" class="st-btn st-btn-emerald">تصفّح متجر بيت القطن ←</a>
       </section>
     </main>
   </BaseLayout>
@@ -36,45 +36,59 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
     />
 
     <main class="st-sf-container">
-      <section style="background: #0A100F; color: #FFFFFF; border-radius: 36px; padding: 48px; display: flex; flex-wrap: wrap; gap: 32px; align-items: center;">
-        <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 18px;">
-          <span style="color: #57E3B5; font-size: 14px;">{catalog.store.category}</span>
-          <h1 style="font-size: clamp(32px, 5vw, 54px); line-height: 1.35;">
+      <!-- Light Emerald Storefront Hero -->
+      <section class="st-sf-hero">
+        <div style="display: flex; flex-direction: column; gap: 18px; min-width: 0;">
+          <span
+            style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; background: #DEF5EA; border: 1px solid #B7E4D1; border-radius: 99px; padding: 6px 16px; color: #0B6B4F; font-size: 13.5px; font-weight: 600;"
+          >
+            <span style="width: 7px; height: 7px; border-radius: 50%; background: #0B6B4F;"></span>
+            {catalog.store.category}
+          </span>
+
+          <h1 style="margin: 0; font-size: clamp(30px, 4.6vw, 52px); font-weight: 700; line-height: 1.28; color: #0C100F;">
             {catalog.store.tagline || catalog.store.name}
           </h1>
-          <p style="color: #AEBDB8; font-size: 18px;">
-            {catalog.store.description || 'قصّات مريحة وخامة تعيش معاك.'}
+
+          <p style="margin: 0; color: #55645E; font-size: 17px; line-height: 1.75; max-width: 540px;">
+            {catalog.store.description || 'قصّات مريحة وخامة تعيش معاك، مع شحن سريع ودفع آمن لكل محافظات مصر.'}
           </p>
-          <div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
             <a
               href={featuredProduct ? `/s/${catalog.store.slug}/products/${featuredProduct.slug}` : '#catalog'}
-              class="st-btn st-btn-mint"
+              class="st-btn st-btn-emerald"
+              style="min-height: 50px; padding: 0 26px; font-size: 15px;"
             >
-              {featuredProduct ? `تسوّق ${featuredProduct.name}` : 'تصفّح المنتجات'}
+              {featuredProduct ? `تسوّق ${featuredProduct.name} ←` : 'تصفّح المنتجات ←'}
+            </a>
+            <a
+              href="#catalog"
+              class="st-btn st-btn-outline"
+              style="min-height: 50px; padding: 0 24px; font-size: 15px; background: #FFFFFF;"
+            >
+              كل المنتجات
             </a>
           </div>
         </div>
-        <div style="flex: 1 1 300px;">
+
+        <div class="st-sf-hero-media">
           {featuredProduct?.primaryImageUrl ? (
-            <div style="height: 360px; border-radius: 20px; overflow: hidden; background: #E3EEEA;">
-              <img
-                src={`${PUBLIC_API_URL}${featuredProduct.primaryImageUrl}`}
-                alt={featuredProduct.name}
-                style="width: 100%; height: 100%; object-fit: cover; display: block;"
-              />
-            </div>
+            <img
+              src={`${PUBLIC_API_URL}${featuredProduct.primaryImageUrl}`}
+              alt={featuredProduct.name}
+            />
           ) : (
-            <div style="height: 360px; border-radius: 20px; background: #E3EEEA; display: flex; align-items: center; justify-content: center;">
-              <svg aria-hidden="true" width="295" height="295" style="max-width: 100%; height: auto;" viewBox="0 0 100 104">
-                <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0A100F" opacity=".12"></ellipse>
-                <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill="#0B5D56"></path>
-                <path d="M42 11 Q50 19 58 11 M27 40 L31 27 M73 40 L69 27 M28 87 Q50 91 72 87" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width=".8"></path>
-              </svg>
-            </div>
+            <svg aria-hidden="true" width="280" height="280" style="max-width: 82%; height: auto;" viewBox="0 0 100 104">
+              <ellipse cx="50" cy="97" rx="30" ry="3" fill="#0B6B4F" opacity=".14"></ellipse>
+              <path d="M33 13 L42 11 Q50 19 58 11 L67 13 Q80 18 92 33 L80 46 L73 40 Q71 62 74 91 Q50 95 26 91 Q29 62 27 40 L20 46 L8 33 Q20 18 33 13 Z" fill="#0B6B4F"></path>
+              <path d="M42 11 Q50 19 58 11 M27 40 L31 27 M73 40 L69 27 M28 87 Q50 91 72 87" fill="none" stroke="#FFFFFF" stroke-opacity=".28" stroke-width=".9"></path>
+            </svg>
           )}
         </div>
       </section>
 
+      <!-- 4 Store Trust Tiles -->
       <div class="st-stat-grid">
         <div class="st-stat-tile">
           <p class="st-stat-label">الخامة</p>
@@ -84,20 +98,21 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
         <div class="st-stat-tile">
           <p class="st-stat-label">التوصيل</p>
           <strong class="st-stat-value">2–4</strong>
-          <p class="st-stat-sub">{catalog.store.deliveryEta || 'أيام'}</p>
+          <p class="st-stat-sub">{catalog.store.deliveryEta || 'أيام عمل'}</p>
         </div>
         <div class="st-stat-tile">
           <p class="st-stat-label">الدفع</p>
           <strong class="st-stat-value">آمن</strong>
-          <p class="st-stat-sub">عبر Paymob</p>
+          <p class="st-stat-sub">دفع إلكتروني مضمون</p>
         </div>
         <div class="st-stat-tile">
           <p class="st-stat-label">التتبع</p>
           <strong class="st-stat-value">مباشر</strong>
-          <p class="st-stat-sub">برقم الشحنة</p>
+          <p class="st-stat-sub">تحديث فوري حتى الاستلام</p>
         </div>
       </div>
 
+      <!-- Interactive Product Catalog -->
       <StorefrontCatalogIsland
         client:load
         storeId={catalog.store.storeId}
@@ -105,10 +120,11 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
         products={catalog.products}
       />
 
-      <section class="st-card">
-        <div><h2 style="font-size: 20px;">عن المتجر</h2></div>
-        <p style="color: #5B6964;">
-          {catalog.store.description || `${catalog.store.name} متجر إلكتروني. الطلب بيتأكد بعد الدفع، وبيوصلك رقم تتبع تتابع بيه الشحنة لحد بابك.`}
+      <!-- About Store Card -->
+      <section class="st-card" style="padding: 28px 32px;">
+        <h2 style="margin: 0 0 8px; font-size: 20px; font-weight: 600;">عن {catalog.store.name}</h2>
+        <p style="margin: 0; color: #55645E; font-size: 15px; line-height: 1.8;">
+          {catalog.store.description || `${catalog.store.name} متجر إلكتروني متكامل. طلبك يتأكد فور إتمام الدفع، ويصلك رقم تتبع تتابع به شحنتك خطوة بخطوة حتى باب المنزل.`}
         </p>
       </section>
     </main>
