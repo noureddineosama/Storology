@@ -539,7 +539,7 @@ export function DashboardPage() {
             </div>
           ) : (
             <>
-              <div className="st-dash-table-body">
+              <div key={`${filter}-${currentPage}`} className="st-dash-table-body st-list-transition">
                 {pageOrders.map((o) => {
                   const ps = paymentStatusLabel(o.paymentStatus);
                   const ss = o.shipmentStatus ? shipmentStatusLabel(o.shipmentStatus) : null;

@@ -273,7 +273,8 @@ export function ProductsPage() {
               مفيش منتجات مطابقة.
             </p>
           ) : (
-            data.items.map((item, idx) => {
+            <div key={`${statusFilter}-${currentPage}-${pageSize}`} className="st-list-transition">
+              {data.items.map((item, idx) => {
               const isOpen = expandedProductId === item.productId;
               const inStock = item.totalAvailableStock > 0;
               const stockPct = Math.round((item.totalAvailableStock / maxRowStock) * 100);
@@ -397,7 +398,8 @@ export function ProductsPage() {
                   {isOpen && <ProductVariantsDrawer productId={item.productId} />}
                 </div>
               );
-            })
+            })}
+            </div>
           )}
         </div>
 

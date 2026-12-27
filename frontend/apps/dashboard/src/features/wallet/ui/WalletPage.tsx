@@ -252,7 +252,8 @@ export function WalletPage() {
             <span>الرصيد</span>
           </div>
 
-          {pageEntries.length === 0 ? (
+          <div key={`${filter}-${currentPage}`} className="st-list-transition">
+            {pageEntries.length === 0 ? (
             <p style={{ margin: 0, padding: 36, textAlign: 'center', color: '#56615d', fontSize: 14 }}>
               مفيش عمليات مطابقة.
             </p>
@@ -292,6 +293,7 @@ export function WalletPage() {
               );
             })
           )}
+          </div>
         </div>
 
         {/* Pagination Footer */}

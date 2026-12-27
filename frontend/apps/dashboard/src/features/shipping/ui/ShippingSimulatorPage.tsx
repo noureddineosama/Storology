@@ -154,7 +154,8 @@ export function ShippingSimulatorPage() {
       />
 
       {/* Shipment Cards */}
-      {pageItems.length === 0 ? (
+      <div key={`${filter}-${currentPage}`} className="st-list-transition" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {pageItems.length === 0 ? (
         <p style={{ margin: 0, padding: 40, borderRadius: 24, background: '#fff', textAlign: 'center', color: '#56615d', fontSize: 14 }}>
           {allItems.length === 0
             ? 'لا توجد شحنات بعد. تُنشأ الشحنة تلقائيًا فور تأكيد دفع أي طلب في متجرك.'
@@ -284,6 +285,7 @@ export function ShippingSimulatorPage() {
           );
         })
       )}
+      </div>
 
       {/* Pagination Footer */}
       {filtered.length > 0 && (
