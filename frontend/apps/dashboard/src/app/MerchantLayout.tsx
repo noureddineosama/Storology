@@ -114,11 +114,11 @@ export function MerchantLayout() {
         </div>
 
         <div className="st-sidebar-nav">
-          <NavLink to="/setup" title="بيانات المتجر" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
+          <NavLink to="/dashboard" title="لوحة التحكم" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ flex: 'none' }}>
-              <path d="M4 10l1-5h14l1 5M5 10v9h14v-9M10 19v-5h4v5" />
+              <path d="M3 3v18h18M7 15v3M12 11v7M17 7v11" />
             </svg>
-            <span className="st-sidebar-label">بيانات المتجر</span>
+            <span className="st-sidebar-label">لوحة التحكم</span>
           </NavLink>
 
           <NavLink to="/products" title="المنتجات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
@@ -133,13 +133,6 @@ export function MerchantLayout() {
               <path d="M3 6h18v12H3zM3 10h18M7 15h4" />
             </svg>
             <span className="st-sidebar-label">وسائل الدفع</span>
-          </NavLink>
-
-          <NavLink to="/dashboard" title="الطلبات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ flex: 'none' }}>
-              <path d="M5 4h14v16H5zM9 9h6M9 13h6" />
-            </svg>
-            <span className="st-sidebar-label">الطلبات</span>
           </NavLink>
 
           <NavLink to="/shipping" title="الشحن" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
