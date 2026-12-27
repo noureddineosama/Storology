@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
 import { Button, Card, EmptyState, Field, PageHeader, StatTile, StatusBadge, formatEgp } from '@storology/ui';
 import { API_BASE_URL, api } from '../../../shared/api';
+import { ProductEditModal } from './ProductEditModal';
 
 export function ProductsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [name, setName] = useState('');
@@ -175,7 +177,21 @@ export function ProductsPage() {
                       )}
                     </td>
                     <td>
-                      <Link to={`/products/${item.productId}`} style={{ fontWeight: 600 }}>تعديل</Link>
+                      <button
+                        type="button"
+                        onClick={() => setEditingProductId(item.productId)}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          padding: 0,
+                          color: 'var(--st-link)',
+                          fontWeight: 600,
+                          fontSize: 'inherit',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        تعديل
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -288,6 +304,13 @@ export function ProductsPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {editingProductId && (
+        <ProductEditModal
+          productId={editingProductId}
+          onClose={() => setEditingProductId(null)}
+        />
       )}
     </div>
   );
