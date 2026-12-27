@@ -181,7 +181,7 @@ export function DashboardPage() {
           </div>
 
           <div className="st-dash-kpis">
-            <div>
+            <div className="st-dash-sales-frame">
               <span className="st-dash-kpi-label-dark">إجمالي المبيعات</span>
               <strong className="st-dash-big-sales">
                 {formatEgpValue(data.totalPaidSalesPiasters)}{' '}
