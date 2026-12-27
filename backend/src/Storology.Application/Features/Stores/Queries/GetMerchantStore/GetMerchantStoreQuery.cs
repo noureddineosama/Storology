@@ -1,4 +1,4 @@
-﻿using Storology.Application.Features.Stores.Commands.UpsertStore;
+using Storology.Application.Features.Stores.Commands.UpsertStore;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
 using Storology.Common;
@@ -37,7 +37,7 @@ public sealed class CheckStoreSlugHandler(IStoreRepository stores)
         return new CheckStoreSlugResult(
             !taken,
             slugResult.Value.Value,
-            taken ? "ط§ظ„ط±ط§ط¨ط· ظ…ط³طھط®ط¯ظ… ط¨ط§ظ„ظپط¹ظ„." : null,
+            taken ? "الرابط مستخدم بالفعل." : null,
             suggested);
     }
 }

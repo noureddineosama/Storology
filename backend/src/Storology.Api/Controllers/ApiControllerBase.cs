@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
@@ -53,7 +53,7 @@ public abstract class ApiControllerBase : ControllerBase
     }
 
     protected IActionResult StoreNotFoundProblem() =>
-        ToProblemResult(Error.NotFound("store.not_found", "ط£ظ†ط´ط¦ ظ…طھط¬ط±ظƒ ط£ظˆظ„ظ‹ط§."));
+        ToProblemResult(Error.NotFound("store.not_found", "أنشئ متجرك أولًا."));
 }
 
 [AttributeUsage(AttributeTargets.Class)]

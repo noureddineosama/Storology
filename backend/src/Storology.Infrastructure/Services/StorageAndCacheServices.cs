@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Hosting;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
@@ -45,12 +45,12 @@ public sealed class LocalFileStorageService(IHostEnvironment environment) : IFil
     {
         if (length <= 0 || length > MaxBytes)
         {
-            return Error.Validation("upload.invalid_size", "ط­ط¬ظ… ط§ظ„طµظˆط±ط© ظٹط¬ط¨ ط£ظ† ظٹظƒظˆظ† ط£ظ‚ظ„ ظ…ظ† 5 ظ…ظٹط¬ط§ط¨ط§ظٹطھ.");
+            return Error.Validation("upload.invalid_size", "حجم الصورة يجب أن يكون أقل من 5 ميجابايت.");
         }
 
         if (!AllowedContentTypes.Contains(contentType))
         {
-            return Error.Validation("upload.invalid_type", "ظٹظڈط³ظ…ط­ ظپظ‚ط· ط¨طµظˆط± JPG ظˆ PNG ظˆ WEBP.");
+            return Error.Validation("upload.invalid_type", "يُسمح فقط بصور JPG و PNG و WEBP.");
         }
 
         using var ms = new MemoryStream();
@@ -60,7 +60,7 @@ public sealed class LocalFileStorageService(IHostEnvironment environment) : IFil
         var ext = DetectExtensionByMagicBytes(bytes);
         if (ext is null)
         {
-            return Error.Validation("upload.invalid_signature", "ظ…ظ„ظپ ط§ظ„طµظˆط±ط© ط؛ظٹط± طµط§ظ„ط­.");
+            return Error.Validation("upload.invalid_signature", "ملف الصورة غير صالح.");
         }
 
         var uploadsRoot = Path.Combine(environment.ContentRootPath, "uploads", storeId.ToString("N"));

@@ -44,7 +44,7 @@ public sealed class AdvanceShipmentHandler(
         var shipment = await shipments.GetByIdWithEventsAsync(cmd.StoreId, cmd.ShipmentId, ct);
         if (shipment is null)
         {
-            return Error.NotFound("shipment.not_found", "ط§ظ„ط´ط­ظ†ط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط© ظپظٹ ظ…طھط¬ط±ظƒ.");
+            return Error.NotFound("shipment.not_found", "الشحنة غير موجودة في متجرك.");
         }
 
         var result = shipment.AdvanceNext(clock.UtcNow);
@@ -79,7 +79,7 @@ public sealed class LookupTrackingHandler(
 
         if (match is null)
         {
-            return Error.NotFound("tracking.not_found", "ظ„ظ… ظٹطھظ… ط§ظ„ط¹ط«ظˆط± ط¹ظ„ظ‰ ط·ظ„ط¨ ظ…ط·ط§ط¨ظ‚ ظ„ط±ظ‚ظ… ط§ظ„ط·ظ„ط¨/ط§ظ„طھطھط¨ط¹ ظˆط±ظ‚ظ… ط§ظ„ظ‡ط§طھظپ.");
+            return Error.NotFound("tracking.not_found", "لم يتم العثور على طلب مطابق لرقم الطلب/التتبع ورقم الهاتف.");
         }
 
         var token = tokenService.IssueToken(match.Value.StoreId, match.Value.OrderId, TimeSpan.FromHours(24));
@@ -96,16 +96,16 @@ public sealed class GetPublicTrackingHandler(
     {
         if (!tokenService.TryValidateToken(query.TrackingToken, out var tokenStoreId, out var orderId))
         {
-            return Error.Unauthorized("tracking.invalid_token", "ط±ط§ط¨ط· ط§ظ„طھطھط¨ط¹ ط؛ظٹط± طµط§ظ„ط­ ط£ظˆ ظ…ظ†طھظ‡ظٹ ط§ظ„طµظ„ط§ط­ظٹط©.");
+            return Error.Unauthorized("tracking.invalid_token", "رابط التتبع غير صالح أو منتهي الصلاحية.");
         }
 
         var store = await stores.GetBySlugAsync(query.StoreSlug.Trim().ToLowerInvariant(), ct);
         if (store is null || store.Id != tokenStoreId)
         {
-            return Error.NotFound("tracking.not_found", "ط§ظ„ط´ط­ظ†ط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط© ظپظٹ ظ‡ط°ط§ ط§ظ„ظ…طھط¬ط±.");
+            return Error.NotFound("tracking.not_found", "الشحنة غير موجودة في هذا المتجر.");
         }
 
         var dto = await queryService.GetPublicTrackingAsync(store.Id, orderId, ct);
-        return dto is null ? Error.NotFound("tracking.not_found", "ط§ظ„ط´ط­ظ†ط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط©.") : dto;
+        return dto is null ? Error.NotFound("tracking.not_found", "الشحنة غير موجودة.") : dto;
     }
 }

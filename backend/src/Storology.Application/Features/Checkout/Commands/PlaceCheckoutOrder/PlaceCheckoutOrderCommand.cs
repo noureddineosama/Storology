@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using FluentValidation;
@@ -44,14 +44,14 @@ public sealed class PlaceCheckoutOrderValidator : AbstractValidator<PlaceCheckou
     {
         RuleFor(x => x.StoreSlug).NotEmpty();
         RuleFor(x => x.IdempotencyKey).NotEmpty().MaximumLength(128);
-        RuleFor(x => x.Items).NotEmpty().WithMessage("ط§ظ„ط³ظ„ط© ظپط§ط±ط؛ط©.");
+        RuleFor(x => x.Items).NotEmpty().WithMessage("السلة فارغة.");
         RuleForEach(x => x.Items).ChildRules(i =>
         {
             i.RuleFor(x => x.VariantId).NotEmpty();
             i.RuleFor(x => x.Quantity).GreaterThan(0).LessThanOrEqualTo(100);
         });
         RuleFor(x => x.CustomerName).NotEmpty().MinimumLength(3).MaximumLength(160);
-        RuleFor(x => x.CustomerPhone).NotEmpty().Matches(@"^01[0-9]{9}$").WithMessage("ط±ظ‚ظ… ط§ظ„ظ…ظˆط¨ط§ظٹظ„ ط§ظ„ظ…طµط±ظٹ ط؛ظٹط± طµط­ظٹط­ (ظ…ط«ط§ظ„: 01012345678).");
+        RuleFor(x => x.CustomerPhone).NotEmpty().Matches(@"^01[0-9]{9}$").WithMessage("رقم الموبايل المصري غير صحيح (مثال: 01012345678).");
         RuleFor(x => x.Governorate).NotEmpty().MaximumLength(80);
         RuleFor(x => x.Street).NotEmpty().MinimumLength(3).MaximumLength(250);
     }
@@ -76,7 +76,7 @@ public sealed class PlaceCheckoutOrderHandler(
         var store = await stores.GetBySlugAsync(cmd.StoreSlug.Trim().ToLowerInvariant(), ct);
         if (store is null)
         {
-            return Error.NotFound("store.not_found", "ط§ظ„ظ…طھط¬ط± ط؛ظٹط± ظ…ظˆط¬ظˆط¯.");
+            return Error.NotFound("store.not_found", "المتجر غير موجود.");
         }
 
         var requestHash = ComputeRequestHash(cmd);
@@ -85,13 +85,13 @@ public sealed class PlaceCheckoutOrderHandler(
         {
             if (!string.Equals(existingIdem.RequestHash, requestHash, StringComparison.Ordinal))
             {
-                return Error.Conflict("idempotency.mismatch", "طھظ… ط§ط³طھط®ط¯ط§ظ… ظ†ظپط³ ظ…ظپطھط§ط­ ط§ظ„ط¹ظ…ظ„ظٹط© (Idempotency-Key) ظ…ط¹ ط¨ظٹط§ظ†ط§طھ ظ…ط®طھظ„ظپط©.");
+                return Error.Conflict("idempotency.mismatch", "تم استخدام نفس مفتاح العملية (Idempotency-Key) مع بيانات مختلفة.");
             }
 
             var cached = JsonSerializer.Deserialize<PlaceCheckoutOrderResult>(existingIdem.ResponseBodyJson);
             return cached is not null
                 ? cached
-                : Error.Failure("idempotency.corrupt", "طھط¹ط°ط± ط§ط³طھط±ط¬ط§ط¹ ظ†طھظٹط¬ط© ط§ظ„ط·ظ„ط¨ ط§ظ„ط³ط§ط¨ظ‚.");
+                : Error.Failure("idempotency.corrupt", "تعذر استرجاع نتيجة الطلب السابق.");
         }
 
         // Consolidate duplicate variant lines
@@ -104,7 +104,7 @@ public sealed class PlaceCheckoutOrderHandler(
         var variants = await products.GetVariantsByIdsAsync(store.Id, variantIds, ct);
         if (variants.Count != variantIds.Count)
         {
-            return Error.NotFound("catalog.variant_not_found", "ط¨ط¹ط¶ ط§ظ„ظ…ظ†طھط¬ط§طھ ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط© ظپظٹ ظ‡ط°ط§ ط§ظ„ظ…طھط¬ط±.");
+            return Error.NotFound("catalog.variant_not_found", "بعض المنتجات غير موجودة في هذا المتجر.");
         }
 
         var variantMap = variants.ToDictionary(v => v.Id);
@@ -116,7 +116,7 @@ public sealed class PlaceCheckoutOrderHandler(
                 var p = await products.GetByIdWithVariantsAsync(store.Id, v.ProductId, ct);
                 if (p is null || !p.IsPublished || p.IsDeleted)
                 {
-                    return Error.Conflict("catalog.product_unavailable", "ط£ط­ط¯ ط§ظ„ظ…ظ†طھط¬ط§طھ ظ„ظ… ظٹط¹ط¯ ظ…طھط§ط­ظ‹ط§ ظ„ظ„ط¨ظٹط¹.");
+                    return Error.Conflict("catalog.product_unavailable", "أحد المنتجات لم يعد متاحًا للبيع.");
                 }
 
                 productMap[v.ProductId] = p;
@@ -135,7 +135,7 @@ public sealed class PlaceCheckoutOrderHandler(
                     await reservations.ReleaseVariantStockAtomicAsync(store.Id, prev.VariantId, prev.Quantity, ct);
                 }
 
-                return Error.Conflict("stock.insufficient", "ط§ظ„ظƒظ…ظٹط© ط§ظ„ظ…ط·ظ„ظˆط¨ط© ط؛ظٹط± ظ…طھظˆظپط±ط© ظپظٹ ط§ظ„ظ…ط®ط²ظˆظ† ط­ط§ظ„ظٹظ‹ط§.");
+                return Error.Conflict("stock.insufficient", "الكمية المطلوبة غير متوفرة في المخزون حاليًا.");
             }
 
             reservedSoFar.Add(item);

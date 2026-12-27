@@ -23,7 +23,7 @@ public sealed class CreateProductValidator : AbstractValidator<CreateProductComm
     public CreateProductValidator()
     {
         RuleFor(x => x.Name).NotEmpty().MinimumLength(2).MaximumLength(200);
-        RuleFor(x => x.Variants).NotEmpty().WithMessage("ظٹط¬ط¨ ط¥ط¶ط§ظپط© ظ…طھط؛ظٹط± ظˆط§ط­ط¯ ط¹ظ„ظ‰ ط§ظ„ط£ظ‚ظ„ ظ„ظ„ظ…ظ†طھط¬.");
+        RuleFor(x => x.Variants).NotEmpty().WithMessage("يجب إضافة متغير واحد على الأقل للمنتج.");
         RuleForEach(x => x.Variants).ChildRules(v =>
         {
             v.RuleFor(i => i.Sku).NotEmpty().MaximumLength(80);
@@ -46,20 +46,20 @@ public sealed class CreateProductHandler(
         var store = await stores.GetByIdAsync(cmd.StoreId, ct);
         if (store is null)
         {
-            return Error.NotFound("store.not_found", "ط§ظ„ظ…طھط¬ط± ط؛ظٹط± ظ…ظˆط¬ظˆط¯.");
+            return Error.NotFound("store.not_found", "المتجر غير موجود.");
         }
 
         var normalizedSkus = cmd.Variants.Select(v => v.Sku.Trim().ToUpperInvariant()).ToList();
         if (normalizedSkus.Distinct(StringComparer.Ordinal).Count() != normalizedSkus.Count)
         {
-            return Error.Validation("catalog.duplicate_sku", "ظ„ط§ ظٹظ…ظƒظ† طھظƒط±ط§ط± ظ†ظپط³ ط§ظ„ظ€ SKU ط¯ط§ط®ظ„ ط§ظ„ظ…ظ†طھط¬.");
+            return Error.Validation("catalog.duplicate_sku", "لا يمكن تكرار نفس الـ SKU داخل المنتج.");
         }
 
         foreach (var sku in normalizedSkus)
         {
             if (await products.SkuExistsAsync(cmd.StoreId, sku, null, ct))
             {
-                return Error.Conflict("catalog.sku_exists", $"ط±ظ…ط² SKU ({sku}) ظ…ط³طھط®ط¯ظ… ط¨ط§ظ„ظپط¹ظ„ ظپظٹ ظ…طھط¬ط±ظƒ.");
+                return Error.Conflict("catalog.sku_exists", $"رمز SKU ({sku}) مستخدم بالفعل في متجرك.");
             }
         }
 

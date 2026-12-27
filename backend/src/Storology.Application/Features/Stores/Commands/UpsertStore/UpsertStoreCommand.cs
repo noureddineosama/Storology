@@ -63,7 +63,7 @@ public sealed class UpsertStoreHandler(
         var existing = await stores.GetByMerchantIdAsync(cmd.MerchantId, ct);
         if (await stores.SlugExistsAsync(slugResult.Value.Value, existing?.Id, ct))
         {
-            return Error.Conflict("store.slug_taken", "ط±ط§ط¨ط· ط§ظ„ظ…طھط¬ط± ظ…ط³طھط®ط¯ظ… ط¨ط§ظ„ظپط¹ظ„. ط§ط®طھط± ط±ط§ط¨ط·ظ‹ط§ ط¢ط®ط±.");
+            return Error.Conflict("store.slug_taken", "رابط المتجر مستخدم بالفعل. اختر رابطًا آخر.");
         }
 
         var now = clock.UtcNow;

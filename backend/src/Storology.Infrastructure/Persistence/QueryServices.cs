@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 using Storology.Application.Features.Catalog.Commands.CreateProduct;
 using Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
@@ -155,9 +155,9 @@ public sealed class StorefrontQueryService(
                         var sizes = p.Variants.Select(v => v.Size).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
                         var colors = p.Variants.Select(v => v.Color).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
                         var summaryParts = new List<string>();
-                        if (sizes.Count > 0) summaryParts.Add(string.Join("â€“", sizes.First(), sizes.Last()));
-                        if (colors.Count > 0) summaryParts.Add(string.Join("طŒ ", colors));
-                        var summary = summaryParts.Count > 0 ? string.Join(" آ· ", summaryParts) : defaultVariant.Sku;
+                        if (sizes.Count > 0) summaryParts.Add(string.Join("–", sizes.First(), sizes.Last()));
+                        if (colors.Count > 0) summaryParts.Add(string.Join("، ", colors));
+                        var summary = summaryParts.Count > 0 ? string.Join(" · ", summaryParts) : defaultVariant.Sku;
 
                         return new StorefrontProductCardDto(
                             p.Id,
@@ -234,12 +234,12 @@ public sealed class StorefrontQueryService(
 
         var timeline = new List<OrderTimelineItemDto>
         {
-            new("طھظ… ط¥ظ†ط´ط§ط، ط§ظ„ط·ظ„ط¨", $"ط±ظ‚ظ… ط§ظ„ط·ظ„ط¨ {order.OrderNumber}", order.CreatedAtUtc)
+            new("تم إنشاء الطلب", $"رقم الطلب {order.OrderNumber}", order.CreatedAtUtc)
         };
 
         if (order.PaidAtUtc.HasValue)
         {
-            timeline.Add(new("طھظ… طھط£ظƒظٹط¯ ط§ظ„ط¯ظپط¹", "طھظ… ط§ظ„طھط­ظ‚ظ‚ ظ…ظ† ط§ظ„ط¯ظپط¹ ط¹ط¨ط± ط§ظ„ط®ط§ط¯ظ…", order.PaidAtUtc.Value));
+            timeline.Add(new("تم تأكيد الدفع", "تم التحقق من الدفع عبر الخادم", order.PaidAtUtc.Value));
         }
 
         if (shipment is not null)
@@ -340,7 +340,7 @@ public sealed class MerchantOrdersQueryService(StorologyDbContext db) : IMerchan
             return new MerchantOrderSummaryDto(
                 o.Id,
                 o.OrderNumber,
-                c?.FullName ?? "ط¹ظ…ظٹظ„",
+                c?.FullName ?? "عميل",
                 c?.Phone ?? string.Empty,
                 o.ShippingAddress.Governorate,
                 o.Status.ToString(),
@@ -392,12 +392,12 @@ public sealed class MerchantOrdersQueryService(StorologyDbContext db) : IMerchan
 
         var timeline = new List<OrderTimelineItemDto>
         {
-            new("طھظ… ط¥ظ†ط´ط§ط، ط§ظ„ط·ظ„ط¨", $"ط±ظ‚ظ… ط§ظ„ط·ظ„ط¨ {order.OrderNumber}", order.CreatedAtUtc)
+            new("تم إنشاء الطلب", $"رقم الطلب {order.OrderNumber}", order.CreatedAtUtc)
         };
 
         if (order.PaidAtUtc.HasValue)
         {
-            timeline.Add(new("طھظ… ط§ظ„طھط­ظ‚ظ‚ ظ…ظ† ط§ظ„ط¯ظپط¹", $"ط§ظ„ظ…ط¹ط§ظ…ظ„ط© {paymentAttempt?.ExternalTransactionId ?? "-"}", order.PaidAtUtc.Value));
+            timeline.Add(new("تم التحقق من الدفع", $"المعاملة {paymentAttempt?.ExternalTransactionId ?? "-"}", order.PaidAtUtc.Value));
         }
 
         if (shipment is not null)
@@ -410,7 +410,7 @@ public sealed class MerchantOrdersQueryService(StorologyDbContext db) : IMerchan
 
         if (order.CompletedAtUtc.HasValue)
         {
-            timeline.Add(new("ط§ظƒطھظ…ظ„ ط§ظ„ط·ظ„ط¨", "طھظ… طھط³ظ„ظٹظ… ط§ظ„ط´ط­ظ†ط© ظˆط¥ط؛ظ„ط§ظ‚ ط§ظ„ط·ظ„ط¨ ط¨ظ†ط¬ط§ط­.", order.CompletedAtUtc.Value));
+            timeline.Add(new("اكتمل الطلب", "تم تسليم الشحنة وإغلاق الطلب بنجاح.", order.CompletedAtUtc.Value));
         }
 
         return new MerchantOrderDetailDto(
@@ -424,7 +424,7 @@ public sealed class MerchantOrdersQueryService(StorologyDbContext db) : IMerchan
             order.ShippingFeePiasters,
             order.TotalPiasters,
             order.Currency,
-            customer?.FullName ?? "ط¹ظ…ظٹظ„",
+            customer?.FullName ?? "عميل",
             customer?.Phone ?? string.Empty,
             customer?.AltPhone,
             customer?.Email,
@@ -490,7 +490,7 @@ public sealed class TrackingQueryService(StorologyDbContext db) : ITrackingQuery
                 s.Id,
                 s.OrderId,
                 o?.OrderNumber ?? string.Empty,
-                c?.FullName ?? "ط¹ظ…ظٹظ„",
+                c?.FullName ?? "عميل",
                 o?.ShippingAddress.Governorate ?? string.Empty,
                 s.Carrier,
                 s.TrackingNumber,
@@ -574,7 +574,7 @@ public sealed class TrackingQueryService(StorologyDbContext db) : ITrackingQuery
             shipment.Carrier,
             shipment.Status.ToString(),
             order.Items.Sum(i => i.UnitWeightGrams * i.Quantity),
-            customer?.FullName ?? "ط¹ظ…ظٹظ„",
+            customer?.FullName ?? "عميل",
             order.ShippingAddress.Governorate,
             order.SubtotalPiasters,
             order.ShippingFeePiasters,

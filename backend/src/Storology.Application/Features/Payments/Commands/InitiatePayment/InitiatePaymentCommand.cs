@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using FluentValidation;
@@ -52,7 +52,7 @@ public sealed class InitiatePaymentHandler(
         var store = await stores.GetBySlugAsync(cmd.StoreSlug.Trim().ToLowerInvariant(), ct);
         if (store is null)
         {
-            return Error.NotFound("store.not_found", "ط§ظ„ظ…طھط¬ط± ط؛ظٹط± ظ…ظˆط¬ظˆط¯.");
+            return Error.NotFound("store.not_found", "المتجر غير موجود.");
         }
 
         var requestHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{store.Id}:{cmd.OrderId}")));
@@ -61,25 +61,25 @@ public sealed class InitiatePaymentHandler(
         {
             if (!string.Equals(existingIdem.RequestHash, requestHash, StringComparison.Ordinal))
             {
-                return Error.Conflict("idempotency.mismatch", "ظ…ظپطھط§ط­ ط§ظ„ط¹ظ…ظ„ظٹط© ظ…ط³طھط®ط¯ظ… ظ„ط·ظ„ط¨ ط¢ط®ط±.");
+                return Error.Conflict("idempotency.mismatch", "مفتاح العملية مستخدم لطلب آخر.");
             }
 
             var cached = JsonSerializer.Deserialize<InitiatePaymentResult>(existingIdem.ResponseBodyJson);
             return cached is not null
                 ? cached
-                : Error.Failure("idempotency.corrupt", "طھط¹ط°ط± ط§ط³طھط±ط¬ط§ط¹ ظ…ط­ط§ظˆظ„ط© ط§ظ„ط¯ظپط¹ ط§ظ„ط³ط§ط¨ظ‚ط©.");
+                : Error.Failure("idempotency.corrupt", "تعذر استرجاع محاولة الدفع السابقة.");
         }
 
         var settings = await paymentSettings.GetByStoreIdAsync(store.Id, ct);
         if (settings is not null && !settings.PaymobCardEnabled)
         {
-            return Error.Conflict("payment.disabled", "ط§ظ„ط¯ظپط¹ ط¨ط§ظ„ط¨ط·ط§ظ‚ط© ط؛ظٹط± ظ…ظپط¹ظ‘ظ„ ظپظٹ ظ‡ط°ط§ ط§ظ„ظ…طھط¬ط±.");
+            return Error.Conflict("payment.disabled", "الدفع بالبطاقة غير مفعّل في هذا المتجر.");
         }
 
         var order = await orders.GetByIdWithItemsAsync(store.Id, cmd.OrderId, ct);
         if (order is null)
         {
-            return Error.NotFound("order.not_found", "ط§ظ„ط·ظ„ط¨ ط؛ظٹط± ظ…ظˆط¬ظˆط¯.");
+            return Error.NotFound("order.not_found", "الطلب غير موجود.");
         }
 
         var now = clock.UtcNow;
@@ -105,7 +105,7 @@ public sealed class InitiatePaymentHandler(
                         await reservations.ReleaseVariantStockAtomicAsync(store.Id, prev.VariantId, prev.Quantity, ct);
                     }
 
-                    return Error.Conflict("stock.insufficient", "ظ†ظپط¯طھ ط§ظ„ظƒظ…ظٹط© ط§ظ„ظ…ط·ظ„ظˆط¨ط© ظ…ظ† ط§ظ„ظ…ط®ط²ظˆظ† ظˆظ„ط§ ظٹظ…ظƒظ† ط¥ط¹ط§ط¯ط© ط§ظ„ط¯ظپط¹.");
+                    return Error.Conflict("stock.insufficient", "نفدت الكمية المطلوبة من المخزون ولا يمكن إعادة الدفع.");
                 }
 
                 reReserved.Add((item.VariantId, item.Quantity));

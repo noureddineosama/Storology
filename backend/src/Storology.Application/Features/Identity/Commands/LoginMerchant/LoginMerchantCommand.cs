@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
 using Storology.Common;
@@ -41,12 +41,12 @@ public sealed class LoginMerchantHandler(
         var merchant = await merchants.GetByIdAsync(credResult.Value, ct);
         if (merchant is null)
         {
-            return Error.Unauthorized("auth.invalid_credentials", "ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ط£ظˆ ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط± ط؛ظٹط± طµط­ظٹط­ط©.");
+            return Error.Unauthorized("auth.invalid_credentials", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
         }
 
         if (!merchant.EmailVerified)
         {
-            return Error.Forbidden("auth.email_not_verified", "ظٹط±ط¬ظ‰ طھط£ظƒظٹط¯ ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ط¨ظƒظˆط¯ ط§ظ„طھط­ظ‚ظ‚ ط£ظˆظ„ظ‹ط§.");
+            return Error.Forbidden("auth.email_not_verified", "يرجى تأكيد البريد الإلكتروني بكود التحقق أولًا.");
         }
 
         var store = await stores.GetByMerchantIdAsync(merchant.Id, ct);

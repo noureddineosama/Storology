@@ -17,7 +17,7 @@ public sealed class GetCurrentMerchantHandler(IMerchantIdentityQueryService quer
     {
         var dto = await queryService.GetCurrentMerchantAsync(query.MerchantId, ct);
         return dto is null
-            ? Error.NotFound("merchant.not_found", "ط­ط³ط§ط¨ ط§ظ„طھط§ط¬ط± ط؛ظٹط± ظ…ظˆط¬ظˆط¯.")
+            ? Error.NotFound("merchant.not_found", "حساب التاجر غير موجود.")
             : dto;
     }
 }

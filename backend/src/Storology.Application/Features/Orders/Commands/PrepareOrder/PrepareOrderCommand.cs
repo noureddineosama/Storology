@@ -30,7 +30,7 @@ public sealed class PrepareOrderHandler(
         var order = await orders.GetByIdWithItemsAsync(cmd.StoreId, cmd.OrderId, ct);
         if (order is null)
         {
-            return Result.Failure(Error.NotFound("order.not_found", "ط§ظ„ط·ظ„ط¨ ط؛ظٹط± ظ…ظˆط¬ظˆط¯."));
+            return Result.Failure(Error.NotFound("order.not_found", "الطلب غير موجود."));
         }
 
         var result = order.StartProcessing(clock.UtcNow);
@@ -61,6 +61,6 @@ public sealed class GetMerchantOrderDetailHandler(IMerchantOrdersQueryService qu
     public async Task<Result<MerchantOrderDetailDto>> Handle(GetMerchantOrderDetailQuery query, CancellationToken ct)
     {
         var dto = await queryService.GetOrderDetailAsync(query.StoreId, query.OrderId, ct);
-        return dto is null ? Error.NotFound("order.not_found", "ط§ظ„ط·ظ„ط¨ ط؛ظٹط± ظ…ظˆط¬ظˆط¯.") : dto;
+        return dto is null ? Error.NotFound("order.not_found", "الطلب غير موجود.") : dto;
     }
 }

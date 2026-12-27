@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -48,7 +48,7 @@ public sealed class DevFakePaymentController(
         var attempt = await attempts.GetByIdAsync(req.PaymentAttemptId, ct);
         if (attempt is null)
         {
-            return ToProblemResult(Error.NotFound("payment.attempt_not_found", "ظ…ط­ط§ظˆظ„ط© ط§ظ„ط¯ظپط¹ ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط©."));
+            return ToProblemResult(Error.NotFound("payment.attempt_not_found", "محاولة الدفع غير موجودة."));
         }
 
         var outcome = req.Outcome.Trim().ToLowerInvariant();
@@ -65,7 +65,7 @@ public sealed class DevFakePaymentController(
             attempt.Currency,
             isPending,
             isSuccess,
-            isSuccess || isPending ? null : "طھظ… ط±ظپط¶ ط§ظ„ط¨ط·ط§ظ‚ط© ظپظٹ ظˆط¶ط¹ ط§ظ„ظ…ط­ط§ظƒط§ط©.");
+            isSuccess || isPending ? null : "تم رفض البطاقة في وضع المحاكاة.");
 
         var rawJson = JsonSerializer.Serialize(payload);
         var hmac = fakeGateway.SignPayload(rawJson);
