@@ -1,7 +1,7 @@
 using FluentValidation;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Features.Shipping.Dtos;
-using Storology.Common;
+using Storology.Domain.Common;
 
 namespace Storology.Application.Features.Shipping.Commands.AdvanceShipment;
 

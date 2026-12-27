@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using Storology.Common;
+using Storology.Domain.Common;
 
 namespace Storology.Domain.ValueObjects;
 

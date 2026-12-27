@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +10,7 @@ using Storology.Application.Features.Shipping.Commands.AdvanceShipment;
 using Storology.Application.Features.Wallet.Queries.GetMerchantWallet;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
-using Storology.Common;
+using Storology.Domain.Common;
 using Storology.Infrastructure.BackgroundJobs;
 using Storology.Infrastructure.Options;
 using Storology.Infrastructure.Payments;

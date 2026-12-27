@@ -3,7 +3,7 @@ using FluentValidation;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
 using Storology.Application.Features.Identity.Dtos;
-using Storology.Common;
+using Storology.Domain.Common;
 using Storology.Domain.Entities;
 
 namespace Storology.Application.Features.Identity.Commands.RegisterMerchant;

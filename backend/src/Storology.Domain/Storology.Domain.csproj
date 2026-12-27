@@ -2,7 +2,4 @@
   <PropertyGroup>
     <RootNamespace>Storology.Domain</RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Storology.Common\Storology.Common.csproj" />
-  </ItemGroup>
 </Project>

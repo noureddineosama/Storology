@@ -4,7 +4,6 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Storology.Common\Storology.Common.csproj" />
     <ProjectReference Include="..\..\src\Storology.Domain\Storology.Domain.csproj" />
     <ProjectReference Include="..\..\src\Storology.Application\Storology.Application.csproj" />
     <ProjectReference Include="..\..\src\Storology.Infrastructure\Storology.Infrastructure.csproj" />

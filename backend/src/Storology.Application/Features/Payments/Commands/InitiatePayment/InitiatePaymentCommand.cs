@@ -6,7 +6,7 @@ using Storology.Application.Features.Checkout.Commands.PlaceCheckoutOrder;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
 using Storology.Application.Features.Payments.Dtos;
-using Storology.Common;
+using Storology.Domain.Common;
 using Storology.Domain.Entities;
 using Storology.Domain.Enums;
 

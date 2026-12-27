@@ -10,7 +10,7 @@ using Storology.Application.Features.Identity.Dtos;
 using Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
-using Storology.Common;
+using Storology.Domain.Common;
 using Wolverine;
 
 namespace Storology.Api.Controllers;

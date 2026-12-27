@@ -2,7 +2,7 @@ using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Hosting;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
-using Storology.Common;
+using Storology.Domain.Common;
 
 namespace Storology.Infrastructure.Services;
 

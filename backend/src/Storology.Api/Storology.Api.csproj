@@ -3,7 +3,6 @@
     <RootNamespace>Storology.Api</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Storology.Common\Storology.Common.csproj" />
     <ProjectReference Include="..\Storology.Domain\Storology.Domain.csproj" />
     <ProjectReference Include="..\Storology.Application\Storology.Application.csproj" />
     <ProjectReference Include="..\Storology.Infrastructure\Storology.Infrastructure.csproj" />

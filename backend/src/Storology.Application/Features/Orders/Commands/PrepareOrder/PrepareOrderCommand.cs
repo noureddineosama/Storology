@@ -1,6 +1,6 @@
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Features.Orders.Dtos;
-using Storology.Common;
+using Storology.Domain.Common;
 
 namespace Storology.Application.Features.Orders.Commands.PrepareOrder;
 

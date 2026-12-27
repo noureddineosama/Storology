@@ -5,7 +5,7 @@ using FluentValidation;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Mappings;
 using Storology.Application.Features.Checkout.Dtos;
-using Storology.Common;
+using Storology.Domain.Common;
 using Storology.Domain.Entities;
 using Storology.Domain.ValueObjects;
 

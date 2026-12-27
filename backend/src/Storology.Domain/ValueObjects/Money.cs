@@ -1,4 +1,4 @@
-using Storology.Common;
+using Storology.Domain.Common;
 
 namespace Storology.Domain.ValueObjects;
 

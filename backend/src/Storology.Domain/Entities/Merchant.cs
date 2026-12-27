@@ -1,4 +1,4 @@
-using Storology.Common;
+using Storology.Domain.Common;
 using Storology.Domain.Primitives;
 
 namespace Storology.Domain.Entities;

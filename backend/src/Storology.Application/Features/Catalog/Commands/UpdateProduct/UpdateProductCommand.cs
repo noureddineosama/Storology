@@ -2,7 +2,7 @@ using FluentValidation;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Mappings;
 using Storology.Application.Features.Catalog.Dtos;
-using Storology.Common;
+using Storology.Domain.Common;
 
 namespace Storology.Application.Features.Catalog.Commands.UpdateProduct;
 

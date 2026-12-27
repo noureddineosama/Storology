@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
-using Storology.Common;
+using Storology.Domain.Common;
 using Storology.Infrastructure.Options;
 
 namespace Storology.Infrastructure.Payments;

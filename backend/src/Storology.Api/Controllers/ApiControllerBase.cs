@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
-using Storology.Common;
+using Storology.Domain.Common;
 
 namespace Storology.Api.Controllers;
 

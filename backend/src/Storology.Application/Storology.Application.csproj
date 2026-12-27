@@ -3,7 +3,6 @@
     <RootNamespace>Storology.Application</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Storology.Common\Storology.Common.csproj" />
     <ProjectReference Include="..\Storology.Domain\Storology.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>

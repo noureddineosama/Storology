@@ -72,3 +72,6 @@ Every conflict between `reference/design`, `reference/vibe`, `reference/Storolog
 ## D-15: Compile-Time Automapping with Riok.Mapperly (Apache-2.0) Instead of Commercial AutoMapper 15+
 - **Conflict:** User requested automapping; AutoMapper v15+ (16.x/17.x) switched from MIT to a commercial paid license, while Section 6 requires verifying every package's license.
 - **Decision:** Use **Riok.Mapperly 4.3.1** (Apache-2.0, 100% open-source, compile-time source-generated mapping with zero runtime reflection overhead) in `Storology.Application/Common/Mappings/StorologyMapper.cs`.
+
+## D-16: Strict 4-Layer Backend Architecture (Eliminated Separate `Storology.Common` Project)
+- **Decision:** Per user direction, split `Storology.Common` into the 4 core layers (`Domain`, `Application`, `Infrastructure`, `Api`): `Result`/`Error` live in `Storology.Domain/Common/`, `IClock` lives in `Storology.Application/Common/Interfaces/`, and `PagedResult` lives in `Storology.Application/Common/Models/`. `Storology.Domain` now has zero project dependencies.

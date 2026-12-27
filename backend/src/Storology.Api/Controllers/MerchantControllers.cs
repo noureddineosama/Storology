@@ -16,7 +16,7 @@ using Storology.Application.Features.Wallet.Dtos;
 using Storology.Application.Features.Wallet.Queries.GetMerchantWallet;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
-using Storology.Common;
+using Storology.Domain.Common;
 using Storology.Infrastructure.Options;
 using Wolverine;
 

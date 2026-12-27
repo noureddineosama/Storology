@@ -1,7 +1,7 @@
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Mappings;
 using Storology.Application.Features.Stores.Dtos;
-using Storology.Common;
+using Storology.Domain.Common;
 using Storology.Domain.ValueObjects;
 
 namespace Storology.Application.Features.Stores.Queries.GetMerchantStore;

@@ -1,4 +1,4 @@
-namespace Storology.Common;
+namespace Storology.Domain.Common;
 
 public enum ErrorType
 {

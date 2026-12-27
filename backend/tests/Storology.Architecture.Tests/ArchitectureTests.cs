@@ -1,9 +1,5 @@
 using NetArchTest.Rules;
-using Storology.Api;
-using Storology.Application;
-using Storology.Common;
 using Storology.Domain.Entities;
-using Storology.Infrastructure;
 using Xunit;
 
 namespace Storology.Architecture.Tests;
@@ -11,7 +7,7 @@ namespace Storology.Architecture.Tests;
 public sealed class CleanArchitectureDependencyTests
 {
     [Fact]
-    public void Domain_ShouldOnlyDependOnCommon()
+    public void Domain_ShouldHaveZeroDependenciesOnOuterLayersOrFrameworks()
     {
         var result = Types.InAssembly(typeof(Order).Assembly)
             .ShouldNot()
@@ -59,21 +55,5 @@ public sealed class CleanArchitectureDependencyTests
 
         Assert.True(result.IsSuccessful,
             $"Infrastructure layer violated dependency rules: {string.Join(", ", result.FailingTypeNames ?? [])}");
-    }
-
-    [Fact]
-    public void Common_ShouldNotDependOnAnyDomainOrOuterLayer()
-    {
-        var result = Types.InAssembly(typeof(Result).Assembly)
-            .ShouldNot()
-            .HaveDependencyOnAny(
-                "Storology.Domain",
-                "Storology.Application",
-                "Storology.Infrastructure",
-                "Storology.Api")
-            .GetResult();
-
-        Assert.True(result.IsSuccessful,
-            $"Common layer violated dependency rules: {string.Join(", ", result.FailingTypeNames ?? [])}");
     }
 }

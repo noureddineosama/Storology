@@ -1,5 +1,5 @@
 using Storology.Application.Features.Catalog.Dtos;
-using Storology.Common;
+using Storology.Domain.Common;
 
 namespace Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
 

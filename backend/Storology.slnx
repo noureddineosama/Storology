@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/Storology.Common/Storology.Common.csproj" />
     <Project Path="src/Storology.Domain/Storology.Domain.csproj" />
     <Project Path="src/Storology.Application/Storology.Application.csproj" />
     <Project Path="src/Storology.Infrastructure/Storology.Infrastructure.csproj" />

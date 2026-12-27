@@ -1,5 +1,5 @@
 using Storology.Application.Features.Checkout.Dtos;
-using Storology.Common;
+using Storology.Domain.Common;
 
 namespace Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
 

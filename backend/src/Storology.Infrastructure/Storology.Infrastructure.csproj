@@ -6,7 +6,6 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Storology.Common\Storology.Common.csproj" />
     <ProjectReference Include="..\Storology.Domain\Storology.Domain.csproj" />
     <ProjectReference Include="..\Storology.Application\Storology.Application.csproj" />
   </ItemGroup>

@@ -1,5 +1,5 @@
 using Storology.Application.Features.Identity.Dtos;
-using Storology.Common;
+using Storology.Domain.Common;
 
 namespace Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
 

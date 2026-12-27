@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Storology.Common;
+using Storology.Application.Common.Interfaces;
 using Storology.Domain.Entities;
 
 namespace Storology.Infrastructure.Persistence;

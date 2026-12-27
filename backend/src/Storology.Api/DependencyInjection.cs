@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using OpenTelemetry.Trace;
-using Storology.Common;
+using Storology.Domain.Common;
 using Storology.Infrastructure.Options;
 
 namespace Storology.Api;

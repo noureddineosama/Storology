@@ -8,7 +8,7 @@ using Storology.Application.Features.Shipping.Commands.AdvanceShipment;
 using Storology.Application.Features.Shipping.Dtos;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
-using Storology.Common;
+using Storology.Domain.Common;
 using Storology.Infrastructure.Payments;
 using Wolverine;
 
