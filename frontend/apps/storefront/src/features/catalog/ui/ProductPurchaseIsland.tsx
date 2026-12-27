@@ -1,0 +1,93 @@
+import { useState } from 'react';
+import type { ProductDetailDto } from '@storology/api-client';
+import { Button, StatusBadge, formatEgp } from '@storology/ui';
+import { addToCart } from '../../../shared/cart';
+
+export function ProductPurchaseIsland({
+  storeId,
+  slug,
+  product
+}: {
+  storeId: string;
+  slug: string;
+  product: ProductDetailDto;
+}) {
+  const defaultVariant = product.variants.find((v) => v.availableStock > 0) ?? product.variants[0];
+  const [selectedId, setSelectedId] = useState(defaultVariant?.variantId ?? '');
+  const [addedMsg, setAddedMsg] = useState(false);
+
+  const selected = product.variants.find((v) => v.variantId === selectedId) ?? defaultVariant;
+  if (!selected) return null;
+
+  const isOutOfStock = selected.availableStock <= 0;
+
+  const handleAdd = (redirectToCart: boolean) => {
+    addToCart(storeId, {
+      variantId: selected.variantId,
+      productId: product.productId,
+      productSlug: product.slug,
+      productName: product.name,
+      variantLabel: selected.displayLabel,
+      sku: selected.sku,
+      unitPricePiasters: selected.pricePiasters,
+      maxStock: selected.availableStock,
+      imageUrl: product.primaryImageUrl
+    }, 1);
+
+    if (redirectToCart) {
+      window.location.href = `/s/${slug}/cart`;
+    } else {
+      setAddedMsg(true);
+      setTimeout(() => setAddedMsg(false), 2500);
+    }
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <span className="st-heading" style={{ fontSize: 32, color: 'var(--st-primary)' }}>
+          {formatEgp(selected.pricePiasters)}
+        </span>
+        {isOutOfStock ? (
+          <StatusBadge label="نفد المخزون" variant="danger" />
+        ) : (
+          <StatusBadge label={`متاح · ${selected.availableStock} قطعة`} variant="success" />
+        )}
+      </div>
+
+      {product.variants.length > 0 && (
+        <div>
+          <div className="st-label" style={{ marginBottom: 8 }}>اختر المقاس / اللون</div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {product.variants.map((v) => (
+              <Button
+                key={v.variantId}
+                type="button"
+                variant={v.variantId === selected.variantId ? 'dark' : 'outline'}
+                disabled={v.availableStock <= 0}
+                onClick={() => setSelectedId(v.variantId)}
+              >
+                {v.displayLabel} ({v.availableStock})
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {addedMsg && <div className="st-alert st-alert-success">تمت إضافة المنتج للسلة!</div>}
+
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <Button variant="mint" disabled={isOutOfStock} onClick={() => handleAdd(false)} style={{ flex: 1 }}>
+          {isOutOfStock ? 'نفد المخزون' : 'أضف للسلة'}
+        </Button>
+        <Button variant="dark" disabled={isOutOfStock} onClick={() => handleAdd(true)} style={{ flex: 1 }}>
+          اشتري الآن
+        </Button>
+      </div>
+
+      <div style={{ fontSize: 13, color: 'var(--st-muted)' }}>
+        SKU: <span className="ltr">{selected.sku}</span> · الوزن: {selected.weightGrams} جم
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,22 @@
+---
+import { CartBadgeIsland } from '../features/cart/ui/CartBadgeIsland';
+
+interface Props {
+  storeId: string;
+  storeName: string;
+  slug: string;
+}
+const { storeId, storeName, slug } = Astro.props;
+---
+<header class="st-sf-header">
+  <div class="st-sf-container st-sf-header-inner">
+    <a href={`/s/${slug}`} class="st-heading" style="font-size: 22px; color: var(--st-ink); font-weight: 600;">
+      {storeName}
+    </a>
+    <nav style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+      <a href={`/s/${slug}`} style="font-weight: 500;">المنتجات</a>
+      <a href={`/s/${slug}/track`} style="font-weight: 600; color: var(--st-primary);">تتبّع طلبك</a>
+      <CartBadgeIsland client:load storeId={storeId} slug={slug} />
+    </nav>
+  </div>
+</header>

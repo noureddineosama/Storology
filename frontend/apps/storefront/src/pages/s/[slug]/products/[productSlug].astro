@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import StorefrontHeader from '../../../../components/StorefrontHeader.astro';
+import { ProductPurchaseIsland } from '../../../../features/catalog/ui/ProductPurchaseIsland';
+import { PUBLIC_API_URL, serverApi } from '../../../../shared/api';
+import { formatEgp } from '@storology/ui';
+
+const slug = Astro.params.slug ?? '';
+const productSlug = Astro.params.productSlug ?? '';
+let page;
+try {
+  page = await serverApi.getStorefrontProduct(slug, productSlug);
+} catch {
+  Astro.response.status = 404;
+}
+---
+{!page ? (
+  <BaseLayout title="المنتج غير موجود">
+    <div class="st-sf-container" style="padding: 64px 16px; text-align: center;">
+      <div class="st-card">
+        <h1>المنتج غير موجود (404)</h1>
+        <a href={`/s/${slug}`} class="st-btn st-btn-mint">العودة للمتجر</a>
+      </div>
+    </div>
+  </BaseLayout>
+) : (
+  <BaseLayout title={`${page.product.name} — ${page.store.name}`}>
+    <StorefrontHeader storeId={page.store.storeId} storeName={page.store.name} slug={page.store.slug} />
+
+    <main class="st-sf-container" style="padding-top: 24px; padding-bottom: 48px;">
+      <div style="margin-bottom: 16px; font-size: 14px; color: var(--st-muted);">
+        <a href={`/s/${page.store.slug}`}>{page.store.name}</a> / {page.product.name}
+      </div>
+
+      <div class="st-two-col">
+        <div class="st-card" style="padding: 20px;">
+          {page.product.primaryImageUrl ? (
+            <img
+              src={`${PUBLIC_API_URL}${page.product.primaryImageUrl}`}
+              alt={page.product.name}
+              style="width: 100%; max-height: 460px; object-fit: cover; border-radius: 20px;"
+            />
+          ) : (
+            <div style="height: 360px; border-radius: 20px; background: var(--st-bg); display: grid; place-items: center; color: var(--st-muted); font-size: 18px;">
+              {page.product.name}
+            </div>
+          )}
+        </div>
+
+        <div class="st-card" style="display: flex; flex-direction: column; gap: 18px;">
+          <span class="st-badge st-badge-neutral" style="width: fit-content;">{page.product.category}</span>
+          <h1>{page.product.name}</h1>
+          {page.product.description && <p style="color: var(--st-muted); margin: 0;">{page.product.description}</p>}
+
+          <ProductPurchaseIsland
+            client:load
+            storeId={page.store.storeId}
+            slug={page.store.slug}
+            product={page.product}
+          />
+
+          <div style="border-top: 1px solid var(--st-border); padding-top: 14px; font-size: 14px; color: var(--st-muted);">
+            <div>الشحن الثابت: <strong>{formatEgp(page.store.flatShippingFeePiasters)}</strong> · {page.store.deliveryEta}</div>
+            {page.store.returnPolicy && <div style="margin-top: 4px;">{page.store.returnPolicy}</div>}
+          </div>
+        </div>
+      </div>
+    </main>
+  </BaseLayout>
+)}

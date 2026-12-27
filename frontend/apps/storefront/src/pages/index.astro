@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DASHBOARD_URL } from '../shared/api';
+---
+<BaseLayout title="Storology — ابدأ متجرك الإلكتروني بعمولة 1%">
+  <div class="st-sf-container" style="padding-top: 20px; padding-bottom: 48px; display: flex; flex-direction: column; gap: 28px;">
+    <section class="st-card-dark" style="padding: 40px 36px;">
+      <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 36px;">
+        <span class="st-heading ltr" style="font-size: 26px; color: #fff;">
+          Storology<span style="color: var(--st-mint);">.</span>
+        </span>
+        <nav style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
+          <a href="/s/bayt-elqotn" style="color: var(--st-dark-muted);">متجر بيت القطن</a>
+          <a href="/s/demo-store" style="color: var(--st-dark-muted);">متجر ديمو</a>
+          <a href={`${DASHBOARD_URL}/login`} class="st-btn st-btn-mint" style="min-height: 44px;">ابدأ متجرك</a>
+        </nav>
+      </header>
+
+      <div style="max-width: 720px; display: flex; flex-direction: column; gap: 18px;">
+        <h1 style="font-size: clamp(32px, 5vw, 56px); line-height: 1.25;">
+          منصّة متاجر إلكترونية عربية بعمولة <span style="color: var(--st-mint);">1%</span> فقط، وبلا اشتراك شهري.
+        </h1>
+        <p style="color: var(--st-dark-muted); font-size: 17px; margin: 0;">
+          أنشئ متجرك، أضف منتجاتك ومخزونك، استقبل الدفع بالبطاقة بأمان، وتابع شحناتك وعمولاتك لحظيًا من لوحة تحكم واحدة.
+        </p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px;">
+          <a href={`${DASHBOARD_URL}/login`} class="st-btn st-btn-mint">أنشئ متجرك مجانًا ←</a>
+          <a href="/s/bayt-elqotn" class="st-btn st-btn-outline">جرّب الشراء من بيت القطن</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="st-stat-grid">
+      <div class="st-stat-tile">
+        <div class="st-stat-label">01 · أنشئ متجرك</div>
+        <div class="st-stat-value" style="font-size: 22px;">رابط مستقل لكل متجر</div>
+        <div class="st-stat-sub">عزل كامل للبيانات على مسار <span class="ltr">/s/your-slug</span></div>
+      </div>
+      <div class="st-stat-tile">
+        <div class="st-stat-label">02 · أضف منتجاتك</div>
+        <div class="st-stat-value" style="font-size: 22px;">متغيرات ومخزون دقيق</div>
+        <div class="st-stat-sub">حجز ذري للمخزون يمنع البيع بالزائد</div>
+      </div>
+      <div class="st-stat-tile">
+        <div class="st-stat-label">03 · استقبل المدفوعات</div>
+        <div class="st-stat-value" style="font-size: 22px;">تحقق خادم موقّع</div>
+        <div class="st-stat-sub">توقيع HMAC-SHA512 ومنع التكرار</div>
+      </div>
+      <div class="st-stat-tile">
+        <div class="st-stat-label">04 · شحن وتتبع لحظي</div>
+        <div class="st-stat-value" style="font-size: 22px;">عمولة 1% واضحة</div>
+        <div class="st-stat-sub">سجل محفظة شفاف وتحديثات SignalR</div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
