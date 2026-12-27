@@ -221,7 +221,7 @@ export function DashboardPage() {
             <div style={{ paddingBottom: 4 }}>
               <span style={{ fontSize: 12, color: '#7D928B', display: 'block' }}>مبيعات آخر 7 أيام</span>
               <strong style={{ font: "500 20px 'Readex Pro', sans-serif" }}>
-                {formatEgp(hoveredDay !== null ? analytics.days[hoveredDay].salesPiasters : analytics.weekSalesPiasters)}
+                {formatEgp(analytics.weekSalesPiasters)}
               </strong>
             </div>
           </div>
