@@ -1,6 +1,7 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Domain.Entities;
 using Storology.Domain.Events;
@@ -31,10 +32,10 @@ public sealed class ProcessPaymentCallbackHandler(
         var gateway = gatewayResolver.ResolveByProviderName(cmd.Provider);
         if (gateway is null)
         {
-            return Error.NotFound("payment.unknown_provider", "مزود الدفع غير معروف.");
+            return Error.NotFound("payment.unknown_provider", "ظ…ط²ظˆط¯ ط§ظ„ط¯ظپط¹ ط؛ظٹط± ظ…ط¹ط±ظˆظپ.");
         }
 
-        // 1. Verify cryptographic signature FIRST (before claiming any deduplication key — D-11)
+        // 1. Verify cryptographic signature FIRST (before claiming any deduplication key â€” D-11)
         var verifiedResult = await gateway.VerifyCallbackAsync(null, cmd.RawBodyJson, cmd.SignatureHeaderOrQuery, ct);
         if (verifiedResult.IsFailure)
         {
@@ -44,20 +45,20 @@ public sealed class ProcessPaymentCallbackHandler(
         var v = verifiedResult.Value;
         if (!v.SignatureValid)
         {
-            return Error.Unauthorized("payment.invalid_signature", "توقيع إشعار الدفع غير صالح.");
+            return Error.Unauthorized("payment.invalid_signature", "طھظˆظ‚ظٹط¹ ط¥ط´ط¹ط§ط± ط§ظ„ط¯ظپط¹ ط؛ظٹط± طµط§ظ„ط­.");
         }
 
         // 2. Load PaymentAttempt and verify amount, currency, integrationId
         var attempt = await attempts.GetByIdAsync(v.PaymentAttemptId, ct);
         if (attempt is null)
         {
-            return Error.NotFound("payment.attempt_not_found", "محاولة الدفع غير موجودة.");
+            return Error.NotFound("payment.attempt_not_found", "ظ…ط­ط§ظˆظ„ط© ط§ظ„ط¯ظپط¹ ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط©.");
         }
 
         if (v.AmountPiasters != attempt.AmountPiasters ||
             !string.Equals(v.Currency, attempt.Currency, StringComparison.OrdinalIgnoreCase))
         {
-            return Error.Validation("payment.amount_mismatch", "المبلغ أو العملة في إشعار الدفع لا يطابق الطلب.");
+            return Error.Validation("payment.amount_mismatch", "ط§ظ„ظ…ط¨ظ„ط؛ ط£ظˆ ط§ظ„ط¹ظ…ظ„ط© ظپظٹ ط¥ط´ط¹ط§ط± ط§ظ„ط¯ظپط¹ ظ„ط§ ظٹط·ط§ط¨ظ‚ ط§ظ„ط·ظ„ط¨.");
         }
 
         if (!string.IsNullOrWhiteSpace(v.IntegrationId))
@@ -66,7 +67,7 @@ public sealed class ProcessPaymentCallbackHandler(
             if (!string.IsNullOrWhiteSpace(settings?.CardIntegrationId) &&
                 !string.Equals(settings.CardIntegrationId, v.IntegrationId, StringComparison.Ordinal))
             {
-                return Error.Validation("payment.integration_mismatch", "معرّف التكامل لا يطابق إعدادات المتجر.");
+                return Error.Validation("payment.integration_mismatch", "ظ…ط¹ط±ظ‘ظپ ط§ظ„طھظƒط§ظ…ظ„ ظ„ط§ ظٹط·ط§ط¨ظ‚ ط¥ط¹ط¯ط§ط¯ط§طھ ط§ظ„ظ…طھط¬ط±.");
             }
         }
 

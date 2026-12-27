@@ -1,6 +1,7 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Infrastructure.Services;
 
 namespace Storology.Api.Realtime;

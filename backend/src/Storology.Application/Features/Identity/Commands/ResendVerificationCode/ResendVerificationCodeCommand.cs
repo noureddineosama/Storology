@@ -1,6 +1,7 @@
-using FluentValidation;
+﻿using FluentValidation;
 using Storology.Application.Features.Identity.Commands.RegisterMerchant;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 
 namespace Storology.Application.Features.Identity.Commands.ResendVerificationCode;

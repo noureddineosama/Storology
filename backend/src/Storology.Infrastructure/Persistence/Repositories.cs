@@ -1,6 +1,7 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Domain.Entities;
 using Storology.Domain.Enums;
 

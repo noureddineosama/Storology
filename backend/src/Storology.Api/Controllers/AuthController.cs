@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Antiforgery;
+﻿using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -7,7 +7,8 @@ using Storology.Application.Features.Identity.Commands.RegisterMerchant;
 using Storology.Application.Features.Identity.Commands.ResendVerificationCode;
 using Storology.Application.Features.Identity.Commands.VerifyMerchantEmail;
 using Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Wolverine;
 

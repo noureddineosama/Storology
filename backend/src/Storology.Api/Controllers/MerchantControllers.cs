@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Storology.Application.Features.Catalog.Commands.CreateProduct;
@@ -9,7 +9,8 @@ using Storology.Application.Features.Payments.Commands.UpdatePaymentSettings;
 using Storology.Application.Features.Stores.Commands.UpsertStore;
 using Storology.Application.Features.Stores.Queries.GetMerchantStore;
 using Storology.Application.Features.Wallet.Queries.GetMerchantWallet;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Infrastructure.Options;
 using Wolverine;

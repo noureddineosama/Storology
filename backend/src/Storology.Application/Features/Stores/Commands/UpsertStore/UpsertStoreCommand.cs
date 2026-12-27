@@ -1,5 +1,6 @@
-using FluentValidation;
-using Storology.Application.Ports;
+﻿using FluentValidation;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Domain.Entities;
 using Storology.Domain.ValueObjects;
@@ -26,27 +27,6 @@ public sealed record UpsertStoreCommand(
     string? ReturnPolicy,
     string? PrivacyPolicy,
     bool DefaultFakeGateway);
-
-public sealed record StoreDto(
-    Guid StoreId,
-    string Name,
-    string Slug,
-    string Category,
-    string? Tagline,
-    string? Description,
-    string? LogoUrl,
-    string? CoverUrl,
-    string OwnerName,
-    string ContactEmail,
-    string ContactPhone,
-    string? WhatsApp,
-    string Governorate,
-    string? PickupAddress,
-    long FlatShippingFeePiasters,
-    string Currency,
-    string DeliveryEta,
-    string? ReturnPolicy,
-    string? PrivacyPolicy);
 
 public sealed class UpsertStoreValidator : AbstractValidator<UpsertStoreCommand>
 {
@@ -83,7 +63,7 @@ public sealed class UpsertStoreHandler(
         var existing = await stores.GetByMerchantIdAsync(cmd.MerchantId, ct);
         if (await stores.SlugExistsAsync(slugResult.Value.Value, existing?.Id, ct))
         {
-            return Error.Conflict("store.slug_taken", "رابط المتجر مستخدم بالفعل. اختر رابطًا آخر.");
+            return Error.Conflict("store.slug_taken", "ط±ط§ط¨ط· ط§ظ„ظ…طھط¬ط± ظ…ط³طھط®ط¯ظ… ط¨ط§ظ„ظپط¹ظ„. ط§ط®طھط± ط±ط§ط¨ط·ظ‹ط§ ط¢ط®ط±.");
         }
 
         var now = clock.UtcNow;

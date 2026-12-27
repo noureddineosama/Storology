@@ -1,4 +1,5 @@
-using Storology.Application.Ports;
+﻿using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Domain.Entities;
 
@@ -15,16 +16,6 @@ public sealed record UpdatePaymentSettingsCommand(
     bool IsDevelopmentEnvironment);
 
 public sealed record GetPaymentSettingsQuery(Guid StoreId, string PublicApiBaseUrl, bool IsDevelopmentEnvironment);
-
-public sealed record PaymentSettingsDto(
-    bool PaymobCardEnabled,
-    string? PublicKey,
-    bool HasSecretKey,
-    bool HasHmacSecret,
-    string? CardIntegrationId,
-    bool UseFakeGateway,
-    bool FakeGatewayAllowed,
-    string WebhookUrl);
 
 public sealed class UpdatePaymentSettingsHandler(
     IStorePaymentSettingsRepository repo,

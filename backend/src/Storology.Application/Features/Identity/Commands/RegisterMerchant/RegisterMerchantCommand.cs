@@ -1,6 +1,7 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using FluentValidation;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Domain.Entities;
 
@@ -33,7 +34,7 @@ public sealed class RegisterMerchantHandler(
         var existing = await merchants.GetByEmailAsync(normalizedEmail, ct);
         if (existing is not null)
         {
-            return Error.Conflict("auth.email_exists", "البريد الإلكتروني مسجل بالفعل.");
+            return Error.Conflict("auth.email_exists", "ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ظ…ط³ط¬ظ„ ط¨ط§ظ„ظپط¹ظ„.");
         }
 
         var identityResult = await identityAuth.CreateUserAsync(normalizedEmail, command.Password, ct);

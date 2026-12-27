@@ -1,6 +1,6 @@
 using Storology.Domain.Entities;
 
-namespace Storology.Application.Ports;
+namespace Storology.Application.Common.Interfaces;
 
 public interface IMerchantRepository
 {
@@ -34,10 +34,6 @@ public interface IProductRepository
 
 public interface IStockReservationRepository
 {
-    /// <summary>
-    /// Atomically reserves stock in the database using conditional UPDATE (stock_on_hand - stock_reserved >= qty).
-    /// Returns true if the conditional update succeeded, false if insufficient stock.
-    /// </summary>
     Task<bool> TryReserveVariantStockAtomicAsync(Guid storeId, Guid variantId, int quantity, CancellationToken ct = default);
     Task CommitVariantStockAtomicAsync(Guid storeId, Guid variantId, int quantity, CancellationToken ct = default);
     Task ReleaseVariantStockAtomicAsync(Guid storeId, Guid variantId, int quantity, CancellationToken ct = default);
@@ -69,11 +65,6 @@ public interface IPaymentAttemptRepository
 
 public interface IPaymentCallbackRepository
 {
-    /// <summary>
-    /// Atomically claims the verified callback deduplication key (provider, externalTxnId, isPending, isSuccess).
-    /// Must ONLY be called AFTER cryptographic signature verification succeeds.
-    /// Returns false if this exact verified state was already recorded.
-    /// </summary>
     Task<bool> TryClaimVerifiedCallbackAsync(PaymentCallback callback, CancellationToken ct = default);
 }
 
@@ -88,10 +79,6 @@ public interface IShipmentRepository
 
 public interface IStoreWalletRepository
 {
-    /// <summary>
-    /// Acquires a row-level PostgreSQL lock (FOR UPDATE) on the store's wallet within the current transaction
-    /// so simultaneous orders compute strictly sequential BalanceAfterPiasters.
-    /// </summary>
     Task<StoreWallet?> GetForUpdateAsync(Guid storeId, CancellationToken ct = default);
     Task<bool> CommissionEntryExistsAsync(Guid orderId, CancellationToken ct = default);
     void AddWallet(StoreWallet wallet);

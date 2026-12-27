@@ -1,18 +1,10 @@
-using FluentValidation;
-using Storology.Application.Ports;
+﻿using FluentValidation;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Domain.Entities;
 
 namespace Storology.Application.Features.Catalog.Commands.CreateProduct;
-
-public sealed record ProductVariantInput(
-    Guid? VariantId,
-    string Sku,
-    string? Size,
-    string? Color,
-    long PricePiasters,
-    int StockOnHand,
-    int WeightGrams);
 
 public sealed record CreateProductCommand(
     Guid StoreId,
@@ -26,37 +18,12 @@ public sealed record CreateProductCommand(
     bool IsFeatured,
     IReadOnlyList<ProductVariantInput> Variants);
 
-public sealed record ProductVariantDto(
-    Guid VariantId,
-    string Sku,
-    string? Size,
-    string? Color,
-    string DisplayLabel,
-    long PricePiasters,
-    int StockOnHand,
-    int StockReserved,
-    int AvailableStock,
-    int WeightGrams);
-
-public sealed record ProductDetailDto(
-    Guid ProductId,
-    Guid StoreId,
-    string Name,
-    string Slug,
-    string Category,
-    string? Description,
-    string? PrimaryImageUrl,
-    IReadOnlyList<string> GalleryUrls,
-    bool IsPublished,
-    bool IsFeatured,
-    IReadOnlyList<ProductVariantDto> Variants);
-
 public sealed class CreateProductValidator : AbstractValidator<CreateProductCommand>
 {
     public CreateProductValidator()
     {
         RuleFor(x => x.Name).NotEmpty().MinimumLength(2).MaximumLength(200);
-        RuleFor(x => x.Variants).NotEmpty().WithMessage("يجب إضافة متغير واحد على الأقل للمنتج.");
+        RuleFor(x => x.Variants).NotEmpty().WithMessage("ظٹط¬ط¨ ط¥ط¶ط§ظپط© ظ…طھط؛ظٹط± ظˆط§ط­ط¯ ط¹ظ„ظ‰ ط§ظ„ط£ظ‚ظ„ ظ„ظ„ظ…ظ†طھط¬.");
         RuleForEach(x => x.Variants).ChildRules(v =>
         {
             v.RuleFor(i => i.Sku).NotEmpty().MaximumLength(80);
@@ -79,20 +46,20 @@ public sealed class CreateProductHandler(
         var store = await stores.GetByIdAsync(cmd.StoreId, ct);
         if (store is null)
         {
-            return Error.NotFound("store.not_found", "المتجر غير موجود.");
+            return Error.NotFound("store.not_found", "ط§ظ„ظ…طھط¬ط± ط؛ظٹط± ظ…ظˆط¬ظˆط¯.");
         }
 
         var normalizedSkus = cmd.Variants.Select(v => v.Sku.Trim().ToUpperInvariant()).ToList();
         if (normalizedSkus.Distinct(StringComparer.Ordinal).Count() != normalizedSkus.Count)
         {
-            return Error.Validation("catalog.duplicate_sku", "لا يمكن تكرار نفس الـ SKU داخل المنتج.");
+            return Error.Validation("catalog.duplicate_sku", "ظ„ط§ ظٹظ…ظƒظ† طھظƒط±ط§ط± ظ†ظپط³ ط§ظ„ظ€ SKU ط¯ط§ط®ظ„ ط§ظ„ظ…ظ†طھط¬.");
         }
 
         foreach (var sku in normalizedSkus)
         {
             if (await products.SkuExistsAsync(cmd.StoreId, sku, null, ct))
             {
-                return Error.Conflict("catalog.sku_exists", $"رمز SKU ({sku}) مستخدم بالفعل في متجرك.");
+                return Error.Conflict("catalog.sku_exists", $"ط±ظ…ط² SKU ({sku}) ظ…ط³طھط®ط¯ظ… ط¨ط§ظ„ظپط¹ظ„ ظپظٹ ظ…طھط¬ط±ظƒ.");
             }
         }
 

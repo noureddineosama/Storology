@@ -1,10 +1,11 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Storology.Application.Features.Payments.Commands.ProcessPaymentCallback;
 using Storology.Application.Features.Shipping.Commands.AdvanceShipment;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Infrastructure.Payments;
 using Wolverine;
@@ -47,7 +48,7 @@ public sealed class DevFakePaymentController(
         var attempt = await attempts.GetByIdAsync(req.PaymentAttemptId, ct);
         if (attempt is null)
         {
-            return ToProblemResult(Error.NotFound("payment.attempt_not_found", "محاولة الدفع غير موجودة."));
+            return ToProblemResult(Error.NotFound("payment.attempt_not_found", "ظ…ط­ط§ظˆظ„ط© ط§ظ„ط¯ظپط¹ ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط©."));
         }
 
         var outcome = req.Outcome.Trim().ToLowerInvariant();
@@ -64,7 +65,7 @@ public sealed class DevFakePaymentController(
             attempt.Currency,
             isPending,
             isSuccess,
-            isSuccess || isPending ? null : "تم رفض البطاقة في وضع المحاكاة.");
+            isSuccess || isPending ? null : "طھظ… ط±ظپط¶ ط§ظ„ط¨ط·ط§ظ‚ط© ظپظٹ ظˆط¶ط¹ ط§ظ„ظ…ط­ط§ظƒط§ط©.");
 
         var rawJson = JsonSerializer.Serialize(payload);
         var hmac = fakeGateway.SignPayload(rawJson);

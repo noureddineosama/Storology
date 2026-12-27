@@ -1,5 +1,6 @@
-using Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
-using Storology.Application.Ports;
+﻿using Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 
 namespace Storology.Application.Features.Orders.Commands.PrepareOrder;
@@ -11,82 +12,6 @@ public sealed record GetMerchantDashboardQuery(Guid StoreId);
 public sealed record ListMerchantOrdersQuery(Guid StoreId, string? Status);
 
 public sealed record GetMerchantOrderDetailQuery(Guid StoreId, Guid OrderId);
-
-public sealed record MerchantOrderSummaryDto(
-    Guid OrderId,
-    string OrderNumber,
-    string CustomerName,
-    string CustomerPhone,
-    string Governorate,
-    string OrderStatus,
-    string PaymentStatus,
-    bool NeedsRefund,
-    string? NeedsRefundReason,
-    string? ShipmentStatus,
-    string? TrackingNumber,
-    long SubtotalPiasters,
-    long ShippingFeePiasters,
-    long TotalPiasters,
-    string Currency,
-    int ItemsCount,
-    DateTimeOffset CreatedAtUtc);
-
-public sealed record MerchantDashboardDto(
-    long TotalPaidSalesPiasters,
-    int TotalOrdersCount,
-    int CompletedOrdersCount,
-    int NeedsRefundCount,
-    long TotalCommissionPiasters,
-    long WalletBalancePiasters,
-    string Currency,
-    IReadOnlyList<MerchantOrderSummaryDto> RecentOrders);
-
-public sealed record MerchantOrderItemDto(
-    Guid OrderItemId,
-    Guid ProductId,
-    Guid VariantId,
-    string ProductName,
-    string VariantLabel,
-    string Sku,
-    long UnitPricePiasters,
-    int Quantity,
-    long LineTotalPiasters,
-    int CurrentStockOnHand);
-
-public sealed record MerchantOrderDetailDto(
-    Guid OrderId,
-    string OrderNumber,
-    string OrderStatus,
-    string PaymentStatus,
-    bool NeedsRefund,
-    string? NeedsRefundReason,
-    long SubtotalPiasters,
-    long ShippingFeePiasters,
-    long TotalPiasters,
-    string Currency,
-    string CustomerName,
-    string CustomerPhone,
-    string? CustomerAltPhone,
-    string? CustomerEmail,
-    string Governorate,
-    string Area,
-    string Street,
-    string? Building,
-    string? Floor,
-    string? Apartment,
-    string? DeliveryNotes,
-    string? PaymentProvider,
-    string? ExternalTransactionId,
-    bool HmacVerified,
-    Guid? ShipmentId,
-    string? TrackingNumber,
-    string? Carrier,
-    string? ShipmentStatus,
-    DateTimeOffset CreatedAtUtc,
-    DateTimeOffset? PaidAtUtc,
-    DateTimeOffset? CompletedAtUtc,
-    IReadOnlyList<MerchantOrderItemDto> Items,
-    IReadOnlyList<OrderTimelineItemDto> Timeline);
 
 public interface IMerchantOrdersQueryService
 {
@@ -105,7 +30,7 @@ public sealed class PrepareOrderHandler(
         var order = await orders.GetByIdWithItemsAsync(cmd.StoreId, cmd.OrderId, ct);
         if (order is null)
         {
-            return Result.Failure(Error.NotFound("order.not_found", "الطلب غير موجود."));
+            return Result.Failure(Error.NotFound("order.not_found", "ط§ظ„ط·ظ„ط¨ ط؛ظٹط± ظ…ظˆط¬ظˆط¯."));
         }
 
         var result = order.StartProcessing(clock.UtcNow);
@@ -136,6 +61,6 @@ public sealed class GetMerchantOrderDetailHandler(IMerchantOrdersQueryService qu
     public async Task<Result<MerchantOrderDetailDto>> Handle(GetMerchantOrderDetailQuery query, CancellationToken ct)
     {
         var dto = await queryService.GetOrderDetailAsync(query.StoreId, query.OrderId, ct);
-        return dto is null ? Error.NotFound("order.not_found", "الطلب غير موجود.") : dto;
+        return dto is null ? Error.NotFound("order.not_found", "ط§ظ„ط·ظ„ط¨ ط؛ظٹط± ظ…ظˆط¬ظˆط¯.") : dto;
     }
 }

@@ -1,5 +1,6 @@
-using FluentValidation;
-using Storology.Application.Ports;
+﻿using FluentValidation;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 
 namespace Storology.Application.Features.Shipping.Commands.AdvanceShipment;
@@ -11,60 +12,6 @@ public sealed record ListStoreShipmentsQuery(Guid StoreId);
 public sealed record LookupTrackingCommand(string StoreSlug, string Code, string Phone);
 
 public sealed record GetPublicTrackingQuery(string StoreSlug, string TrackingToken);
-
-public sealed record ShipmentEventDto(
-    string Status,
-    string TitleAr,
-    string DescriptionAr,
-    DateTimeOffset OccurredAtUtc);
-
-public sealed record StoreShipmentDto(
-    Guid ShipmentId,
-    Guid OrderId,
-    string OrderNumber,
-    string CustomerName,
-    string Governorate,
-    string Carrier,
-    string TrackingNumber,
-    string Status,
-    string OrderStatus,
-    DateTimeOffset CreatedAtUtc,
-    DateTimeOffset EtaFromUtc,
-    DateTimeOffset EtaToUtc,
-    IReadOnlyList<ShipmentEventDto> Events);
-
-public sealed record TrackingLookupResult(
-    string TrackingToken,
-    string OrderNumber,
-    string TrackingNumber);
-
-public sealed record PublicTrackingItemDto(
-    string ProductName,
-    string VariantLabel,
-    int Quantity,
-    long LineTotalPiasters);
-
-public sealed record PublicTrackingDto(
-    string StoreName,
-    string StoreSlug,
-    string StoreContactPhone,
-    Guid OrderId,
-    string OrderNumber,
-    string OrderStatus,
-    string TrackingNumber,
-    string Carrier,
-    string ShipmentStatus,
-    int TotalWeightGrams,
-    string RecipientName,
-    string Governorate,
-    long SubtotalPiasters,
-    long ShippingFeePiasters,
-    long TotalPiasters,
-    string Currency,
-    DateTimeOffset EtaFromUtc,
-    DateTimeOffset EtaToUtc,
-    IReadOnlyList<ShipmentEventDto> Events,
-    IReadOnlyList<PublicTrackingItemDto> Items);
 
 public sealed class LookupTrackingValidator : AbstractValidator<LookupTrackingCommand>
 {
@@ -97,7 +44,7 @@ public sealed class AdvanceShipmentHandler(
         var shipment = await shipments.GetByIdWithEventsAsync(cmd.StoreId, cmd.ShipmentId, ct);
         if (shipment is null)
         {
-            return Error.NotFound("shipment.not_found", "الشحنة غير موجودة في متجرك.");
+            return Error.NotFound("shipment.not_found", "ط§ظ„ط´ط­ظ†ط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط© ظپظٹ ظ…طھط¬ط±ظƒ.");
         }
 
         var result = shipment.AdvanceNext(clock.UtcNow);
@@ -132,7 +79,7 @@ public sealed class LookupTrackingHandler(
 
         if (match is null)
         {
-            return Error.NotFound("tracking.not_found", "لم يتم العثور على طلب مطابق لرقم الطلب/التتبع ورقم الهاتف.");
+            return Error.NotFound("tracking.not_found", "ظ„ظ… ظٹطھظ… ط§ظ„ط¹ط«ظˆط± ط¹ظ„ظ‰ ط·ظ„ط¨ ظ…ط·ط§ط¨ظ‚ ظ„ط±ظ‚ظ… ط§ظ„ط·ظ„ط¨/ط§ظ„طھطھط¨ط¹ ظˆط±ظ‚ظ… ط§ظ„ظ‡ط§طھظپ.");
         }
 
         var token = tokenService.IssueToken(match.Value.StoreId, match.Value.OrderId, TimeSpan.FromHours(24));
@@ -149,16 +96,16 @@ public sealed class GetPublicTrackingHandler(
     {
         if (!tokenService.TryValidateToken(query.TrackingToken, out var tokenStoreId, out var orderId))
         {
-            return Error.Unauthorized("tracking.invalid_token", "رابط التتبع غير صالح أو منتهي الصلاحية.");
+            return Error.Unauthorized("tracking.invalid_token", "ط±ط§ط¨ط· ط§ظ„طھطھط¨ط¹ ط؛ظٹط± طµط§ظ„ط­ ط£ظˆ ظ…ظ†طھظ‡ظٹ ط§ظ„طµظ„ط§ط­ظٹط©.");
         }
 
         var store = await stores.GetBySlugAsync(query.StoreSlug.Trim().ToLowerInvariant(), ct);
         if (store is null || store.Id != tokenStoreId)
         {
-            return Error.NotFound("tracking.not_found", "الشحنة غير موجودة في هذا المتجر.");
+            return Error.NotFound("tracking.not_found", "ط§ظ„ط´ط­ظ†ط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط© ظپظٹ ظ‡ط°ط§ ط§ظ„ظ…طھط¬ط±.");
         }
 
         var dto = await queryService.GetPublicTrackingAsync(store.Id, orderId, ct);
-        return dto is null ? Error.NotFound("tracking.not_found", "الشحنة غير موجودة.") : dto;
+        return dto is null ? Error.NotFound("tracking.not_found", "ط§ظ„ط´ط­ظ†ط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط©.") : dto;
     }
 }

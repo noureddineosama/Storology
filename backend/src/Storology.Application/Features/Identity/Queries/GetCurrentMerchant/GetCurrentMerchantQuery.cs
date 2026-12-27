@@ -1,23 +1,10 @@
-using Storology.Application.Ports;
+﻿using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 
 namespace Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
 
 public sealed record GetCurrentMerchantQuery(Guid MerchantId);
-
-public sealed record CurrentMerchantDto(
-    Guid MerchantId,
-    string Email,
-    string FullName,
-    bool EmailVerified,
-    CurrentStoreSummaryDto? Store);
-
-public sealed record CurrentStoreSummaryDto(
-    Guid StoreId,
-    string Name,
-    string Slug,
-    long FlatShippingFeePiasters,
-    string Currency);
 
 public interface IMerchantIdentityQueryService
 {
@@ -30,7 +17,7 @@ public sealed class GetCurrentMerchantHandler(IMerchantIdentityQueryService quer
     {
         var dto = await queryService.GetCurrentMerchantAsync(query.MerchantId, ct);
         return dto is null
-            ? Error.NotFound("merchant.not_found", "حساب التاجر غير موجود.")
+            ? Error.NotFound("merchant.not_found", "ط­ط³ط§ط¨ ط§ظ„طھط§ط¬ط± ط؛ظٹط± ظ…ظˆط¬ظˆط¯.")
             : dto;
     }
 }

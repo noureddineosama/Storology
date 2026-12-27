@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,7 +8,8 @@ using Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
 using Storology.Application.Features.Orders.Commands.PrepareOrder;
 using Storology.Application.Features.Shipping.Commands.AdvanceShipment;
 using Storology.Application.Features.Wallet.Queries.GetMerchantWallet;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Infrastructure.BackgroundJobs;
 using Storology.Infrastructure.Options;

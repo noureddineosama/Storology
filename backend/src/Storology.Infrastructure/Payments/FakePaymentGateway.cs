@@ -1,10 +1,11 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Infrastructure.Options;
 
@@ -92,13 +93,13 @@ public sealed class FakePaymentGateway(IOptions<SecurityOptions> securityOptions
         catch
         {
             return Task.FromResult(Result.Failure<PaymentCallbackVerificationResult>(
-                Error.Validation("payment.invalid_payload", "بيانات إشعار الدفع غير صالحة.")));
+                Error.Validation("payment.invalid_payload", "ط¨ظٹط§ظ†ط§طھ ط¥ط´ط¹ط§ط± ط§ظ„ط¯ظپط¹ ط؛ظٹط± طµط§ظ„ط­ط©.")));
         }
 
         if (payload is null || payload.PaymentAttemptId == Guid.Empty || string.IsNullOrWhiteSpace(payload.ExternalTransactionId))
         {
             return Task.FromResult(Result.Failure<PaymentCallbackVerificationResult>(
-                Error.Validation("payment.invalid_payload", "حقول إشعار الدفع المطلوبة غير مكتملة.")));
+                Error.Validation("payment.invalid_payload", "ط­ظ‚ظˆظ„ ط¥ط´ط¹ط§ط± ط§ظ„ط¯ظپط¹ ط§ظ„ظ…ط·ظ„ظˆط¨ط© ط؛ظٹط± ظ…ظƒطھظ…ظ„ط©.")));
         }
 
         _recordedOutcomes[payload.PaymentAttemptId] = payload;

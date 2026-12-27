@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
@@ -28,7 +28,7 @@ public static class DependencyInjection
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddOpenApi();
         services.AddSignalR();
-        services.AddSingleton<Storology.Application.Ports.IRealtimeNotifier, Storology.Api.Realtime.SignalRRealtimeNotifier>();
+        services.AddSingleton<Storology.Application.Common.Interfaces.IRealtimeNotifier, Storology.Api.Realtime.SignalRRealtimeNotifier>();
         services.AddHealthChecks();
 
         services.AddAuthentication(IdentityConstants.ApplicationScheme)
@@ -152,7 +152,7 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
         {
             Status = StatusCodes.Status500InternalServerError,
             Title = "Internal Server Error",
-            Detail = "حدث خطأ غير متوقع في الخادم.",
+            Detail = "ط­ط¯ط« ط®ط·ط£ ط؛ظٹط± ظ…طھظˆظ‚ط¹ ظپظٹ ط§ظ„ط®ط§ط¯ظ….",
             Type = "https://storology.local/errors/internal"
         };
         problem.Extensions["errorCode"] = "server.internal_error";

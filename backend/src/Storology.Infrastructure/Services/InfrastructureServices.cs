@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Mail;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -8,7 +8,8 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Infrastructure.Options;
 using Storology.Infrastructure.Persistence;
@@ -107,16 +108,16 @@ public sealed class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSend
         using var message = new MailMessage
         {
             From = new MailAddress(opts.FromAddress, opts.FromName),
-            Subject = $"كود التحقق لحسابك في Storology: {sixDigitCode}",
+            Subject = $"ظƒظˆط¯ ط§ظ„طھط­ظ‚ظ‚ ظ„ط­ط³ط§ط¨ظƒ ظپظٹ Storology: {sixDigitCode}",
             IsBodyHtml = true,
             Body = $"""
                     <div dir="rtl" style="font-family: sans-serif; padding: 24px; background: #F6F7F7; color: #0B1210;">
-                      <h2 style="color: #0B6B53;">أهلًا {WebUtility.HtmlEncode(merchantName)}</h2>
-                      <p>كود التحقق الخاص ببريدك الإلكتروني في <strong>Storology</strong> هو:</p>
+                      <h2 style="color: #0B6B53;">ط£ظ‡ظ„ظ‹ط§ {WebUtility.HtmlEncode(merchantName)}</h2>
+                      <p>ظƒظˆط¯ ط§ظ„طھط­ظ‚ظ‚ ط§ظ„ط®ط§طµ ط¨ط¨ط±ظٹط¯ظƒ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ظپظٹ <strong>Storology</strong> ظ‡ظˆ:</p>
                       <div style="font-size: 32px; font-weight: 700; letter-spacing: 6px; padding: 16px 24px; background: #0A100F; color: #57E3B5; border-radius: 16px; display: inline-block; direction: ltr;">
                         {sixDigitCode}
                       </div>
-                      <p style="color: #5B6964; margin-top: 16px;">الكود صالح لمدة 15 دقيقة.</p>
+                      <p style="color: #5B6964; margin-top: 16px;">ط§ظ„ظƒظˆط¯ طµط§ظ„ط­ ظ„ظ…ط¯ط© 15 ط¯ظ‚ظٹظ‚ط©.</p>
                     </div>
                     """
         };
@@ -155,7 +156,7 @@ public sealed class IdentityAuthService(
         var result = await userManager.CreateAsync(user, password);
         if (!result.Succeeded)
         {
-            var firstError = result.Errors.FirstOrDefault()?.Description ?? "تعذر إنشاء الحساب.";
+            var firstError = result.Errors.FirstOrDefault()?.Description ?? "طھط¹ط°ط± ط¥ظ†ط´ط§ط، ط§ظ„ط­ط³ط§ط¨.";
             return Error.Validation("auth.create_failed", firstError);
         }
 
@@ -167,13 +168,13 @@ public sealed class IdentityAuthService(
         var user = await userManager.FindByEmailAsync(email);
         if (user is null)
         {
-            return Error.Unauthorized("auth.invalid_credentials", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+            return Error.Unauthorized("auth.invalid_credentials", "ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ط£ظˆ ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط± ط؛ظٹط± طµط­ظٹط­ط©.");
         }
 
         var valid = await userManager.CheckPasswordAsync(user, password);
         if (!valid)
         {
-            return Error.Unauthorized("auth.invalid_credentials", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+            return Error.Unauthorized("auth.invalid_credentials", "ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ط£ظˆ ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط± ط؛ظٹط± طµط­ظٹط­ط©.");
         }
 
         return user.Id;

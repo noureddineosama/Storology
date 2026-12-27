@@ -1,5 +1,6 @@
-using FluentValidation;
-using Storology.Application.Ports;
+﻿using FluentValidation;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 
 namespace Storology.Application.Features.Identity.Commands.VerifyMerchantEmail;
@@ -13,7 +14,7 @@ public sealed class VerifyMerchantEmailValidator : AbstractValidator<VerifyMerch
     public VerifyMerchantEmailValidator()
     {
         RuleFor(x => x.Email).NotEmpty().EmailAddress();
-        RuleFor(x => x.Code).NotEmpty().Matches("^[0-9]{6}$").WithMessage("كود التحقق يجب أن يكون 6 أرقام.");
+        RuleFor(x => x.Code).NotEmpty().Matches("^[0-9]{6}$").WithMessage("ظƒظˆط¯ ط§ظ„طھط­ظ‚ظ‚ ظٹط¬ط¨ ط£ظ† ظٹظƒظˆظ† 6 ط£ط±ظ‚ط§ظ….");
     }
 }
 
@@ -30,7 +31,7 @@ public sealed class VerifyMerchantEmailHandler(
         var merchant = await merchants.GetByEmailAsync(normalizedEmail, ct);
         if (merchant is null)
         {
-            return Error.Validation("auth.otp_invalid", "كود التحقق أو البريد الإلكتروني غير صحيح.");
+            return Error.Validation("auth.otp_invalid", "ظƒظˆط¯ ط§ظ„طھط­ظ‚ظ‚ ط£ظˆ ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ط؛ظٹط± طµط­ظٹط­.");
         }
 
         var verifyResult = merchant.VerifyCode(hash => identityAuth.VerifyOtpHash(command.Code, hash), clock.UtcNow);

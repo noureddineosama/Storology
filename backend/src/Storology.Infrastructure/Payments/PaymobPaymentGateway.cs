@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -6,7 +6,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 using Storology.Infrastructure.Options;
 
@@ -34,12 +35,12 @@ public sealed class PaymobPaymentGateway(
             string.IsNullOrWhiteSpace(creds.SecretKey) ||
             string.IsNullOrWhiteSpace(creds.CardIntegrationId))
         {
-            return Error.Validation("paymob.not_configured", "مفاتيح Paymob غير مكتملة في إعدادات الدفع.");
+            return Error.Validation("paymob.not_configured", "ظ…ظپط§طھظٹط­ Paymob ط؛ظٹط± ظ…ظƒطھظ…ظ„ط© ظپظٹ ط¥ط¹ط¯ط§ط¯ط§طھ ط§ظ„ط¯ظپط¹.");
         }
 
         if (!int.TryParse(creds.CardIntegrationId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integrationId))
         {
-            return Error.Validation("paymob.invalid_integration_id", "معرّف التكامل (Card Integration ID) يجب أن يكون رقمًا صحيحًا.");
+            return Error.Validation("paymob.invalid_integration_id", "ظ…ط¹ط±ظ‘ظپ ط§ظ„طھظƒط§ظ…ظ„ (Card Integration ID) ظٹط¬ط¨ ط£ظ† ظٹظƒظˆظ† ط±ظ‚ظ…ظ‹ط§ طµط­ظٹط­ظ‹ط§.");
         }
 
         var nameParts = request.CustomerName.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
@@ -79,7 +80,7 @@ public sealed class PaymobPaymentGateway(
         using var resp = await httpClient.SendAsync(httpReq, ct);
         if (!resp.IsSuccessStatusCode)
         {
-            return Error.Failure("paymob.intention_failed", $"فشل إنشاء جلسة الدفع لدى Paymob (HTTP {(int)resp.StatusCode}).");
+            return Error.Failure("paymob.intention_failed", $"ظپط´ظ„ ط¥ظ†ط´ط§ط، ط¬ظ„ط³ط© ط§ظ„ط¯ظپط¹ ظ„ط¯ظ‰ Paymob (HTTP {(int)resp.StatusCode}).");
         }
 
         using var doc = await JsonDocument.ParseAsync(await resp.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
@@ -89,7 +90,7 @@ public sealed class PaymobPaymentGateway(
 
         if (string.IsNullOrWhiteSpace(clientSecret))
         {
-            return Error.Failure("paymob.invalid_response", "استجابة Paymob لا تحتوي على client_secret.");
+            return Error.Failure("paymob.invalid_response", "ط§ط³طھط¬ط§ط¨ط© Paymob ظ„ط§ طھط­طھظˆظٹ ط¹ظ„ظ‰ client_secret.");
         }
 
         var checkoutUrl = $"{baseUrl}/unifiedcheckout/?publicKey={Uri.EscapeDataString(creds.PublicKey)}&clientSecret={Uri.EscapeDataString(clientSecret)}";
@@ -114,7 +115,7 @@ public sealed class PaymobPaymentGateway(
         }
         catch
         {
-            return Error.Validation("paymob.invalid_json", "بيانات إشعار Paymob غير صالحة.");
+            return Error.Validation("paymob.invalid_json", "ط¨ظٹط§ظ†ط§طھ ط¥ط´ط¹ط§ط± Paymob ط؛ظٹط± طµط§ظ„ط­ط©.");
         }
 
         using (doc)
@@ -129,7 +130,7 @@ public sealed class PaymobPaymentGateway(
 
             if (!Guid.TryParse(merchantOrderIdRaw, out var paymentAttemptId))
             {
-                return Error.Validation("paymob.missing_reference", "مرجع محاولة الدفع غير موجود في إشعار Paymob.");
+                return Error.Validation("paymob.missing_reference", "ظ…ط±ط¬ط¹ ظ…ط­ط§ظˆظ„ط© ط§ظ„ط¯ظپط¹ ط؛ظٹط± ظ…ظˆط¬ظˆط¯ ظپظٹ ط¥ط´ط¹ط§ط± Paymob.");
             }
 
             var resolvedStoreId = storeIdHint;

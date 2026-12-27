@@ -1,6 +1,7 @@
-using FluentValidation;
+﻿using FluentValidation;
 using Storology.Application.Features.Catalog.Commands.CreateProduct;
-using Storology.Application.Ports;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
 using Storology.Common;
 
 namespace Storology.Application.Features.Catalog.Commands.UpdateProduct;
@@ -46,13 +47,13 @@ public sealed class UpdateProductHandler(
         var store = await stores.GetByIdAsync(cmd.StoreId, ct);
         if (store is null)
         {
-            return Error.NotFound("store.not_found", "المتجر غير موجود.");
+            return Error.NotFound("store.not_found", "ط§ظ„ظ…طھط¬ط± ط؛ظٹط± ظ…ظˆط¬ظˆط¯.");
         }
 
         var product = await products.GetByIdWithVariantsAsync(cmd.StoreId, cmd.ProductId, ct);
         if (product is null)
         {
-            return Error.NotFound("product.not_found", "المنتج غير موجود.");
+            return Error.NotFound("product.not_found", "ط§ظ„ظ…ظ†طھط¬ ط؛ظٹط± ظ…ظˆط¬ظˆط¯.");
         }
 
         var detailResult = product.UpdateDetails(
@@ -68,7 +69,7 @@ public sealed class UpdateProductHandler(
             var sku = vInput.Sku.Trim().ToUpperInvariant();
             if (await products.SkuExistsAsync(cmd.StoreId, sku, vInput.VariantId, ct))
             {
-                return Error.Conflict("catalog.sku_exists", $"رمز SKU ({sku}) مستخدم بالفعل.");
+                return Error.Conflict("catalog.sku_exists", $"ط±ظ…ط² SKU ({sku}) ظ…ط³طھط®ط¯ظ… ط¨ط§ظ„ظپط¹ظ„.");
             }
 
             var existingVariant = vInput.VariantId.HasValue
@@ -111,13 +112,13 @@ public sealed class DeleteProductHandler(
         var store = await stores.GetByIdAsync(cmd.StoreId, ct);
         if (store is null)
         {
-            return Result.Failure(Error.NotFound("store.not_found", "المتجر غير موجود."));
+            return Result.Failure(Error.NotFound("store.not_found", "ط§ظ„ظ…طھط¬ط± ط؛ظٹط± ظ…ظˆط¬ظˆط¯."));
         }
 
         var product = await products.GetByIdWithVariantsAsync(cmd.StoreId, cmd.ProductId, ct);
         if (product is null)
         {
-            return Result.Failure(Error.NotFound("product.not_found", "المنتج غير موجود."));
+            return Result.Failure(Error.NotFound("product.not_found", "ط§ظ„ظ…ظ†طھط¬ ط؛ظٹط± ظ…ظˆط¬ظˆط¯."));
         }
 
         product.SoftDelete(clock.UtcNow);

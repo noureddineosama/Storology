@@ -65,3 +65,6 @@ Every conflict between `reference/design`, `reference/vibe`, `reference/Storolog
 
 ## D-13: Thin ASP.NET Core Controllers Instead of Minimal API Endpoints
 - **Decision:** Per user direction during Block 1, expose all HTTP routes via thin ASP.NET Core `[ApiController]` controllers (`Storology.Api/Controllers/`) rather than Minimal API endpoint lambdas. Each controller action sends a single Wolverine command or query and maps `Result` / `Result<T>` to RFC 9457 `ProblemDetails` via `ApiControllerBase`. Dev-only controllers are removed from routing outside Development via `DevelopmentOnlyControllerConvention`.
+
+## D-14: Application Layer Structure (`Behaviors/`, `Common/`, `Features/<Name>/Dtos/`)
+- **Decision:** Per user's preferred Application layout, `Storology.Application` is structured into `Behaviors/` (`AuthorizationBehavior`, `CachingBehavior`, `IdempotencyBehavior`, `LoggingBehavior`, `PerformanceBehavior`, `TransactionBehavior`, `ValidationBehavior`), `Common/` (`Constants`, `Diagnostics`, `Errors`, `Exceptions`, `Helpers`, `Interfaces`, `Models`, `Results`, `Rules`, `Validators`), and `Features/<Name>/{Commands,Queries,Events,Dtos}`, while preserving strict Clean Architecture boundaries (zero EF Core, ASP.NET, or Wolverine dependencies in `Storology.Application`).

@@ -1,4 +1,4 @@
-namespace Storology.Application.Ports;
+namespace Storology.Application.Common.Interfaces;
 
 /// <summary>
 /// Single owner of transactional commit and outbox message dispatch per command.
