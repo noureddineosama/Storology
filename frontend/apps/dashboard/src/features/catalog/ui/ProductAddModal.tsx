@@ -11,7 +11,18 @@ const COLOR_PALETTE: ReadonlyArray<readonly [string, string]> = [
   ['كحلي', '#253a6e'],
   ['أحمر', '#b8403a']
 ];
-const CATEGORIES = ['تيشيرتات', 'هوديز', 'أطفال', 'إكسسوارات', 'شنط'] as const;
+const CATEGORIES = [
+  'ملابس وأزياء',
+  'تيشيرتات',
+  'هوديز',
+  'أطفال',
+  'إكسسوارات',
+  'شنط',
+  'إلكترونيات',
+  'منزل ومطبخ',
+  'جمال وعناية',
+  'أخرى'
+] as const;
 
 interface ProductAddModalProps {
   onClose: () => void;
@@ -21,14 +32,14 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
   const queryClient = useQueryClient();
 
   const [name, setName] = useState('');
-  const [category, setCategory] = useState<string>('تيشيرتات');
+  const [category, setCategory] = useState<string>('');
   const [sku, setSku] = useState('');
   const [description, setDescription] = useState('');
-  const [priceEgp, setPriceEgp] = useState('350');
-  const [stock, setStock] = useState('25');
-  const [weight, setWeight] = useState('220');
-  const [size, setSize] = useState<string>('L');
-  const [color, setColor] = useState<string>('أخضر');
+  const [priceEgp, setPriceEgp] = useState('');
+  const [stock, setStock] = useState('');
+  const [weight, setWeight] = useState('');
+  const [size, setSize] = useState<string>('');
+  const [color, setColor] = useState<string>('');
   const [isPublished, setIsPublished] = useState(true);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -64,10 +75,10 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
         variants: [
           {
             sku: sku.trim(),
-            size,
-            color,
+            size: size || null,
+            color: color || null,
             pricePiasters: Math.round(Number(priceEgp) * 100),
-            stockOnHand: Number(stock),
+            stockOnHand: Number(stock || 0),
             weightGrams: Number(weight || 0)
           }
         ]
@@ -104,9 +115,16 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
   };
 
   const previewSrc = localPreview ?? (imageUrl ? `${API_BASE_URL}${imageUrl}` : null);
+  const hasStockInput = stock.trim().length > 0;
   const stockNum = Number(stock || 0);
-  const badge = !isPublished ? 'مسودة' : stockNum > 0 ? `متوفر: ${stockNum}` : 'نفد المخزون';
-  const badgeColor = !isPublished ? '#56615d' : stockNum > 0 ? '#0b6b4f' : '#b3261e';
+  const badge = !isPublished
+    ? 'مسودة'
+    : !hasStockInput
+      ? 'جديد'
+      : stockNum > 0
+        ? `متوفر: ${stockNum}`
+        : 'نفد المخزون';
+  const badgeColor = !isPublished || !hasStockInput ? '#56615d' : stockNum > 0 ? '#0b6b4f' : '#b3261e';
 
   const checks: Array<[string, string | null]> = [
     ['اسم المنتج', name],
@@ -299,7 +317,8 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                   التصنيف
-                  <select style={fieldStyle} value={category} onChange={(e) => setCategory(e.target.value)}>
+                  <select style={fieldStyle} required value={category} onChange={(e) => setCategory(e.target.value)}>
+                    <option value="">اختر التصنيف</option>
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
@@ -336,15 +355,15 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                   السعر (ج.م)
-                  <input style={fieldStyle} dir="ltr" type="number" min="1" step="0.5" required value={priceEgp} onChange={(e) => setPriceEgp(e.target.value)} />
+                  <input style={fieldStyle} dir="ltr" type="number" min="1" step="0.5" required placeholder="0" value={priceEgp} onChange={(e) => setPriceEgp(e.target.value)} />
                 </label>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                   المخزون
-                  <input style={fieldStyle} dir="ltr" type="number" min="0" required value={stock} onChange={(e) => setStock(e.target.value)} />
+                  <input style={fieldStyle} dir="ltr" type="number" min="0" required placeholder="0" value={stock} onChange={(e) => setStock(e.target.value)} />
                 </label>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                   الوزن (جم)
-                  <input style={fieldStyle} dir="ltr" type="number" min="0" value={weight} onChange={(e) => setWeight(e.target.value)} />
+                  <input style={fieldStyle} dir="ltr" type="number" min="0" placeholder="0" value={weight} onChange={(e) => setWeight(e.target.value)} />
                 </label>
               </div>
             </section>
@@ -360,7 +379,7 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
                       key={s}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setSize(s)}
+                      onClick={() => setSize(active ? '' : s)}
                       style={{
                         minWidth: 52,
                         height: 44,
@@ -388,7 +407,7 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
                       key={label}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setColor(label)}
+                      onClick={() => setColor(active ? '' : label)}
                       style={{
                         height: 44,
                         padding: '0 14px',
@@ -507,10 +526,14 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
               </div>
 
               <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: 13, color: '#56615d' }}>{category}</span>
+                <span style={{ fontSize: 13, color: '#56615d' }}>{category || 'التصنيف'}</span>
                 <strong style={{ fontSize: 17, overflowWrap: 'anywhere' }}>{name.trim() || 'اسم المنتج'}</strong>
-                <span style={{ fontSize: 13, color: '#56615d' }}>مقاس {size} · {color}</span>
-                <strong style={{ fontSize: 22, color: '#0b6b4f' }}>{priceEgp || '0'} ج.م</strong>
+                {(size || color) && (
+                  <span style={{ fontSize: 13, color: '#56615d' }}>
+                    {[size ? `مقاس ${size}` : '', color].filter(Boolean).join(' · ')}
+                  </span>
+                )}
+                <strong style={{ fontSize: 22, color: '#0b6b4f' }}>{priceEgp.trim() || '0'} ج.م</strong>
               </div>
             </div>
 
