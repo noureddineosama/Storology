@@ -104,7 +104,6 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
   };
 
   const previewSrc = localPreview ?? (imageUrl ? `${API_BASE_URL}${imageUrl}` : null);
-  const shirtHex = (COLOR_PALETTE.find(([label]) => label === color) ?? COLOR_PALETTE[0])[1];
   const stockNum = Number(stock || 0);
   const badge = !isPublished ? 'مسودة' : stockNum > 0 ? `متوفر: ${stockNum}` : 'نفد المخزون';
   const badgeColor = !isPublished ? '#56615d' : stockNum > 0 ? '#0b6b4f' : '#b3261e';
@@ -432,19 +431,63 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
             <h3 style={{ margin: 0, fontSize: 13, fontWeight: 500, color: '#56615d' }}>معاينة في المتجر</h3>
 
             <div style={{ background: '#fff', borderRadius: 22, overflow: 'hidden', border: '1px solid #e1e8e5' }}>
-              <div style={{ position: 'relative', height: 320, background: '#e9efec', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ position: 'relative', height: 320, background: previewSrc ? '#e9efec' : '#f6fbf8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {previewSrc ? (
                   <img src={previewSrc} alt="صورة المنتج المختارة" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  <svg role="img" aria-label="رسم توضيحي لتيشيرت" width="220" height="220" viewBox="0 0 100 100">
-                    <path
-                      d="M35 14L14 24L6 44L22 51L26 44V88H74V44L78 51L94 44L86 24L65 14C62 20 56 23 50 23C44 23 38 20 35 14Z"
-                      fill={shirtHex}
-                      stroke="#8d9a95"
-                      strokeWidth="0.8"
-                      strokeLinejoin="round"
+                  <label
+                    style={{
+                      width: 'calc(100% - 28px)',
+                      height: 'calc(100% - 28px)',
+                      borderRadius: 16,
+                      border: '1.5px dashed #b7e4d1',
+                      background: '#ffffff',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 10,
+                      padding: 20,
+                      textAlign: 'center',
+                      cursor: uploading ? 'wait' : 'pointer',
+                      boxSizing: 'border-box'
+                    }}
+                  >
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      disabled={uploading}
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        void handleFile(e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
                     />
-                  </svg>
+                    <span
+                      style={{
+                        width: 54,
+                        height: 54,
+                        borderRadius: 16,
+                        background: '#e2f6ed',
+                        color: '#0b6b4f',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="M21 15l-5-5L5 21" />
+                      </svg>
+                    </span>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: '#0c0f0e' }}>
+                      {uploading ? 'جاري رفع الصورة...' : 'إضافة صورة المنتج'}
+                    </span>
+                    <span style={{ fontSize: 12.5, color: '#56615d' }}>
+                      اضغط هنا لاختيار صورة للمنتج
+                    </span>
+                  </label>
                 )}
                 <span
                   style={{

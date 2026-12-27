@@ -6,13 +6,6 @@ import { API_BASE_URL, api } from '../../../shared/api';
 import { ProductAddModal } from './ProductAddModal';
 import { ProductEditModal } from './ProductEditModal';
 
-const GARMENT_TINTS: ReadonlyArray<readonly [string, string]> = [
-  ['#dff0e8', '#2f8f6b'],
-  ['#fbe9e7', '#b8403a'],
-  ['#e6ebf6', '#253a6e'],
-  ['#f4eee2', '#9b6b1d']
-];
-
 function ProductVariantsDrawer({ productId }: { productId: string }) {
   const { data, isLoading } = useQuery({
     queryKey: ['product', productId],
@@ -276,11 +269,10 @@ export function ProductsPage() {
             </p>
           ) : (
             <div key={`${statusFilter}-${currentPage}-${pageSize}`} className="st-list-transition">
-              {data.items.map((item, idx) => {
+              {data.items.map((item) => {
               const isOpen = expandedProductId === item.productId;
               const inStock = item.totalAvailableStock > 0;
               const stockPct = Math.round((item.totalAvailableStock / maxRowStock) * 100);
-              const [tint, ink] = GARMENT_TINTS[idx % GARMENT_TINTS.length];
               const badgeLabel = !inStock ? 'نفد' : item.isPublished ? 'منشور' : 'مسودة';
               const badgeBg = !inStock ? '#fbe9e7' : item.isPublished ? '#dff5ec' : '#eef2f0';
               const badgeFg = !inStock ? '#a3201a' : item.isPublished ? '#0b6b4f' : '#46504d';
@@ -303,17 +295,18 @@ export function ProductsPage() {
                             width: 56,
                             height: 56,
                             borderRadius: 16,
-                            background: tint,
+                            background: '#f3f6f5',
+                            border: '1px dashed #c8d6d0',
+                            color: '#6b7a74',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center'
                           }}
                         >
-                          <svg aria-hidden="true" width="38" height="38" viewBox="0 0 100 100">
-                            <path
-                              d="M35 14L14 24L6 44L22 51L26 44V88H74V44L78 51L94 44L86 24L65 14C62 20 56 23 50 23C44 23 38 20 35 14Z"
-                              fill={ink}
-                            />
+                          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="3" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <path d="M21 15l-5-5L5 21" />
                           </svg>
                         </span>
                       )}
