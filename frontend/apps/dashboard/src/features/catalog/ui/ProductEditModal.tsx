@@ -298,76 +298,7 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start' }}>
             {/* Main Form Column */}
             <div style={{ flex: '999 1 540px', minWidth: 0, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 26 }}>
-              {/* Image Dropzone */}
-              <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>صورة المنتج</h3>
-                <label
-                  onDragOver={(e) => { e.preventDefault(); if (!dragging) setDragging(true); }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={(e) => { e.preventDefault(); setDragging(false); void handleFile(e.dataTransfer.files?.[0]); }}
-                  style={{
-                    position: 'relative',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 16,
-                    padding: 18,
-                    border: `2px dashed ${dragging ? '#0b6b4f' : '#b9c8c2'}`,
-                    borderRadius: 18,
-                    background: dragging ? '#e8f7f1' : '#f9fbfa',
-                    cursor: 'pointer'
-                  }}
-                >
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={(e) => {
-                      void handleFile(e.target.files?.[0]);
-                      e.target.value = '';
-                    }}
-                    style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
-                  />
-                  <span style={{ width: 52, height: 52, flex: 'none', borderRadius: 16, background: '#dff5ec', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b6b4f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 16V4" />
-                      <path d="M7 9l5-5 5 5" />
-                      <path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" />
-                    </svg>
-                  </span>
-                  <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span style={{ fontSize: 14, fontWeight: 600 }}>
-                      {uploading
-                        ? 'جاري رفع الصورة...'
-                        : previewSrc
-                          ? 'اسحب صورة تانية أو اضغط للتغيير'
-                          : 'اسحب الصورة هنا أو اضغط للاختيار'}
-                    </span>
-                    <span style={{ fontSize: 13, color: '#56615d' }}>PNG أو JPG أو WEBP · يفضل صورة مربعة</span>
-                  </span>
-                </label>
-
-                {error && <p role="alert" style={{ margin: 0, fontSize: 13, color: '#b3261e' }}>{error}</p>}
-
-                {previewSrc && (
-                  <button
-                    type="button"
-                    onClick={() => { setImageUrl(null); setLocalPreview(null); }}
-                    style={{
-                      alignSelf: 'flex-start',
-                      minHeight: 44,
-                      padding: '0 16px',
-                      borderRadius: 22,
-                      border: '1px solid #e3b7b3',
-                      background: '#fff',
-                      color: '#b3261e',
-                      font: 'inherit',
-                      fontSize: 13,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    حذف الصورة
-                  </button>
-                )}
-              </section>
+              {error && <p role="alert" style={{ margin: 0, fontSize: 13, color: '#b3261e' }}>{error}</p>}
 
               {/* Basic Info */}
               <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -570,12 +501,15 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
                     <img src={previewSrc} alt="صورة المنتج" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
                     <label
+                      onDragOver={(e) => { e.preventDefault(); if (!dragging) setDragging(true); }}
+                      onDragLeave={() => setDragging(false)}
+                      onDrop={(e) => { e.preventDefault(); setDragging(false); void handleFile(e.dataTransfer.files?.[0]); }}
                       style={{
                         width: 'calc(100% - 28px)',
                         height: 'calc(100% - 28px)',
                         borderRadius: 16,
-                        border: '1.5px dashed #b7e4d1',
-                        background: '#ffffff',
+                        border: `1.5px dashed ${dragging ? '#0b6b4f' : '#b7e4d1'}`,
+                        background: dragging ? '#e8f7f1' : '#ffffff',
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
@@ -650,6 +584,55 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
                   <strong style={{ fontSize: 22, color: '#0b6b4f' }}>{activeVariant?.priceEgp || '0'} ج.م</strong>
                 </div>
               </div>
+
+              {previewSrc && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                  <label
+                    style={{
+                      minHeight: 36,
+                      padding: '0 16px',
+                      borderRadius: 99,
+                      background: '#e2f6ed',
+                      color: '#0b6b4f',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      cursor: uploading ? 'wait' : 'pointer'
+                    }}
+                  >
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      disabled={uploading}
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        void handleFile(e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
+                    />
+                    {uploading ? 'جاري الرفع...' : 'تغيير الصورة'}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => { setImageUrl(null); setLocalPreview(null); }}
+                    style={{
+                      minHeight: 36,
+                      padding: '0 14px',
+                      borderRadius: 99,
+                      border: '1px solid #e3e9e6',
+                      background: '#ffffff',
+                      color: '#b42318',
+                      font: 'inherit',
+                      fontSize: 13,
+                      fontWeight: 500,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    حذف
+                  </button>
+                </div>
+              )}
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
