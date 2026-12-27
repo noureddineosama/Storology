@@ -155,6 +155,7 @@ export function ProductsPage() {
         {stats.map((st) => (
           <div
             key={st.label}
+            className="st-kpi-block"
             style={{
               padding: '20px 22px',
               borderRadius: 22,

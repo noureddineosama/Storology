@@ -402,6 +402,38 @@ b {
   pointer-events: none;
 }
 
+/* Light, refined hover elevation on every card/block across all dashboard pages */
+.st-merchant-main .st-cockpit-card,
+.st-merchant-main .st-dash-wallet-card,
+.st-merchant-main .st-card,
+.st-merchant-main section,
+.st-merchant-main article,
+.st-kpi-block {
+  transition: border-color 300ms ease, box-shadow 300ms ease, transform 300ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.st-merchant-main .st-cockpit-card:hover,
+.st-merchant-main .st-dash-wallet-card:hover,
+.st-merchant-main .st-card:hover,
+.st-merchant-main section:hover,
+.st-merchant-main article:hover,
+.st-kpi-block:hover {
+  border-color: #C4DDD2;
+  box-shadow: 0 14px 30px -18px rgba(11, 107, 79, 0.24);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-merchant-main .st-cockpit-card:hover,
+  .st-merchant-main .st-dash-wallet-card:hover,
+  .st-merchant-main .st-card:hover,
+  .st-merchant-main section:hover,
+  .st-merchant-main article:hover,
+  .st-kpi-block:hover {
+    transform: none;
+  }
+}
+
 /* Dashboard Cockpit (rem-based, proportional at 1280px+) */
 .st-cockpit {
   display: flex;

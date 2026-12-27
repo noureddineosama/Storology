@@ -103,6 +103,7 @@ export function ShippingSimulatorPage() {
             <button
               key={t.id}
               type="button"
+              className="st-kpi-block"
               aria-pressed={active}
               onClick={() => {
                 setFilter(t.id);
