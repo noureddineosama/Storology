@@ -182,7 +182,7 @@ export function DashboardPage() {
               <span className="st-dash-kpi-label-dark">إجمالي المبيعات</span>
               <strong className="st-dash-big-sales">
                 {formatEgpValue(data.totalPaidSalesPiasters)}{' '}
-                <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.875rem', fontWeight: 400, color: '#9FB0AA' }}>ج.م</span>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.875rem', fontWeight: 400, color: '#55645E' }}>ج.م</span>
               </strong>
             </div>
             <div style={{ paddingBottom: '0.25rem' }}>
@@ -208,19 +208,19 @@ export function DashboardPage() {
               >
                 <defs>
                   <linearGradient id="stSalesArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#6FE3B6" stopOpacity="0.16" />
-                    <stop offset="85%" stopColor="#6FE3B6" stopOpacity="0.03" />
-                    <stop offset="100%" stopColor="#6FE3B6" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#0B6B4F" stopOpacity="0.12" />
+                    <stop offset="85%" stopColor="#0B6B4F" stopOpacity="0.02" />
+                    <stop offset="100%" stopColor="#0B6B4F" stopOpacity="0" />
                   </linearGradient>
                 </defs>
-                <line x1="16" y1="18" x2="684" y2="18" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                <line x1="16" y1="55" x2="684" y2="55" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                <line x1="16" y1="92" x2="684" y2="92" stroke="#1C2421" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <line x1="16" y1="18" x2="684" y2="18" stroke="#E2E8E5" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <line x1="16" y1="55" x2="684" y2="55" stroke="#E2E8E5" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <line x1="16" y1="92" x2="684" y2="92" stroke="#E2E8E5" strokeWidth="1" vectorEffect="non-scaling-stroke" />
                 <path d={areaStr} fill="url(#stSalesArea)" />
                 <path
                   d={curveStr}
                   fill="none"
-                  stroke="#6FE3B6"
+                  stroke="#0B6B4F"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -240,7 +240,7 @@ export function DashboardPage() {
                       top: `${(activePoint.y / 104) * 100}%`,
                       bottom: '0.25rem',
                       width: 1,
-                      borderLeft: '1px dashed rgba(87, 227, 181, 0.45)',
+                      borderLeft: '1px dashed rgba(11, 107, 79, 0.35)',
                       pointerEvents: 'none',
                       transform: 'translateX(-0.5px)'
                     }}
@@ -274,9 +274,9 @@ export function DashboardPage() {
                           width: filled ? '0.6875rem' : '0.4375rem',
                           height: filled ? '0.6875rem' : '0.4375rem',
                           borderRadius: '50%',
-                          background: filled ? '#6FE3B6' : '#0C100F',
-                          border: `2px solid ${isActive ? '#0C100F' : '#6FE3B6'}`,
-                          boxShadow: filled ? '0 0 0 0.25rem rgba(111, 227, 182, 0.22)' : 'none',
+                          background: filled ? '#0B6B4F' : '#F5F7F6',
+                          border: `2px solid #0B6B4F`,
+                          boxShadow: filled ? '0 0 0 0.25rem rgba(11, 107, 79, 0.16)' : 'none',
                           transform: 'translate(-50%, -50%)',
                           transition: 'all 140ms ease',
                           pointerEvents: 'none'
@@ -335,7 +335,7 @@ export function DashboardPage() {
                     onClick={() => setHoveredDay((cur) => (cur === idx ? null : idx))}
                     style={{
                       fontWeight: isToday ? 600 : 400,
-                      color: isToday || hoveredDay === idx ? '#6FE3B6' : '#9AA8A2'
+                      color: isToday || hoveredDay === idx ? '#0B6B4F' : '#55645E'
                     }}
                   >
                     {day.label}
