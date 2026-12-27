@@ -323,6 +323,10 @@ a:hover { color: var(--st-link-hover); }
   min-height: 100vh;
 }
 .st-sidebar {
+  position: sticky;
+  top: 12px;
+  height: calc(100vh - 24px);
+  align-self: flex-start;
   width: 264px;
   flex: 0 0 264px;
   background: var(--st-dark);
@@ -333,7 +337,8 @@ a:hover { color: var(--st-link-hover); }
   display: flex;
   flex-direction: column;
   gap: 6px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   transition:
     width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     flex-basis 0.3s cubic-bezier(0.22, 1, 0.36, 1),
