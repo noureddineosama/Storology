@@ -736,21 +736,23 @@ export function SettingsPage() {
                   {me.emailVerified ? 'بريد موثّق ✓' : 'غير موثّق'}
                 </span>
               </div>
-              <div style={kvRowStyle}>
-                <span style={{ fontSize: 13, color: '#56605D' }}>الاسم بالكامل</span>
-                <span style={{ fontWeight: 500 }}>{me.fullName}</span>
-              </div>
-              <div style={kvRowStyle}>
-                <span style={{ fontSize: 13, color: '#56605D' }}>البريد الإلكتروني</span>
-                <span dir="ltr">{me.email}</span>
-              </div>
-              <div style={kvRowStyle}>
-                <span style={{ fontSize: 13, color: '#56605D' }}>معرّف التاجر (ID)</span>
-                <span dir="ltr" style={{ fontSize: 13, color: '#56605D', wordBreak: 'break-all' }}>{me.merchantId}</span>
-              </div>
-              <div style={kvRowStyle}>
-                <span style={{ fontSize: 13, color: '#56605D' }}>الصلاحية</span>
-                <span style={{ background: '#EEF2F1', borderRadius: 99, padding: '4px 14px', fontSize: 13 }}>Merchant / Store Owner</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="st-settings-kv-row">
+                  <span style={{ fontSize: 13.5, color: '#0B6B4F' }}>الاسم بالكامل</span>
+                  <span style={{ fontWeight: 500 }}>{me.fullName}</span>
+                </div>
+                <div className="st-settings-kv-row">
+                  <span style={{ fontSize: 13.5, color: '#0B6B4F' }}>البريد الإلكتروني</span>
+                  <span dir="ltr" style={{ fontWeight: 500 }}>{me.email}</span>
+                </div>
+                <div className="st-settings-kv-row">
+                  <span style={{ fontSize: 13.5, color: '#0B6B4F' }}>معرّف التاجر (ID)</span>
+                  <span dir="ltr" style={{ fontSize: 13, color: '#56605D', wordBreak: 'break-all' }}>{me.merchantId}</span>
+                </div>
+                <div className="st-settings-kv-row">
+                  <span style={{ fontSize: 13.5, color: '#0B6B4F' }}>الصلاحية</span>
+                  <span style={{ background: '#FFFFFF', border: '1px solid #D5DEDB', borderRadius: 99, padding: '4px 14px', fontSize: 13 }}>Merchant / Store Owner</span>
+                </div>
               </div>
             </section>
 
@@ -760,8 +762,16 @@ export function SettingsPage() {
                 <p style={{ fontSize: 13, color: '#56605D', lineHeight: 1.8, margin: '10px 0 14px' }}>
                   الحساب محمي بقفل تلقائي بعد 5 محاولات دخول خاطئة لمدة 15 دقيقة.
                 </p>
-                <div style={kvRowStyle}>
-                  <span style={{ fontSize: 13, color: '#56605D' }}>كلمة المرور</span>
+                <div
+                  className="st-settings-kv-row"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    setPwdError(null);
+                    setPwdSuccess(null);
+                    setActiveModal('password');
+                  }}
+                >
+                  <span style={{ fontSize: 13.5, color: '#0B6B4F' }}>كلمة المرور</span>
                   <span dir="ltr">••••••••</span>
                 </div>
                 <div style={{ marginTop: 12 }}>

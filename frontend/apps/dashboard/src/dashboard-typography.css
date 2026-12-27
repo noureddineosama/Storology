@@ -769,6 +769,26 @@ b {
   box-shadow: 0 8px 18px -10px rgba(11, 107, 79, 0.32);
 }
 
+.st-settings-kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: #F5FBF8;
+  border: 1.5px solid #B7E4D1;
+  border-radius: 14px;
+  font-size: 14px;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.st-settings-kv-row:hover {
+  background: #E8F8F0;
+  border-color: #0B6B4F;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -10px rgba(11, 107, 79, 0.3);
+}
+
 /* Desktop 1280px+ single-screen fit when height allows (>= 820px) */
 @media (min-width: 1280px) and (min-height: 820px) {
   .st-merchant-shell:has(.st-cockpit) {
