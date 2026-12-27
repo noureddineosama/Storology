@@ -108,6 +108,11 @@ public static class DependencyInjection
         // Gateways, Shipping, Cache, Storage, Seed, Background Jobs
         services.AddSingleton<FakePaymentGateway>();
         services.AddSingleton<IPaymentGateway>(sp => sp.GetRequiredService<FakePaymentGateway>());
+        services.AddHttpClient<PaymobPaymentGateway>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+        }).AddStandardResilienceHandler();
+        services.AddTransient<IPaymentGateway>(sp => sp.GetRequiredService<PaymobPaymentGateway>());
         services.AddScoped<IPaymentGatewayResolver, PaymentGatewayResolver>();
         services.AddScoped<IShippingProvider, MockShippingProvider>();
         services.AddSingleton<ICatalogCacheInvalidator, HybridCatalogCacheInvalidator>();

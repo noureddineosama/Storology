@@ -1,6 +1,24 @@
 # Storology — Demo Script (`DEMO.md`)
 
-> **Status Note:** This script currently runs against `FakePaymentGateway` (Development-only HMAC-SHA512 signed server callback pipeline). Real Paymob Test Mode instructions (Intention API + local HTTPS tunnel) will be added and verified in **Block 7**.
+> **Status Note:** End-to-end automated tests use `FakePaymentGateway` (Development-only HMAC-SHA512 signed server callback pipeline). Real **Paymob Test Mode** (`PaymobPaymentGateway` — Intention API, Unified Checkout, 20-field SHA-512 HMAC, Transaction Inquiry) is implemented behind `IPaymentGateway` and ready for live Test Mode verification below. Until a real Paymob Test Mode payment is executed with your test keys, payment is reported as **"tested with fake gateway & unit HMAC tests only"**.
+
+## Real Paymob Test Mode Setup (Local HTTPS Tunnel)
+
+1. Expose the local API (`http://localhost:5000`) over HTTPS using **Cloudflare Tunnel** or **ngrok**:
+   ```powershell
+   cloudflared tunnel --url http://localhost:5000
+   # or: ngrok http 5000
+   ```
+2. Set `Urls__PublicApiBaseUrl` in `.env` to your public tunnel URL (e.g. `https://<tunnel-host>`).
+3. In the **Paymob Egypt Dashboard (Test Mode)**:
+   - Copy `Public Key`, `Secret Key`, `HMAC Secret`, and `Card Integration ID`.
+   - Set **Transaction Processed Callback** to `https://<tunnel-host>/api/webhooks/paymob`.
+4. In Storology Merchant Dashboard → **وسائل الدفع** (`/payments`):
+   - Uncheck `Dev FakePaymentGateway`.
+   - Enter your Paymob Test Mode keys (encrypted at rest via ASP.NET Core Data Protection) and click **حفظ إعدادات الدفع**.
+5. Run the **760 EGP** demo below using a Paymob Test Mode card and verify:
+   - Server callback hits `/api/webhooks/paymob` with valid SHA-512 HMAC.
+   - Order confirms, stock drops **25 → 23**, shipment `MSH-yyyyMMdd-####` is created, and wallet records **−7.60 ج.م** commission (**92.40 ج.م** remaining).
 
 ## Demo Scenario (Matching `reference/design` & Prompt Section 14)
 
