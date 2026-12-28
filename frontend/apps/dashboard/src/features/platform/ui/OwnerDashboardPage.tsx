@@ -40,7 +40,7 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
   }
 
   const avgOrderPiasters = overview.totalOrders > 0 ? Math.round(overview.totalGmvPiasters / overview.totalOrders) : 0;
-  const adminCount = users?.filter((u) => u.roles.includes('Admin') || u.roles.includes('Owner')).length ?? 0;
+  const adminCount = users?.filter((u) => u.roles.includes('Admin')).length ?? 0;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%', minWidth: 0 }}>
@@ -52,10 +52,10 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                 ? 'إيرادات المنصة والعمولات'
                 : section === 'admins'
                   ? 'إدارة المشرفين والصلاحيات'
-                  : 'لوحة مالك المنصة (Owner)'}
+                  : 'لوحة إدارة المنصة'}
             </h1>
-            <span style={{ padding: '4px 12px', borderRadius: 99, background: '#FAF2E8', border: '1px solid #E4C9AA', color: '#8C5628', fontSize: 12.5, fontWeight: 600 }}>
-              صلاحية المالك
+            <span style={{ padding: '4px 12px', borderRadius: 99, background: '#E2F6ED', border: '1px solid #B7E4D1', color: '#0B6B4F', fontSize: 12.5, fontWeight: 600 }}>
+              إدارة المنصة
             </span>
           </div>
           <p style={{ margin: 0, fontSize: 14, color: '#55645E' }}>
@@ -70,7 +70,7 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
         <div style={{ display: 'flex', gap: 10 }}>
           {section !== 'revenue' && (
             <Link
-              to="/owner/revenue"
+              to="/admin/revenue"
               style={{
                 minHeight: 42,
                 padding: '0 18px',
@@ -89,7 +89,7 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
           )}
           {section !== 'admins' && (
             <Link
-              to="/owner/admins"
+              to="/admin/admins"
               style={{
                 minHeight: 42,
                 padding: '0 18px',
@@ -192,7 +192,6 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                 </thead>
                 <tbody>
                   {users.map((u) => {
-                    const isOwnerAccount = u.roles.includes('Owner');
                     const isAdminAccount = u.roles.includes('Admin');
                     return (
                       <tr key={u.userId} style={{ borderBottom: '1px solid #EDF1EF' }}>
@@ -213,8 +212,8 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                                   borderRadius: 99,
                                   fontSize: 12,
                                   fontWeight: 600,
-                                  background: r === 'Owner' ? '#FAF2E8' : r === 'Admin' ? '#E2F6ED' : '#F1F4F3',
-                                  color: r === 'Owner' ? '#8C5628' : r === 'Admin' ? '#0B6B4F' : '#46504D'
+                                  background: r === 'Admin' ? '#E2F6ED' : '#F1F4F3',
+                                  color: r === 'Admin' ? '#0B6B4F' : '#46504D'
                                 }}
                               >
                                 {r}
@@ -223,29 +222,25 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                           </div>
                         </td>
                         <td style={{ padding: '14px' }}>
-                          {isOwnerAccount ? (
-                            <span style={{ fontSize: 12.5, color: '#8C5628', fontWeight: 600 }}>حساب المالك الأساسي</span>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={toggleAdminMutation.isPending}
-                              onClick={() => toggleAdminMutation.mutate({ userId: u.userId, isAdmin: !isAdminAccount })}
-                              style={{
-                                minHeight: 36,
-                                padding: '0 14px',
-                                borderRadius: 99,
-                                border: isAdminAccount ? '1px solid #F3D4D1' : 0,
-                                background: isAdminAccount ? '#FDF2F2' : '#E2F6ED',
-                                color: isAdminAccount ? '#B42318' : '#0B6B4F',
-                                fontFamily: 'inherit',
-                                fontSize: 12.5,
-                                fontWeight: 600,
-                                cursor: 'pointer'
-                              }}
-                            >
-                              {isAdminAccount ? 'إزالة صلاحية المشرف' : 'ترقية لمشرف (Admin)'}
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            disabled={toggleAdminMutation.isPending}
+                            onClick={() => toggleAdminMutation.mutate({ userId: u.userId, isAdmin: !isAdminAccount })}
+                            style={{
+                              minHeight: 36,
+                              padding: '0 14px',
+                              borderRadius: 99,
+                              border: isAdminAccount ? '1px solid #F3D4D1' : 0,
+                              background: isAdminAccount ? '#FDF2F2' : '#E2F6ED',
+                              color: isAdminAccount ? '#B42318' : '#0B6B4F',
+                              fontFamily: 'inherit',
+                              fontSize: 12.5,
+                              fontWeight: 600,
+                              cursor: 'pointer'
+                            }}
+                          >
+                            {isAdminAccount ? 'إزالة صلاحية المشرف' : 'ترقية لمشرف (Admin)'}
+                          </button>
                         </td>
                       </tr>
                     );

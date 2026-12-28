@@ -40,8 +40,7 @@ public sealed class DemoDataSeeder(
             }
         }
 
-        // Seed Platform Owner & Admin accounts
-        await SeedPlatformUserAsync("owner@storology.test", "Storology123!", "مالك منصة ستورولوجي", [AppRoles.Owner, AppRoles.Admin], now, ct);
+        // Seed Platform Admin account
         await SeedPlatformUserAsync("admin@storology.test", "Storology123!", "مدير ستورولوجي", [AppRoles.Admin], now, ct);
 
         // Demo Merchant 1: بيت القطن (/s/bayt-elqotn)

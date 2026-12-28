@@ -156,7 +156,7 @@ public sealed class PlatformController(
     }
 
     [HttpGet("users")]
-    [Authorize(Policy = SecurityPolicies.RequireOwner)]
+    [Authorize(Policy = SecurityPolicies.RequireAdmin)]
     public async Task<IActionResult> GetUsers(CancellationToken ct)
     {
         var users = await db.Users
@@ -201,7 +201,7 @@ public sealed class PlatformController(
     }
 
     [HttpPost("users/{userId:guid}/admin-role")]
-    [Authorize(Policy = SecurityPolicies.RequireOwner)]
+    [Authorize(Policy = SecurityPolicies.RequireAdmin)]
     public async Task<IActionResult> SetAdminRole(Guid userId, [FromBody] SetAdminRoleRequest req, CancellationToken ct)
     {
         var currentUserId = User.GetRequiredMerchantId();
@@ -213,12 +213,7 @@ public sealed class PlatformController(
 
         if (user.Id == currentUserId && !req.IsAdmin)
         {
-            return BadRequest(new { detail = "لا يمكن سحب صلاحية المشرف من حساب مالك المنصة الحالي." });
-        }
-
-        if (await userManager.IsInRoleAsync(user, AppRoles.Owner) && !req.IsAdmin)
-        {
-            return BadRequest(new { detail = "لا يمكن سحب صلاحية المشرف من حساب المالك." });
+            return BadRequest(new { detail = "لا يمكن سحب صلاحية المشرف من حسابك الحالي." });
         }
 
         var isCurrentlyAdmin = await userManager.IsInRoleAsync(user, AppRoles.Admin);

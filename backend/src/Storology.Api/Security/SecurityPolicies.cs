@@ -21,7 +21,6 @@ public static class SecurityPolicies
     public const string RequireMerchant = "RequireMerchant";
     public const string RequireStoreOwner = "RequireStoreOwner";
     public const string RequireAdmin = "RequireAdmin";
-    public const string RequireOwner = "RequireOwner";
 
     public static IServiceCollection AddStorologyAuthorization(this IServiceCollection services)
     {
@@ -30,19 +29,16 @@ public static class SecurityPolicies
         services.AddAuthorizationBuilder()
             .AddPolicy(RequireMerchant, policy => policy
                 .RequireAuthenticatedUser()
-                .RequireRole(AppRoles.Merchant, AppRoles.Admin, AppRoles.Owner)
+                .RequireRole(AppRoles.Merchant, AppRoles.Admin)
                 .RequireClaim(IdentityAuthService.EmailVerifiedClaimType, "true"))
             .AddPolicy(RequireStoreOwner, policy => policy
                 .RequireAuthenticatedUser()
-                .RequireRole(AppRoles.Merchant, AppRoles.Admin, AppRoles.Owner)
+                .RequireRole(AppRoles.Merchant, AppRoles.Admin)
                 .RequireClaim(IdentityAuthService.EmailVerifiedClaimType, "true")
                 .AddRequirements(new StoreOwnerRequirement()))
             .AddPolicy(RequireAdmin, policy => policy
                 .RequireAuthenticatedUser()
-                .RequireRole(AppRoles.Admin, AppRoles.Owner))
-            .AddPolicy(RequireOwner, policy => policy
-                .RequireAuthenticatedUser()
-                .RequireRole(AppRoles.Owner));
+                .RequireRole(AppRoles.Admin));
 
         return services;
     }

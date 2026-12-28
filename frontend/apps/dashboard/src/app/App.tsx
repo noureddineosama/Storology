@@ -29,18 +29,15 @@ export function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
-          {/* Platform Owner Portal */}
-          <Route path="/owner" element={<PlatformLayout requiredRole="Owner" />}>
-            <Route index element={<OwnerDashboardPage section="overview" />} />
-            <Route path="revenue" element={<OwnerDashboardPage section="revenue" />} />
-            <Route path="admins" element={<OwnerDashboardPage section="admins" />} />
-          </Route>
-          {/* Platform Admin Portal */}
-          <Route path="/admin" element={<PlatformLayout requiredRole="Admin" />}>
+          {/* Unified Platform Admin Portal */}
+          <Route path="/admin" element={<PlatformLayout />}>
             <Route index element={<AdminDashboardPage section="overview" />} />
             <Route path="stores" element={<AdminDashboardPage section="stores" />} />
             <Route path="orders" element={<AdminDashboardPage section="orders" />} />
+            <Route path="revenue" element={<OwnerDashboardPage section="revenue" />} />
+            <Route path="admins" element={<OwnerDashboardPage section="admins" />} />
           </Route>
+          <Route path="/owner/*" element={<Navigate to="/admin" replace />} />
           {/* Canonical Merchant-Scoped Dashboard Routes */}
           <Route path="/m/:storeSlug" element={<MerchantLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />

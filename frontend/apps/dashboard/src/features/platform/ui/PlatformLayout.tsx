@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, merchantPath, setTabSessionToken, STOREFRONT_BASE_URL } from '../../../shared/api';
 import { ProfileAvatarButton } from '../../../shared/ProfileAvatarButton';
 
-export function PlatformLayout({ requiredRole }: { requiredRole: 'Admin' | 'Owner' }) {
+export function PlatformLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -52,11 +52,9 @@ export function PlatformLayout({ requiredRole }: { requiredRole: 'Admin' | 'Owne
   }
 
   const roles = me.roles ?? [];
-  const isOwner = roles.includes('Owner');
-  const isAdmin = roles.includes('Admin') || isOwner;
-  const authorized = requiredRole === 'Owner' ? isOwner : isAdmin;
+  const isAdmin = roles.includes('Admin');
 
-  if (!authorized) {
+  if (!isAdmin) {
     return (
       <div
         dir="rtl"
@@ -104,32 +102,13 @@ export function PlatformLayout({ requiredRole }: { requiredRole: 'Admin' | 'Owne
             !
           </span>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0C100F' }}>
-            {requiredRole === 'Owner' ? 'صلاحيات مالك المنصة مطلوبة' : 'هذه الصفحة لإدارة المنصة فقط'}
+            هذه الصفحة لإدارة المنصة فقط
           </h1>
           <p style={{ margin: 0, fontSize: 14.5, color: '#55645E', lineHeight: 1.7 }}>
-            حسابك الحالي (<span dir="ltr">{me.email}</span>) لا يملك صلاحية الدخول إلى هذا القسم.
+            حسابك الحالي (<span dir="ltr">{me.email}</span>) لا يملك صلاحية الدخول إلى لوحة الإدارة.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginTop: 8 }}>
-            {isAdmin && requiredRole === 'Owner' ? (
-              <button
-                type="button"
-                onClick={() => navigate('/admin', { replace: true })}
-                style={{
-                  minHeight: 44,
-                  padding: '0 22px',
-                  borderRadius: 99,
-                  border: 0,
-                  background: '#0B6B4F',
-                  color: '#FFFFFF',
-                  fontFamily: 'inherit',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  cursor: 'pointer'
-                }}
-              >
-                الانتقال إلى لوحة المشرف ←
-              </button>
-            ) : me.store ? (
+            {me.store && (
               <button
                 type="button"
                 onClick={() => navigate(merchantPath(me.store!.slug, 'dashboard'), { replace: true })}
@@ -148,7 +127,7 @@ export function PlatformLayout({ requiredRole }: { requiredRole: 'Admin' | 'Owne
               >
                 العودة إلى لوحة متجرك ←
               </button>
-            ) : null}
+            )}
             <button
               type="button"
               onClick={() => {
@@ -229,36 +208,11 @@ export function PlatformLayout({ requiredRole }: { requiredRole: 'Admin' | 'Owne
         </div>
 
         <div className="st-sidebar-nav">
-          {isOwner && (
-            <>
-              <NavLink to="/owner" end title="لوحة المالك" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" style={{ flex: 'none' }}>
-                  <path d="M3 18h18L19 7l-5 4-2-6-2 6-5-4z" />
-                </svg>
-                <span className="st-sidebar-label">لوحة المالك</span>
-              </NavLink>
-
-              <NavLink to="/owner/revenue" title="الإيرادات والعمولات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" style={{ flex: 'none' }}>
-                  <path d="M3 7h16v12H3zM3 7l13-3v3M15 13h4" />
-                </svg>
-                <span className="st-sidebar-label">الإيرادات والعمولات</span>
-              </NavLink>
-
-              <NavLink to="/owner/admins" title="المشرفون والصلاحيات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-                <span className="st-sidebar-label">المشرفون والصلاحيات</span>
-              </NavLink>
-            </>
-          )}
-
-          <NavLink to="/admin" end title="لوحة المشرف" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
+          <NavLink to="/admin" end title="نظرة عامة" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ flex: 'none' }}>
               <path d="M3 3v18h18M7 15v3M12 11v7M17 7v11" />
             </svg>
-            <span className="st-sidebar-label">نظرة عامة (Admin)</span>
+            <span className="st-sidebar-label">نظرة عامة</span>
           </NavLink>
 
           <NavLink to="/admin/stores" title="المتاجر والتجار" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
@@ -274,6 +228,20 @@ export function PlatformLayout({ requiredRole }: { requiredRole: 'Admin' | 'Owne
             </svg>
             <span className="st-sidebar-label">طلبات المنصة</span>
           </NavLink>
+
+          <NavLink to="/admin/revenue" title="الإيرادات والعمولات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ flex: 'none' }}>
+              <path d="M3 7h16v12H3zM3 7l13-3v3M15 13h4" />
+            </svg>
+            <span className="st-sidebar-label">الإيرادات والعمولات</span>
+          </NavLink>
+
+          <NavLink to="/admin/admins" title="المشرفون والصلاحيات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span className="st-sidebar-label">المشرفون والصلاحيات</span>
+          </NavLink>
         </div>
 
         <div className="st-sidebar-footer">
@@ -286,11 +254,11 @@ export function PlatformLayout({ requiredRole }: { requiredRole: 'Admin' | 'Owne
                   borderRadius: 99,
                   fontSize: 12,
                   fontWeight: 600,
-                  background: isOwner ? '#FAF2E8' : '#E2F6ED',
-                  color: isOwner ? '#8C5628' : '#0B6B4F'
+                  background: '#E2F6ED',
+                  color: '#0B6B4F'
                 }}
               >
-                {isOwner ? 'مالك المنصة · Owner' : 'مشرف المنصة · Admin'}
+                إدارة المنصة · Admin
               </span>
             )}
             {(!collapsed || mobileOpen) && <strong style={{ color: '#0C100F', fontSize: 14 }}>{me.fullName}</strong>}

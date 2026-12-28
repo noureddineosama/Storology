@@ -34,10 +34,6 @@ export function LoginPage() {
         try {
           const me = await api.me();
           const roles = me.roles ?? [];
-          if (roles.includes('Owner')) {
-            navigate('/owner', { replace: true });
-            return;
-          }
           if (roles.includes('Admin')) {
             navigate('/admin', { replace: true });
             return;
@@ -448,41 +444,23 @@ export function LoginPage() {
                     </button>
                   </div>
 
-                  <span style={{ fontSize: 12.5, color: '#55645E', fontWeight: 500, marginTop: 4 }}>حسابات إدارة المنصة:</span>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                    <button
-                      type="button"
-                      className="st-settings-field-tile"
-                      onClick={() => selectDemoAccount('owner@storology.test')}
-                      style={{
-                        textAlign: 'right',
-                        padding: '10px 14px',
-                        borderColor: email === 'owner@storology.test' ? '#8C5628' : undefined,
-                        background: email === 'owner@storology.test' ? '#FAF2E8' : undefined
-                      }}
-                    >
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0C100F' }}>مالك المنصة (Owner)</div>
-                      <div dir="ltr" style={{ fontSize: 11.5, color: '#55645E', textAlign: 'right', marginTop: 2 }}>
-                        owner@storology.test
-                      </div>
-                    </button>
-                    <button
-                      type="button"
-                      className="st-settings-field-tile"
-                      onClick={() => selectDemoAccount('admin@storology.test')}
-                      style={{
-                        textAlign: 'right',
-                        padding: '10px 14px',
-                        borderColor: email === 'admin@storology.test' ? '#0B6B4F' : undefined,
-                        background: email === 'admin@storology.test' ? '#EDF8F3' : undefined
-                      }}
-                    >
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0C100F' }}>مشرف المنصة (Admin)</div>
-                      <div dir="ltr" style={{ fontSize: 11.5, color: '#55645E', textAlign: 'right', marginTop: 2 }}>
-                        admin@storology.test
-                      </div>
-                    </button>
-                  </div>
+                  <span style={{ fontSize: 12.5, color: '#55645E', fontWeight: 500, marginTop: 4 }}>إدارة المنصة:</span>
+                  <button
+                    type="button"
+                    className="st-settings-field-tile"
+                    onClick={() => selectDemoAccount('admin@storology.test')}
+                    style={{
+                      textAlign: 'right',
+                      padding: '10px 14px',
+                      borderColor: email === 'admin@storology.test' ? '#0B6B4F' : undefined,
+                      background: email === 'admin@storology.test' ? '#EDF8F3' : undefined
+                    }}
+                  >
+                    <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0C100F' }}>إدارة المنصة (Admin)</div>
+                    <div dir="ltr" style={{ fontSize: 11.5, color: '#55645E', textAlign: 'right', marginTop: 2 }}>
+                      admin@storology.test
+                    </div>
+                  </button>
                 </div>
               )}
             </form>
