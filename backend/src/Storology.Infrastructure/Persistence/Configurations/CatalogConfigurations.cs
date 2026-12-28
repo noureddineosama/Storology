@@ -34,6 +34,7 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.ToTable("products");
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Name).IsRequired().HasMaxLength(200);
         builder.Property(x => x.Slug).IsRequired().HasMaxLength(100);
         builder.Property(x => x.GalleryUrls)
@@ -61,6 +62,7 @@ public sealed class ProductVariantConfiguration : IEntityTypeConfiguration<Produ
             t.HasCheckConstraint("ck_variants_stock_non_negative", "\"StockOnHand\" >= 0 AND \"StockReserved\" >= 0 AND \"StockReserved\" <= \"StockOnHand\"");
         });
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Sku).IsRequired().HasMaxLength(80);
         builder.Property(x => x.Version).IsRowVersion();
         builder.HasIndex(x => new { x.StoreId, x.Sku }).IsUnique();
