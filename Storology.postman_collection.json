@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "a7d4c8e2-9f31-4b2a-8c55-storology2026",
-    "name": "Storology — Full E2E API Collection & Test Suite",
-    "description": "Complete, self-contained Postman Collection v2.1 for Storology (Health, Auth, Multi-Merchant Tab Isolation, Store, Catalog CRUD, Paymob Test-Mode-Only Security, Customer Storefront, Checkout, Payment, Tracking, Merchant Orders/Shipping/Wallet, and Platform Admin + User Block/Unblock). Import and click Run Collection — all variables chain automatically.",
+    "_postman_id": "a7d4c8e2-9f31-4b2a-8c55-storology2026-giant",
+    "name": "Storology — Giant Master API Collection & Full E2E Test Suite",
+    "description": "Comprehensive, self-contained Postman Collection v2.1 covering 100% of Storology endpoints, query filters, pagination, positive & negative validation, security boundaries, multi-merchant per-tab isolation, all 3 storefront themes (Fashion, Pharmacy, Accessories), Paymob Test-Mode-Only enforcement, 20-field HMAC webhook security, idempotent checkout & stock guards, fake payment outcomes (pending/succeed/fail), real-time shipping lifecycle, 1% commission wallet ledger, and Unified Platform Admin governance (role management & user block/unblock). Import and click Run Collection — all variables chain automatically and clean up after themselves.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -15,12 +15,24 @@
       "value": "bayt-elqotn"
     },
     {
+      "key": "pharmacySlug",
+      "value": "alshifa-pharmacy"
+    },
+    {
+      "key": "accessoriesSlug",
+      "value": "demo-store"
+    },
+    {
       "key": "merchantEmail",
       "value": "mina@baytelqotn.test"
     },
     {
       "key": "merchant2Email",
       "value": "pharmacy@storology.test"
+    },
+    {
+      "key": "merchant3Email",
+      "value": "demo@storology.test"
     },
     {
       "key": "adminEmail",
@@ -31,6 +43,14 @@
       "value": "Storology123!"
     },
     {
+      "key": "tempMerchantEmail",
+      "value": ""
+    },
+    {
+      "key": "tempMerchantToken",
+      "value": ""
+    },
+    {
       "key": "merchantToken",
       "value": ""
     },
@@ -39,7 +59,15 @@
       "value": ""
     },
     {
+      "key": "merchant3Token",
+      "value": ""
+    },
+    {
       "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "merchant1ProductId",
       "value": ""
     },
     {
@@ -47,7 +75,23 @@
       "value": ""
     },
     {
+      "key": "createdVariantId",
+      "value": ""
+    },
+    {
+      "key": "createdVariantSku",
+      "value": ""
+    },
+    {
+      "key": "uploadedImageUrl",
+      "value": ""
+    },
+    {
       "key": "variantId",
+      "value": ""
+    },
+    {
+      "key": "checkoutIdemKey",
       "value": ""
     },
     {
@@ -63,6 +107,14 @@
       "value": ""
     },
     {
+      "key": "order2Id",
+      "value": ""
+    },
+    {
+      "key": "paymentAttempt2Id",
+      "value": ""
+    },
+    {
       "key": "trackingToken",
       "value": ""
     },
@@ -73,17 +125,23 @@
     {
       "key": "demoUserId",
       "value": ""
+    },
+    {
+      "key": "adminUserId",
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "01 · System & Health",
+      "name": "01 · System, Health & Security Boundaries",
+      "description": "Health check, antiforgery CSRF token, and strict 401 guards on protected endpoints.",
       "item": [
         {
-          "name": "Health Check",
+          "name": "Health Check (/health)",
           "request": {
             "method": "GET",
             "header": [],
+            "description": "Verifies Storology API and PostgreSQL connectivity.",
             "url": {
               "raw": "{{baseUrl}}/health",
               "host": [
@@ -109,10 +167,11 @@
           ]
         },
         {
-          "name": "Get CSRF Token",
+          "name": "Get Antiforgery CSRF Token",
           "request": {
             "method": "GET",
             "header": [],
+            "description": "Retrieves an ASP.NET Core antiforgery request token.",
             "url": {
               "raw": "{{baseUrl}}/api/auth/csrf",
               "host": [
@@ -139,14 +198,108 @@
               }
             }
           ]
+        },
+        {
+          "name": "Unauthenticated Guard — GET /api/auth/me (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Ensures /api/auth/me rejects anonymous requests.",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Anonymous /api/auth/me rejected with 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unauthenticated Guard — GET /api/merchant/store (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Ensures merchant store endpoint rejects anonymous requests.",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/store",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "store"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Anonymous /api/merchant/store rejected with 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unauthenticated Guard — GET /api/platform/overview (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Ensures admin platform overview rejects anonymous requests.",
+            "url": {
+              "raw": "{{baseUrl}}/api/platform/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "platform",
+                "overview"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Anonymous /api/platform/overview rejected with 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "02 · Auth & Multi-Merchant Isolation",
+      "name": "02 · Auth Lifecycle (Register, Verify, Password & Logout)",
+      "description": "Tests full merchant registration, duplicate email conflict, weak password validation, OTP resend, invalid OTP rejection, login errors, password change, and logout.",
       "item": [
         {
-          "name": "Login Merchant 1 (بيت القطن)",
+          "name": "Register — Reject Invalid Email & Weak Password (400)",
           "request": {
             "method": "POST",
             "header": [
@@ -155,6 +308,528 @@
                 "value": "application/json"
               }
             ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"A\",\n  \"email\": \"not-an-email\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid registration rejected with 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register — New Temporary Merchant (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"تاجر بوستمان المؤقت\",\n  \"email\": \"{{tempMerchantEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ts = Math.floor(Date.now() / 1000);",
+                  "pm.collectionVariables.set(\"tempMerchantEmail\", `pm.merchant.${ts}@storology.test`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Merchant ID returned\", () => pm.expect(j.merchantId).to.be.a(\"string\").and.not.empty);",
+                  "pm.test(\"Email matches\", () => pm.expect(j.email).to.eql(pm.collectionVariables.get(\"tempMerchantEmail\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register — Reject Duplicate Email (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"تاجر مكرر\",\n  \"email\": \"{{tempMerchantEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Duplicate email rejected with 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Error code is auth.email_exists\", () => pm.expect(pm.response.json().errorCode).to.eql(\"auth.email_exists\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resend Email Verification Code (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/resend-code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "resend-code"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tempMerchantEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resend verification succeeds\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Email — Reject Wrong OTP Code (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify-email"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tempMerchantEmail}}\",\n  \"code\": \"000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Wrong OTP rejected with 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login — Reject Wrong Password (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{merchantEmail}}\",\n  \"password\": \"WrongPassword999!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Wrong password rejected with 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login — Merchant 3 (متجر ديمو) for Password Change & Logout Test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{merchant3Email}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const tok = pm.response.headers.get(\"X-Storology-Tab-Token\");",
+                  "pm.test(\"Tab token issued\", () => pm.expect(tok).to.be.a(\"string\").and.not.empty);",
+                  "if (tok) pm.collectionVariables.set(\"merchant3Token\", tok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change Password — Reject Wrong Current Password (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchant3Token}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "change-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"WrongCurrentPassword!\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Wrong current password rejected with 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change Password — Update to New Password (204)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchant3Token}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "change-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{demoPassword}}\",\n  \"newPassword\": \"StorologyNew123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Password changed with 204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change Password — Restore Original Demo Password (204)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchant3Token}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "change-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"StorologyNew123!\",\n  \"newPassword\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Password restored with 204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout Merchant 3 (204 No Content)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchant3Token}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Logout succeeds with 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Multi-Merchant Tab Isolation & Cross-Tenant Security",
+      "description": "Verifies simultaneous logins for 3 merchants in separate tabs via X-Storology-Tab-Token without session clobbering, tampered token rejection, and strict tenant isolation.",
+      "item": [
+        {
+          "name": "Login Merchant 1 — Fashion (بيت القطن)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
               "host": [
@@ -195,7 +870,7 @@
           ]
         },
         {
-          "name": "Login Merchant 2 (صيدلية الشفاء)",
+          "name": "Login Merchant 2 — Pharmacy (صيدلية الشفاء)",
           "request": {
             "method": "POST",
             "header": [
@@ -204,6 +879,7 @@
                 "value": "application/json"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
               "host": [
@@ -244,7 +920,57 @@
           ]
         },
         {
-          "name": "Get Current Merchant (Tab 1 Isolated as بيت القطن)",
+          "name": "Login Merchant 3 — Accessories (متجر ديمو)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{merchant3Email}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Logged in to demo-store\", () => pm.expect(j.storeSlug).to.eql(\"demo-store\"));",
+                  "const tok = pm.response.headers.get(\"X-Storology-Tab-Token\");",
+                  "pm.test(\"Merchant 3 Tab Token issued\", () => pm.expect(tok).to.be.a(\"string\").and.not.empty);",
+                  "if (tok) pm.collectionVariables.set(\"merchant3Token\", tok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Tab 1 Isolation — Still بيت القطن",
           "request": {
             "method": "GET",
             "header": [
@@ -253,6 +979,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/auth/me",
               "host": [
@@ -273,15 +1000,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "const j = pm.response.json();",
-                  "pm.test(\"Tab 1 remains isolated as bayt-elqotn\", () => pm.expect(j.store.slug).to.eql(\"bayt-elqotn\"));"
+                  "pm.test(\"Tab 1 isolated as bayt-elqotn\", () => pm.expect(pm.response.json().store.slug).to.eql(\"bayt-elqotn\"));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get Current Merchant (Tab 2 Isolated as صيدلية الشفاء)",
+          "name": "Verify Tab 2 Isolation — Still صيدلية الشفاء",
           "request": {
             "method": "GET",
             "header": [
@@ -290,6 +1016,7 @@
                 "value": "{{merchant2Token}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/auth/me",
               "host": [
@@ -310,23 +1037,60 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "const j = pm.response.json();",
-                  "pm.test(\"Tab 2 remains isolated as alshifa-pharmacy\", () => pm.expect(j.store.slug).to.eql(\"alshifa-pharmacy\"));"
+                  "pm.test(\"Tab 2 isolated as alshifa-pharmacy\", () => pm.expect(pm.response.json().store.slug).to.eql(\"alshifa-pharmacy\"));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Reject Tampered Tab Token (401)",
+          "name": "Verify Tab 3 Isolation — Still متجر ديمو",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "X-Storology-Tab-Token",
-                "value": "forged_invalid_token_xyz"
+                "value": "{{merchant3Token}}"
               }
             ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tab 3 isolated as demo-store\", () => pm.expect(pm.response.json().store.slug).to.eql(\"demo-store\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Security — Reject Tampered X-Storology-Tab-Token (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "forged_invalid_token_xyz_123"
+              }
+            ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/auth/me",
               "host": [
@@ -355,10 +1119,11 @@
       ]
     },
     {
-      "name": "03 · Merchant Store & Slug",
+      "name": "04 · Merchant Store Profile, Upsert & Slug Validation",
+      "description": "Reads all 3 store profiles (Fashion, Pharmacy, Accessories), tests slug availability/collision/self-ownership, updates store profile cleanly, and checks validation errors.",
       "item": [
         {
-          "name": "Get Merchant Store Profile",
+          "name": "Get Store Profile — Fashion (بيت القطن)",
           "request": {
             "method": "GET",
             "header": [
@@ -367,6 +1132,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/store",
               "host": [
@@ -388,14 +1154,93 @@
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test(\"Store slug is bayt-elqotn\", () => pm.expect(j.slug).to.eql(\"bayt-elqotn\"));"
+                  "pm.test(\"Slug is bayt-elqotn\", () => pm.expect(j.slug).to.eql(\"bayt-elqotn\"));",
+                  "pm.test(\"Category is ملابس وأزياء\", () => pm.expect(j.category).to.eql(\"ملابس وأزياء\"));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Check Available Store Slug",
+          "name": "Get Store Profile — Pharmacy (صيدلية الشفاء)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchant2Token}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/store",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "store"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Slug is alshifa-pharmacy\", () => pm.expect(j.slug).to.eql(\"alshifa-pharmacy\"));",
+                  "pm.test(\"Category is صيدلية\", () => pm.expect(j.category).to.eql(\"صيدلية\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Store Profile — Accessories (متجر ديمو)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchant3Token}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/store",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "store"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Slug is demo-store\", () => pm.expect(j.slug).to.eql(\"demo-store\"));",
+                  "pm.test(\"Category is إكسسوارات\", () => pm.expect(j.category).to.eql(\"إكسسوارات\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check Slug — Available Brand-New Slug",
           "request": {
             "method": "GET",
             "header": [
@@ -404,6 +1249,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/store/check-slug?slug=postman-brand-new-store",
               "host": [
@@ -438,7 +1284,7 @@
           ]
         },
         {
-          "name": "Check Taken Store Slug",
+          "name": "Check Slug — Taken by Another Store (alshifa-pharmacy)",
           "request": {
             "method": "GET",
             "header": [
@@ -447,6 +1293,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/store/check-slug?slug=alshifa-pharmacy",
               "host": [
@@ -474,19 +1321,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Slug is already taken\", () => pm.expect(pm.response.json().available).to.eql(false));"
+                  "pm.test(\"Slug is taken\", () => pm.expect(pm.response.json().available).to.eql(false));"
                 ]
               }
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "04 · Merchant Catalog CRUD",
-      "item": [
+        },
         {
-          "name": "List Merchant Products (Paginated)",
+          "name": "Check Slug — Own Current Slug Allowed (bayt-elqotn)",
           "request": {
             "method": "GET",
             "header": [
@@ -495,6 +1337,156 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/store/check-slug?slug=bayt-elqotn",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "store",
+                "check-slug"
+              ],
+              "query": [
+                {
+                  "key": "slug",
+                  "value": "bayt-elqotn"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Own slug remains available to owner\", () => pm.expect(pm.response.json().available).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upsert Store — Reject Negative Shipping Fee (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/store",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "store"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"بيت القطن\",\n  \"slug\": \"bayt-elqotn\",\n  \"category\": \"ملابس وأزياء\",\n  \"ownerName\": \"مينا عازر\",\n  \"contactEmail\": \"mina@baytelqotn.test\",\n  \"contactPhone\": \"01000000001\",\n  \"governorate\": \"القاهرة\",\n  \"flatShippingFeePiasters\": -500,\n  \"deliveryEta\": \"2-3 أيام عمل\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Negative shipping fee rejected with 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upsert Store — Update Profile Safely (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/store",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "store"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"بيت القطن\",\n  \"slug\": \"bayt-elqotn\",\n  \"category\": \"ملابس وأزياء\",\n  \"tagline\": \"قطن مصري لكل يوم\",\n  \"description\": \"منتجات قطن مصري 100% بخامات مريحة وتوصيل سريع لكل محافظات مصر.\",\n  \"logoUrl\": null,\n  \"coverUrl\": \"/uploads/seed/store-hero.jpg\",\n  \"ownerName\": \"مينا عازر\",\n  \"contactEmail\": \"mina@baytelqotn.test\",\n  \"contactPhone\": \"01000000001\",\n  \"whatsApp\": \"01000000001\",\n  \"governorate\": \"القاهرة\",\n  \"pickupAddress\": \"المعادي، القاهرة\",\n  \"flatShippingFeePiasters\": 6000,\n  \"deliveryEta\": \"خلال 2 إلى 4 أيام عمل\",\n  \"returnPolicy\": \"استبدال واسترجاع مجاني خلال 14 يومًا.\",\n  \"privacyPolicy\": \"نحافظ على سرية بياناتك ولا نشاركها مع أي طرف ثالث.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Updated store returned\", () => pm.expect(pm.response.json().slug).to.eql(\"bayt-elqotn\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 · Merchant Catalog CRUD, Filters, Multi-Variant & Uploads",
+      "description": "Tests paginated product listing, Arabic search, status/sort filters, validation, create, read, cross-tenant 404 isolation, multi-variant update, duplicate SKU 409, soft delete, and image upload.",
+      "item": [
+        {
+          "name": "List Products — Paginated Overview (page=1, pageSize=5)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/products?page=1&pageSize=5",
               "host": [
@@ -526,14 +1518,160 @@
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test(\"Has seeded products\", () => pm.expect(j.items.length).to.be.above(0));"
+                  "pm.test(\"Has seeded products\", () => pm.expect(j.items.length).to.be.above(0));",
+                  "pm.test(\"Pagination metadata present\", () => pm.expect(j.pagination.pageSize).to.eql(5));",
+                  "pm.collectionVariables.set(\"merchant1ProductId\", j.items[0].productId);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Create Temporary Product",
+          "name": "List Products — Search Filter (Arabic Query)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/products?search=%D9%82%D8%B7%D9%86&page=1&pageSize=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "%D9%82%D8%B7%D9%86"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Matching Arabic product found\", () => pm.expect(pm.response.json().items.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Products — Status & Sort Filter (published, price_asc)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/products?status=published&sort=price_asc&page=1&pageSize=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "published"
+                },
+                {
+                  "key": "sort",
+                  "value": "price_asc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().items;",
+                  "pm.test(\"All returned items are published\", () => pm.expect(items.every(i => i.isPublished)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cross-Tenant Isolation — Merchant 2 Cannot Read Merchant 1 Product (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchant2Token}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/products/{{merchant1ProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "products",
+                "{{merchant1ProductId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Cross-tenant product read blocked with 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Product — Reject Invalid Payload (Zero Price & Empty Variants → 400)",
           "request": {
             "method": "POST",
             "header": [
@@ -546,6 +1684,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/products",
               "host": [
@@ -559,7 +1698,56 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"منتج اختبار بوستمان\",\n  \"slug\": \"pm-test-{{$timestamp}}\",\n  \"category\": \"تيشيرتات\",\n  \"description\": \"منتج تجريبي مؤقت لاختبار دورة CRUD كاملة.\",\n  \"primaryImageUrl\": null,\n  \"galleryUrls\": [],\n  \"isPublished\": false,\n  \"isFeatured\": false,\n  \"variants\": [\n    {\n      \"variantId\": null,\n      \"sku\": \"PM-TEST-{{$timestamp}}\",\n      \"size\": \"M\",\n      \"color\": \"أخضر\",\n      \"pricePiasters\": 29900,\n      \"stockOnHand\": 10,\n      \"weightGrams\": 200\n    }\n  ]\n}",
+              "raw": "{\n  \"name\": \"X\",\n  \"slug\": \"invalid-prod\",\n  \"category\": \"تيشيرتات\",\n  \"variants\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid product rejected with 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Temporary Product (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"منتج اختبار بوستمان الشامل\",\n  \"slug\": \"pm-giant-{{$timestamp}}\",\n  \"category\": \"تيشيرتات\",\n  \"description\": \"منتج تجريبي مؤقت لاختبار دورة CRUD كاملة وتعدد المقاسات.\",\n  \"primaryImageUrl\": null,\n  \"galleryUrls\": [],\n  \"isPublished\": false,\n  \"isFeatured\": false,\n  \"variants\": [\n    {\n      \"variantId\": null,\n      \"sku\": \"PM-G1-{{$timestamp}}\",\n      \"size\": \"M\",\n      \"color\": \"أخضر زمردي\",\n      \"pricePiasters\": 29900,\n      \"stockOnHand\": 10,\n      \"weightGrams\": 200\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -576,15 +1764,17 @@
                 "exec": [
                   "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
                   "const j = pm.response.json();",
-                  "pm.test(\"Product ID returned\", () => pm.expect(j.productId).to.be.a(\"string\").and.not.empty);",
-                  "pm.collectionVariables.set(\"createdProductId\", j.productId);"
+                  "pm.test(\"Product ID & variant ID returned\", () => { pm.expect(j.productId).to.be.a(\"string\"); pm.expect(j.variants.length).to.eql(1); });",
+                  "pm.collectionVariables.set(\"createdProductId\", j.productId);",
+                  "pm.collectionVariables.set(\"createdVariantId\", j.variants[0].variantId);",
+                  "pm.collectionVariables.set(\"createdVariantSku\", j.variants[0].sku);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get Created Product Detail",
+          "name": "Get Created Product Detail (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -593,6 +1783,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/products/{{createdProductId}}",
               "host": [
@@ -621,7 +1812,7 @@
           ]
         },
         {
-          "name": "Update Created Product",
+          "name": "Update Product — Modify Existing Variant + Add 2nd New Variant (200)",
           "request": {
             "method": "PUT",
             "header": [
@@ -634,6 +1825,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/products/{{createdProductId}}",
               "host": [
@@ -648,7 +1840,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"منتج اختبار بوستمان (محدّث)\",\n  \"slug\": null,\n  \"category\": \"تيشيرتات\",\n  \"description\": \"وصف محدّث عبر Postman.\",\n  \"primaryImageUrl\": null,\n  \"galleryUrls\": [],\n  \"isPublished\": false,\n  \"isFeatured\": false,\n  \"variants\": [\n    {\n      \"variantId\": null,\n      \"sku\": \"PM-UPD-{{$timestamp}}\",\n      \"size\": \"L\",\n      \"color\": \"كحلي\",\n      \"pricePiasters\": 32500,\n      \"stockOnHand\": 15,\n      \"weightGrams\": 210\n    }\n  ]\n}",
+              "raw": "{\n  \"name\": \"منتج اختبار بوستمان الشامل (محدّث)\",\n  \"slug\": null,\n  \"category\": \"تيشيرتات\",\n  \"description\": \"وصف محدّث مع إضافة مقاس ثانٍ للتحقق من إصلاح ValueGeneratedNever.\",\n  \"primaryImageUrl\": null,\n  \"galleryUrls\": [],\n  \"isPublished\": false,\n  \"isFeatured\": true,\n  \"variants\": [\n    {\n      \"variantId\": \"{{createdVariantId}}\",\n      \"sku\": \"{{createdVariantSku}}\",\n      \"size\": \"M\",\n      \"color\": \"أخضر زمردي\",\n      \"pricePiasters\": 31500,\n      \"stockOnHand\": 12,\n      \"weightGrams\": 205\n    },\n    {\n      \"variantId\": null,\n      \"sku\": \"PM-G2-{{$timestamp}}\",\n      \"size\": \"L\",\n      \"color\": \"كحلي\",\n      \"pricePiasters\": 34500,\n      \"stockOnHand\": 8,\n      \"weightGrams\": 220\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -664,14 +1856,67 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Name updated\", () => pm.expect(pm.response.json().name).to.include(\"محدّث\"));"
+                  "const j = pm.response.json();",
+                  "pm.test(\"Name updated\", () => pm.expect(j.name).to.include(\"محدّث\"));",
+                  "pm.test(\"Now has 2 variants (existing updated + new added)\", () => pm.expect(j.variants.length).to.eql(2));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Delete Temporary Product (Cleanup)",
+          "name": "Update Product — Reject Duplicate SKU Conflict (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/products/{{createdProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "products",
+                "{{createdProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"منتج اختبار بوستمان\",\n  \"slug\": null,\n  \"category\": \"تيشيرتات\",\n  \"variants\": [\n    {\n      \"variantId\": null,\n      \"sku\": \"{{createdVariantSku}}\",\n      \"size\": \"XL\",\n      \"color\": \"أسود\",\n      \"pricePiasters\": 35000,\n      \"stockOnHand\": 5,\n      \"weightGrams\": 230\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Duplicate SKU rejected with 409 Conflict\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Error code is catalog.sku_exists\", () => pm.expect(pm.response.json().errorCode).to.eql(\"catalog.sku_exists\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Temporary Product (Soft Delete → 204)",
           "request": {
             "method": "DELETE",
             "header": [
@@ -680,6 +1925,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/products/{{createdProductId}}",
               "host": [
@@ -705,14 +1951,9 @@
               }
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "05 · Merchant Payments & Paymob Test-Mode-Only",
-      "item": [
+        },
         {
-          "name": "Get Payment Settings",
+          "name": "Verify Soft-Deleted Product Returns 404",
           "request": {
             "method": "GET",
             "header": [
@@ -721,6 +1962,100 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/products/{{createdProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "products",
+                "{{createdProductId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Soft-deleted product returns 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload Valid Product Image (Multipart Form-Data → 200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/uploads/images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "uploads",
+                "images"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "d:\\Projects_.net\\Storology\\backend\\src\\Storology.Api\\uploads\\seed\\product-tee.jpg"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Image upload returns 200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Uploaded URL returned\", () => pm.expect(j.url).to.include(\"/uploads/\"));",
+                  "pm.collectionVariables.set(\"uploadedImageUrl\", j.url);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 · Merchant Payments & Paymob Test-Mode-Only Security",
+      "description": "Validates Paymob Test-Mode-Only enforcement (blocks live public & secret keys with 400 paymob.test_mode_only), verifies secret encryption at rest, and keeps fake gateway enabled for E2E.",
+      "item": [
+        {
+          "name": "Get Payment Settings (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/payments/settings",
               "host": [
@@ -742,14 +2077,16 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Webhook URL present\", () => pm.expect(pm.response.json().webhookUrl).to.include(\"/api/webhooks/\"));"
+                  "const j = pm.response.json();",
+                  "pm.test(\"Webhook URL present\", () => pm.expect(j.webhookUrl).to.include(\"/api/webhooks/\"));",
+                  "pm.test(\"Fake gateway allowed in Development\", () => pm.expect(j.fakeGatewayAllowed).to.eql(true));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Reject Live Paymob Key (Test Mode Only Guard)",
+          "name": "Security — Reject Live Paymob Public Key (egy_pk_live_ → 400)",
           "request": {
             "method": "PUT",
             "header": [
@@ -762,6 +2099,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/payments/settings",
               "host": [
@@ -776,7 +2114,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"paymobCardEnabled\": true,\n  \"publicKey\": \"egy_pk_live_not_allowed\",\n  \"secretKey\": \"egy_sk_test_sample\",\n  \"hmacSecret\": \"sample_hmac\",\n  \"cardIntegrationId\": \"456789\",\n  \"useFakeGateway\": false\n}",
+              "raw": "{\n  \"paymobCardEnabled\": true,\n  \"publicKey\": \"egy_pk_live_blocked_in_test_mode\",\n  \"secretKey\": \"egy_sk_test_sample\",\n  \"hmacSecret\": \"sample_hmac\",\n  \"cardIntegrationId\": \"456789\",\n  \"useFakeGateway\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -791,7 +2129,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Live key rejected with 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Live public key rejected with 400\", () => pm.response.to.have.status(400));",
                   "pm.test(\"Error code is paymob.test_mode_only\", () => pm.expect(pm.response.json().errorCode).to.eql(\"paymob.test_mode_only\"));"
                 ]
               }
@@ -799,7 +2137,7 @@
           ]
         },
         {
-          "name": "Save Valid Paymob Test Mode Keys (Keep Fake Gateway for E2E)",
+          "name": "Security — Reject Live Paymob Secret Key (egy_sk_live_ → 400)",
           "request": {
             "method": "PUT",
             "header": [
@@ -812,6 +2150,58 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/payments/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "payments",
+                "settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymobCardEnabled\": true,\n  \"publicKey\": \"egy_pk_test_sample\",\n  \"secretKey\": \"egy_sk_live_blocked_in_test_mode\",\n  \"hmacSecret\": \"sample_hmac\",\n  \"cardIntegrationId\": \"456789\",\n  \"useFakeGateway\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Live secret key rejected with 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is paymob.test_mode_only\", () => pm.expect(pm.response.json().errorCode).to.eql(\"paymob.test_mode_only\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save Valid Paymob Test Keys (Keep Fake Gateway Enabled for E2E)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/payments/settings",
               "host": [
@@ -844,6 +2234,7 @@
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
                   "pm.test(\"Secrets encrypted and stored\", () => { pm.expect(j.hasSecretKey).to.eql(true); pm.expect(j.hasHmacSecret).to.eql(true); });",
+                  "pm.test(\"Plaintext secretKey never leaked\", () => pm.expect(j).to.not.have.property(\"secretKey\"));",
                   "pm.test(\"Webhook URL returned\", () => pm.expect(j.webhookUrl).to.include(\"/api/webhooks/\"));"
                 ]
               }
@@ -853,13 +2244,15 @@
       ]
     },
     {
-      "name": "06 · Customer Storefront, Checkout, Payment & Tracking (E2E)",
+      "name": "07 · Public Storefront Catalog (All 3 Themes & 404s)",
+      "description": "Verifies public storefront catalog API for Fashion, Pharmacy, and Accessories themes, product detail pages, and 404 handling for missing stores/products.",
       "item": [
         {
-          "name": "Get Storefront Catalog — Fashion (بيت القطن)",
+          "name": "Storefront Catalog — Fashion Theme (بيت القطن)",
           "request": {
             "method": "GET",
             "header": [],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}",
               "host": [
@@ -881,9 +2274,10 @@
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test(\"Store has products\", () => pm.expect(j.products.length).to.be.above(0));",
+                  "pm.test(\"Category is ملابس وأزياء\", () => pm.expect(j.store.category).to.eql(\"ملابس وأزياء\"));",
+                  "pm.test(\"Store has published products\", () => pm.expect(j.products.length).to.be.above(0));",
                   "const inStock = j.products.find(p => p.totalAvailableStock > 0);",
-                  "pm.test(\"Found in-stock variant\", () => pm.expect(inStock).to.be.an(\"object\"));",
+                  "pm.test(\"Found in-stock variant for checkout\", () => pm.expect(inStock).to.be.an(\"object\"));",
                   "if (inStock) pm.collectionVariables.set(\"variantId\", inStock.defaultVariantId);"
                 ]
               }
@@ -891,19 +2285,20 @@
           ]
         },
         {
-          "name": "Get Storefront Catalog — Pharmacy (صيدلية الشفاء)",
+          "name": "Storefront Catalog — Pharmacy Theme (صيدلية الشفاء)",
           "request": {
             "method": "GET",
             "header": [],
+            "description": "",
             "url": {
-              "raw": "{{baseUrl}}/api/storefront/alshifa-pharmacy",
+              "raw": "{{baseUrl}}/api/storefront/{{pharmacySlug}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "storefront",
-                "alshifa-pharmacy"
+                "{{pharmacySlug}}"
               ]
             }
           },
@@ -915,26 +2310,29 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Category is صيدلية\", () => pm.expect(pm.response.json().store.category).to.eql(\"صيدلية\"));"
+                  "const j = pm.response.json();",
+                  "pm.test(\"Category is صيدلية\", () => pm.expect(j.store.category).to.eql(\"صيدلية\"));",
+                  "pm.test(\"Pharmacy has products\", () => pm.expect(j.products.length).to.be.above(0));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get Storefront Catalog — Accessories (متجر ديمو)",
+          "name": "Storefront Catalog — Accessories Theme (متجر ديمو)",
           "request": {
             "method": "GET",
             "header": [],
+            "description": "",
             "url": {
-              "raw": "{{baseUrl}}/api/storefront/demo-store",
+              "raw": "{{baseUrl}}/api/storefront/{{accessoriesSlug}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "storefront",
-                "demo-store"
+                "{{accessoriesSlug}}"
               ]
             }
           },
@@ -946,17 +2344,51 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Category is إكسسوارات\", () => pm.expect(pm.response.json().store.category).to.eql(\"إكسسوارات\"));"
+                  "const j = pm.response.json();",
+                  "pm.test(\"Category is إكسسوارات\", () => pm.expect(j.store.category).to.eql(\"إكسسوارات\"));",
+                  "pm.test(\"Accessories store has products\", () => pm.expect(j.products.length).to.be.above(0));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get Storefront Product Detail",
+          "name": "Storefront Catalog — Non-Existent Store (404)",
           "request": {
             "method": "GET",
             "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/non-existent-store-xyz",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "non-existent-store-xyz"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Unknown store returns 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Storefront Product Detail (egyptian-cotton-tee)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/products/egyptian-cotton-tee",
               "host": [
@@ -979,26 +2411,62 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Product variants returned\", () => pm.expect(pm.response.json().product.variants.length).to.be.above(0));"
+                  "pm.test(\"Variants returned\", () => pm.expect(pm.response.json().product.variants.length).to.be.above(0));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Place Customer Checkout Order",
+          "name": "Storefront Product Detail — Non-Existent Product (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/products/does-not-exist-xyz",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "products",
+                "does-not-exist-xyz"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Unknown product returns 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 · Customer Checkout, Idempotency & Stock Guards",
+      "description": "Validates mandatory Idempotency-Key header, empty cart rejection, stock overflow protection, order creation, and exact idempotent replay deduplication.",
+      "item": [
+        {
+          "name": "Checkout — Missing Idempotency-Key Header (400)",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
-              },
-              {
-                "key": "Idempotency-Key",
-                "value": "{{$guid}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/checkout",
               "host": [
@@ -1013,7 +2481,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"customerName\": \"عميل بوستمان التجريبي\",\n  \"customerPhone\": \"01099887766\",\n  \"customerAltPhone\": null,\n  \"customerEmail\": \"postman.customer@storology.test\",\n  \"governorate\": \"القاهرة\",\n  \"area\": \"المعادي\",\n  \"street\": \"شارع 9\",\n  \"building\": \"12\",\n  \"floor\": \"3\",\n  \"apartment\": \"8\",\n  \"deliveryNotes\": \"اختبار Postman E2E\"\n}",
+              "raw": "{\n  \"items\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"customerName\": \"عميل بدون مفتاح\",\n  \"customerPhone\": \"01099887766\",\n  \"governorate\": \"القاهرة\",\n  \"area\": \"المعادي\",\n  \"street\": \"شارع 9\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1028,9 +2496,170 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"Missing Idempotency-Key rejected with 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is idempotency.required\", () => pm.expect(pm.response.json().errorCode).to.eql(\"idempotency.required\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Checkout — Reject Empty Cart Items (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [],\n  \"customerName\": \"عميل سلة فارغة\",\n  \"customerPhone\": \"01099887766\",\n  \"governorate\": \"القاهرة\",\n  \"area\": \"المعادي\",\n  \"street\": \"شارع 9\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Empty cart rejected with 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Checkout — Reject Quantity Exceeding Stock (400/409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 99999\n    }\n  ],\n  \"customerName\": \"عميل كمية زائدة\",\n  \"customerPhone\": \"01099887766\",\n  \"governorate\": \"القاهرة\",\n  \"area\": \"المعادي\",\n  \"street\": \"شارع 9\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Excessive quantity rejected with 400 or 409\", () => pm.expect(pm.response.code).to.be.oneOf([400, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Checkout — Place Valid Order #1 (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{checkoutIdemKey}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"customerName\": \"عميل بوستمان الشامل\",\n  \"customerPhone\": \"01099887766\",\n  \"customerAltPhone\": \"01122334455\",\n  \"customerEmail\": \"postman.giant@storology.test\",\n  \"governorate\": \"القاهرة\",\n  \"area\": \"المعادي\",\n  \"street\": \"شارع 9\",\n  \"building\": \"12\",\n  \"floor\": \"3\",\n  \"apartment\": \"8\",\n  \"deliveryNotes\": \"اختبار Postman الشامل\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"checkoutIdemKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
                   "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
                   "const j = pm.response.json();",
-                  "pm.test(\"Order number assigned\", () => pm.expect(j.orderNumber).to.match(/^ST-/));",
+                  "pm.test(\"Order number assigned (ST-...)\", () => pm.expect(j.orderNumber).to.match(/^ST-/));",
+                  "pm.test(\"Total includes shipping fee (> 0)\", () => pm.expect(j.totalPiasters).to.be.above(0));",
                   "pm.collectionVariables.set(\"orderId\", j.orderId);",
                   "pm.collectionVariables.set(\"orderNumber\", j.orderNumber);"
                 ]
@@ -1039,7 +2668,98 @@
           ]
         },
         {
-          "name": "Initiate Payment Session",
+          "name": "Checkout — Idempotent Replay Returns Same Order ID (No Duplicate!)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{checkoutIdemKey}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"customerName\": \"عميل بوستمان الشامل\",\n  \"customerPhone\": \"01099887766\",\n  \"customerAltPhone\": \"01122334455\",\n  \"customerEmail\": \"postman.giant@storology.test\",\n  \"governorate\": \"القاهرة\",\n  \"area\": \"المعادي\",\n  \"street\": \"شارع 9\",\n  \"building\": \"12\",\n  \"floor\": \"3\",\n  \"apartment\": \"8\",\n  \"deliveryNotes\": \"اختبار Postman الشامل\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Idempotent replay succeeds (200 or 201)\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.test(\"Returned exact same orderId\", () => pm.expect(pm.response.json().orderId).to.eql(pm.collectionVariables.get(\"orderId\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 · Payment Initiation, Outcomes & Paymob HMAC Security",
+      "description": "Tests payment initiation idempotency, forged/missing Paymob HMAC rejection (401), pending → succeed payment callback lifecycle, and failed payment handling on a second order.",
+      "item": [
+        {
+          "name": "Initiate Payment — Missing Idempotency-Key (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/orders/{{orderId}}/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "orders",
+                "{{orderId}}",
+                "pay"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Missing Idempotency-Key rejected with 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Initiate Payment Session for Order #1 (200)",
           "request": {
             "method": "POST",
             "header": [
@@ -1048,6 +2768,7 @@
                 "value": "{{$guid}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/orders/{{orderId}}/pay",
               "host": [
@@ -1080,7 +2801,7 @@
           ]
         },
         {
-          "name": "Complete Fake Payment (Succeed)",
+          "name": "Webhook Security — Reject Forged Paymob HMAC Signature (401)",
           "request": {
             "method": "POST",
             "header": [
@@ -1089,6 +2810,150 @@
                 "value": "application/json"
               }
             ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/webhooks/paymob?hmac=forged_invalid_signature_000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhooks",
+                "paymob"
+              ],
+              "query": [
+                {
+                  "key": "hmac",
+                  "value": "forged_invalid_signature_000"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"TRANSACTION\",\n  \"obj\": {\n    \"id\": 999,\n    \"amount_cents\": 1000,\n    \"currency\": \"EGP\",\n    \"success\": true,\n    \"pending\": false,\n    \"order\": {\n      \"id\": 1,\n      \"merchant_order_id\": \"{{paymentAttemptId}}\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Forged Paymob HMAC rejected with 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Webhook Security — Reject Missing Paymob HMAC Signature (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/webhooks/paymob",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhooks",
+                "paymob"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"TRANSACTION\",\n  \"obj\": {\n    \"id\": 999,\n    \"amount_cents\": 1000,\n    \"currency\": \"EGP\",\n    \"success\": true,\n    \"pending\": false,\n    \"order\": {\n      \"id\": 1,\n      \"merchant_order_id\": \"{{paymentAttemptId}}\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Missing Paymob HMAC rejected with 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fake Payment Callback — Pending Outcome (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/fake-payment/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dev",
+                "fake-payment",
+                "complete"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentAttemptId\": \"{{paymentAttemptId}}\",\n  \"outcome\": \"pending\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Pending callback accepted\", () => pm.expect(pm.response.json().accepted).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fake Payment Callback — Succeed Outcome (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/dev/fake-payment/complete",
               "host": [
@@ -1120,14 +2985,14 @@
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test(\"Payment callback accepted & succeeded\", () => { pm.expect(j.accepted).to.eql(true); pm.expect(j.isSuccess).to.eql(true); });"
+                  "pm.test(\"Payment succeeded\", () => { pm.expect(j.accepted).to.eql(true); pm.expect(j.isSuccess).to.eql(true); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Reject Forged Paymob Webhook Signature (401)",
+          "name": "Fake Payment Callback — Non-Existent Attempt (404)",
           "request": {
             "method": "POST",
             "header": [
@@ -1136,26 +3001,22 @@
                 "value": "application/json"
               }
             ],
+            "description": "",
             "url": {
-              "raw": "{{baseUrl}}/api/webhooks/paymob?hmac=forged_invalid_signature",
+              "raw": "{{baseUrl}}/api/dev/fake-payment/complete",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "webhooks",
-                "paymob"
-              ],
-              "query": [
-                {
-                  "key": "hmac",
-                  "value": "forged_invalid_signature"
-                }
+                "dev",
+                "fake-payment",
+                "complete"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"type\": \"TRANSACTION\",\n  \"obj\": {\n    \"id\": 999,\n    \"amount_cents\": 1000,\n    \"currency\": \"EGP\",\n    \"success\": true,\n    \"pending\": false,\n    \"order\": {\n      \"id\": 1,\n      \"merchant_order_id\": \"{{paymentAttemptId}}\"\n    }\n  }\n}",
+              "raw": "{\n  \"paymentAttemptId\": \"00000000-0000-0000-0000-000000000000\",\n  \"outcome\": \"succeed\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1170,17 +3031,163 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Forged Paymob HMAC rejected with 401\", () => pm.response.to.have.status(401));"
+                  "pm.test(\"Unknown paymentAttemptId returns 404\", () => pm.response.to.have.status(404));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Check Order Status & Get Tracking Token",
+          "name": "Failed Payment Flow — Place Order #2 (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"customerName\": \"عميل دفع مرفوض\",\n  \"customerPhone\": \"01088776655\",\n  \"governorate\": \"الجيزة\",\n  \"area\": \"الدقي\",\n  \"street\": \"شارع التحرير\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Order #2 created with 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"order2Id\", pm.response.json().orderId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Failed Payment Flow — Initiate Payment for Order #2 (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/orders/{{order2Id}}/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "orders",
+                "{{order2Id}}",
+                "pay"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Payment #2 initiated with 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"paymentAttempt2Id\", pm.response.json().paymentAttemptId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Failed Payment Flow — Complete with Fail Outcome (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/fake-payment/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dev",
+                "fake-payment",
+                "complete"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentAttemptId\": \"{{paymentAttempt2Id}}\",\n  \"outcome\": \"fail\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Callback accepted with isSuccess=false\", () => { pm.expect(j.accepted).to.eql(true); pm.expect(j.isSuccess).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 · Customer Order Status & Public Tracking",
+      "description": "Checks customer order status polling, tracking lookup by OrderNumber + Phone (valid & invalid), and public tracking timeline retrieval.",
+      "item": [
+        {
+          "name": "Check Order #1 Status & Tracking Token (200)",
           "request": {
             "method": "GET",
             "header": [],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/orders/{{orderId}}/status",
               "host": [
@@ -1205,7 +3212,7 @@
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test(\"Order is Paid/Confirmed\", () => pm.expect([\"Confirmed\", \"Processing\", \"Shipped\", \"Completed\"]).to.include(j.orderStatus));",
+                  "pm.test(\"Order #1 is Confirmed\", () => pm.expect([\"Confirmed\", \"Processing\", \"Shipped\", \"Completed\"]).to.include(j.orderStatus));",
                   "if (j.trackingToken) pm.collectionVariables.set(\"trackingToken\", j.trackingToken);"
                 ]
               }
@@ -1213,7 +3220,7 @@
           ]
         },
         {
-          "name": "Lookup Tracking by Order Number & Phone",
+          "name": "Tracking Lookup — Reject Wrong Phone Number (404)",
           "request": {
             "method": "POST",
             "header": [
@@ -1222,6 +3229,54 @@
                 "value": "application/json"
               }
             ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/track/lookup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "track",
+                "lookup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{orderNumber}}\",\n  \"phone\": \"01000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Wrong phone rejected with 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tracking Lookup — Valid OrderNumber + Phone (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/track/lookup",
               "host": [
@@ -1262,10 +3317,11 @@
           ]
         },
         {
-          "name": "Get Public Tracking Timeline",
+          "name": "Get Public Tracking Timeline (200)",
           "request": {
             "method": "GET",
             "header": [],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/track/{{trackingToken}}",
               "host": [
@@ -1288,7 +3344,43 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Order number matches\", () => pm.expect(pm.response.json().orderNumber).to.eql(pm.collectionVariables.get(\"orderNumber\")));"
+                  "const j = pm.response.json();",
+                  "pm.test(\"Order number matches\", () => pm.expect(j.orderNumber).to.eql(pm.collectionVariables.get(\"orderNumber\")));",
+                  "pm.test(\"Tracking events exist\", () => pm.expect(j.events.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Public Tracking — Invalid Token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/track/invalid-token-xyz-000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "track",
+                "invalid-token-xyz-000"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid tracking token rejected with 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Error code is tracking.invalid_token\", () => pm.expect(pm.response.json().errorCode).to.eql(\"tracking.invalid_token\"));"
                 ]
               }
             }
@@ -1297,10 +3389,11 @@
       ]
     },
     {
-      "name": "07 · Merchant Dashboard, Orders, Shipping & Wallet",
+      "name": "11 · Merchant Dashboard, Orders, Shipping & 1% Wallet",
+      "description": "Verifies merchant KPIs, paginated & status-filtered orders, order details, preparing order, advancing shipment multiple stages, verifying live tracking update, and 1% commission wallet ledger.",
       "item": [
         {
-          "name": "Get Merchant Dashboard KPIs",
+          "name": "Get Merchant Dashboard KPIs (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -1309,6 +3402,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/dashboard",
               "host": [
@@ -1329,14 +3423,17 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Total paid sales > 0\", () => pm.expect(pm.response.json().totalPaidSalesPiasters).to.be.above(0));"
+                  "const j = pm.response.json();",
+                  "pm.test(\"Total paid sales > 0\", () => pm.expect(j.totalPaidSalesPiasters).to.be.above(0));",
+                  "pm.test(\"Total orders > 0\", () => pm.expect(j.totalOrdersCount).to.be.above(0));",
+                  "pm.test(\"Currency is EGP\", () => pm.expect(j.currency).to.eql(\"EGP\"));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "List Merchant Orders (Paginated)",
+          "name": "List Merchant Orders — Paginated (page=1, pageSize=4)",
           "request": {
             "method": "GET",
             "header": [
@@ -1345,6 +3442,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/orders?page=1&pageSize=4",
               "host": [
@@ -1375,14 +3473,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Orders list returned\", () => pm.expect(pm.response.json().items.length).to.be.above(0));"
+                  "const j = pm.response.json();",
+                  "pm.test(\"Orders returned (<= 4 per page)\", () => { pm.expect(j.items.length).to.be.above(0); pm.expect(j.items.length).to.be.at.most(4); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get Merchant Order Detail",
+          "name": "List Merchant Orders — Filter by Status (Confirmed)",
           "request": {
             "method": "GET",
             "header": [
@@ -1391,6 +3490,59 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/orders?status=Confirmed&page=1&pageSize=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Confirmed"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "4"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().items;",
+                  "pm.test(\"All filtered orders are Confirmed\", () => pm.expect(items.every(o => o.orderStatus === \"Confirmed\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Merchant Order #1 Detail (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/orders/{{orderId}}",
               "host": [
@@ -1412,14 +3564,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Order ID matches\", () => pm.expect(pm.response.json().orderId).to.eql(pm.collectionVariables.get(\"orderId\")));"
+                  "const j = pm.response.json();",
+                  "pm.test(\"Order ID & HMAC verification confirmed\", () => { pm.expect(j.orderId).to.eql(pm.collectionVariables.get(\"orderId\")); pm.expect(j.hmacVerified).to.eql(true); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Prepare Confirmed Order",
+          "name": "Prepare Confirmed Order #1 (200)",
           "request": {
             "method": "POST",
             "header": [
@@ -1428,6 +3581,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/orders/{{orderId}}/prepare",
               "host": [
@@ -1449,7 +3603,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));"
+                  "pm.test(\"Order prepared with 200 OK\", () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -1465,6 +3619,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/dev/shipping/shipments",
               "host": [
@@ -1496,7 +3651,7 @@
           ]
         },
         {
-          "name": "Advance Shipment Status",
+          "name": "Advance Shipment Status — Step 1 (200)",
           "request": {
             "method": "POST",
             "header": [
@@ -1505,6 +3660,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/dev/shipping/{{shipmentId}}/advance",
               "host": [
@@ -1534,7 +3690,80 @@
           ]
         },
         {
-          "name": "Get Merchant Wallet & Commission Ledger",
+          "name": "Advance Shipment Status — Step 2 (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/shipping/{{shipmentId}}/advance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dev",
+                "shipping",
+                "{{shipmentId}}",
+                "advance"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Updated status returned\", () => pm.expect(pm.response.json().status).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Customer Tracking Timeline Reflects Shipment Updates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/storefront/{{storeSlug}}/track/{{trackingToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "storefront",
+                "{{storeSlug}}",
+                "track",
+                "{{trackingToken}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tracking events updated with shipment progression\", () => pm.expect(pm.response.json().events.length).to.be.at.least(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Merchant Wallet & 1% Commission Ledger (Paginated)",
           "request": {
             "method": "GET",
             "header": [
@@ -1543,6 +3772,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/wallet?page=1&pageSize=5",
               "host": [
@@ -1574,7 +3804,8 @@
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test(\"Commission rate is 1%\", () => pm.expect(j.commissionRatePercent).to.eql(1));"
+                  "pm.test(\"Commission rate is 1%\", () => pm.expect(j.commissionRatePercent).to.eql(1));",
+                  "pm.test(\"Ledger entries present\", () => pm.expect(j.entries.length).to.be.above(0));"
                 ]
               }
             }
@@ -1583,10 +3814,11 @@
       ]
     },
     {
-      "name": "08 · Platform Admin & User Block/Unblock",
+      "name": "12 · Platform Admin, Role Governance & User Block/Unblock",
+      "description": "Tests unified Admin login, platform overview KPIs, merchant 403 guards, self-demotion & self-block guards, promote/revoke Admin role, and user block → login rejected (401) → unblock → login restored (200).",
       "item": [
         {
-          "name": "Login Platform Admin",
+          "name": "Login Platform Admin (admin@storology.test)",
           "request": {
             "method": "POST",
             "header": [
@@ -1595,6 +3827,7 @@
                 "value": "application/json"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
               "host": [
@@ -1633,7 +3866,7 @@
           ]
         },
         {
-          "name": "Get Platform Overview (Admin)",
+          "name": "Get Platform Overview (Admin → 200)",
           "request": {
             "method": "GET",
             "header": [
@@ -1642,6 +3875,7 @@
                 "value": "{{adminToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/platform/overview",
               "host": [
@@ -1663,14 +3897,16 @@
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test(\"At least 3 stores exist\", () => pm.expect(j.totalStores).to.be.at.least(3));"
+                  "pm.test(\"At least 3 stores exist\", () => pm.expect(j.totalStores).to.be.at.least(3));",
+                  "pm.test(\"Platform commission rate is 1%\", () => pm.expect(j.commissionRatePercent).to.eql(1));",
+                  "pm.test(\"Category breakdown returned\", () => pm.expect(j.categoryBreakdown.length).to.be.above(0));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Merchant Blocked from Admin Overview (403)",
+          "name": "Security — Merchant Blocked from Platform Overview (403)",
           "request": {
             "method": "GET",
             "header": [
@@ -1679,6 +3915,7 @@
                 "value": "{{merchantToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/platform/overview",
               "host": [
@@ -1705,7 +3942,43 @@
           ]
         },
         {
-          "name": "List Platform Users (Admin)",
+          "name": "Security — Merchant Blocked from Platform Users (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/platform/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "platform",
+                "users"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Merchant gets 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List All Platform Users (Admin → 200)",
           "request": {
             "method": "GET",
             "header": [
@@ -1714,6 +3987,7 @@
                 "value": "{{adminToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/platform/users",
               "host": [
@@ -1736,15 +4010,17 @@
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
                   "const list = pm.response.json();",
                   "const demo = list.find(u => u.email === \"demo@storology.test\");",
-                  "pm.test(\"Found demo@storology.test user\", () => pm.expect(demo).to.be.an(\"object\"));",
-                  "if (demo) pm.collectionVariables.set(\"demoUserId\", demo.userId);"
+                  "const admin = list.find(u => u.email === \"admin@storology.test\");",
+                  "pm.test(\"Found demo & admin users\", () => { pm.expect(demo).to.be.an(\"object\"); pm.expect(admin).to.be.an(\"object\"); });",
+                  "if (demo) pm.collectionVariables.set(\"demoUserId\", demo.userId);",
+                  "if (admin) pm.collectionVariables.set(\"adminUserId\", admin.userId);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Block Demo User Account",
+          "name": "Safety Guard — Admin Cannot Remove Own Admin Role (400)",
           "request": {
             "method": "POST",
             "header": [
@@ -1757,6 +4033,213 @@
                 "value": "{{adminToken}}"
               }
             ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/platform/users/{{adminUserId}}/admin-role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "platform",
+                "users",
+                "{{adminUserId}}",
+                "admin-role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isAdmin\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Self-demotion rejected with 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Safety Guard — Admin Cannot Block Own Account (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/platform/users/{{adminUserId}}/block",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "platform",
+                "users",
+                "{{adminUserId}}",
+                "block"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isBlocked\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Self-block rejected with 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Promote Demo User to Admin Role (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/platform/users/{{demoUserId}}/admin-role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "platform",
+                "users",
+                "{{demoUserId}}",
+                "admin-role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isAdmin\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Admin role granted\", () => pm.expect(pm.response.json().roles).to.include(\"Admin\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke Admin Role from Demo User (Restore → 200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/platform/users/{{demoUserId}}/admin-role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "platform",
+                "users",
+                "{{demoUserId}}",
+                "admin-role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isAdmin\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Admin role revoked\", () => pm.expect(pm.response.json().roles).to.not.include(\"Admin\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Block Demo User Account (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/platform/users/{{demoUserId}}/block",
               "host": [
@@ -1795,7 +4278,7 @@
           ]
         },
         {
-          "name": "Blocked User Login Rejected (401)",
+          "name": "Verify Blocked User Login Rejected (401)",
           "request": {
             "method": "POST",
             "header": [
@@ -1804,6 +4287,7 @@
                 "value": "application/json"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
               "host": [
@@ -1817,7 +4301,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"demo@storology.test\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "raw": "{\n  \"email\": \"{{merchant3Email}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1839,7 +4323,7 @@
           ]
         },
         {
-          "name": "Unblock Demo User Account (Restore)",
+          "name": "Unblock Demo User Account (Restore → 200)",
           "request": {
             "method": "POST",
             "header": [
@@ -1852,6 +4336,7 @@
                 "value": "{{adminToken}}"
               }
             ],
+            "description": "",
             "url": {
               "raw": "{{baseUrl}}/api/platform/users/{{demoUserId}}/block",
               "host": [
@@ -1884,6 +4369,51 @@
                 "exec": [
                   "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
                   "pm.test(\"User restored to unblocked\", () => pm.expect(pm.response.json().isBlocked).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Unblocked User Can Login Again (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{merchant3Email}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Unblocked user login restored with 200\", () => pm.response.to.have.status(200));"
                 ]
               }
             }
