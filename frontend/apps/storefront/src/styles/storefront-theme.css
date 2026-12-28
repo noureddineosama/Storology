@@ -535,8 +535,19 @@ body[data-store-theme="accessories"] .st-cselect-option:hover {
   color: var(--sf-accent);
 }
 
+/* Responsive Cart Grid */
+.st-cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+  gap: 22px;
+  align-items: start;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 960px) {
+  .st-cart-layout {
+    grid-template-columns: 1fr;
+  }
   .st-sf-hero,
   .st-sf-hero--pharmacy {
     grid-template-columns: 1fr;

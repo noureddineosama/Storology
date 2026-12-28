@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import StorefrontHeader from '../../../components/StorefrontHeader.astro';
 import { TrackingIsland } from '../../../features/tracking/ui/TrackingIsland';
 import { serverApi } from '../../../shared/api';
+import { resolveStoreThemeId } from '../../../shared/storeTheme';
 
 const slug = Astro.params.slug ?? '';
 let catalog;
@@ -15,7 +16,7 @@ try {
 {!catalog ? (
   <BaseLayout title="المتجر غير موجود"><div class="st-sf-container" style="padding: 48px;">المتجر غير موجود (404)</div></BaseLayout>
 ) : (
-  <BaseLayout title={`تتبّع الشحنة — ${catalog.store.name}`}>
+  <BaseLayout title={`تتبّع الشحنة — ${catalog.store.name}`} theme={resolveStoreThemeId(catalog.store.category)}>
     <StorefrontHeader storeId={catalog.store.storeId} storeName={catalog.store.name} slug={catalog.store.slug} />
     <main class="st-sf-container" style="padding-top: 24px; padding-bottom: 48px;">
       <TrackingIsland client:load slug={catalog.store.slug} />
