@@ -117,14 +117,6 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
         slug={catalog.store.slug}
         products={catalog.products}
       />
-
-      <!-- About Store Card -->
-      <section class="st-card" style="padding: 28px 32px;">
-        <h2 style="margin: 0 0 8px; font-size: 20px; font-weight: 600;">عن {catalog.store.name}</h2>
-        <p style="margin: 0; color: #55645E; font-size: 15px; line-height: 1.8;">
-          {catalog.store.description || `${catalog.store.name} متجر إلكتروني متكامل. طلبك يتأكد فور إتمام الدفع، ويصلك رقم تتبع تتابع به شحنتك خطوة بخطوة حتى باب المنزل.`}
-        </p>
-      </section>
     </main>
 
     <StorefrontFooter
