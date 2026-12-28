@@ -12,35 +12,69 @@
 
 ---
 
-## 1. Executive Summary & Definition of Cycle 1
+## 1. Executive Summary, Business Plan Alignment & Definition of Cycle 1
 
-### 1.1 What Cycle 1 Entails
-**Storology** is an Arabic-first (RTL), multi-tenant SaaS e-commerce platform engineered specifically for Egyptian and MENA merchants. In accordance with the **Cycle 1 directives** of the project's business plan, the objective of Cycle 1 was to build a **production-grade, end-to-end demonstrable platform ("Demo")** that proves the complete commercial, operational, financial, and technical viability of the business — without cutting architectural corners.
+> **Source Business Plan Reference:** [`reference/Storology Business Plan.pdf`](../reference/Storology%20Business%20Plan.pdf) (7-page Official Hackathon / Venture Business Plan & Business Model Canvas — **Storology / ستورولوجي**, Minya, Egypt; Sector: E-Commerce SaaS Store Builder & Management Platform; Stage: **Prototype / MVP**; Founders: **Mina Azer** — Founder & Team Leader [Pharmacy & Marketing], **Morkos Azer** — Co-Founder [Commerce & Accounting], Development Partner: **Huma-volve**).
 
-Cycle 1 covers the **entire commerce lifecycle from zero to settlement**:
-1. **Merchant Acquisition & 5-Step Guided Onboarding:** Self-service merchant registration, server-issued 6-digit OTP verification (with on-screen demo verification banner for frictionless testing), and a 5-step guided wizard to select a business vertical, reserve a unique store slug, configure Egyptian governorate shipping, and launch immediately.
-2. **Multi-Vertical Dynamic Storefronts (3 Distinct Themes):** Instant, SEO-friendly server-rendered customer storefronts at clean full-word URLs (`/store/<slug>`) with bespoke color palettes, hero layouts, trust strips, and product grid densities for **Fashion (`ملابس وأزياء`)**, **Pharmacy (`صيدلية`)**, and **Accessories (`إكسسوارات`)**.
-3. **Catalog, Multi-Variant Inventory & Atomic Stock Reservations:** Full CRUD for products and SKU variants (size, color, weight, stock), studio image upload to persistent volume storage, cross-tenant isolation, and atomic stock reservation with TTL expiration to prevent overselling during checkout.
-4. **Egyptian Payment Gateway Integration (Paymob Test-Mode Hardened) & Dev Simulator:** Production-ready integration with the **Paymob Egypt Intention API**, strictly hardened to **Test Mode Only** (`egy_pk_test_` / `egy_sk_test_`) for Cycle 1 demo safety, with encrypted credentials at rest, `+20` Egyptian phone normalization, 20-field HMAC-SHA512 webhook verification, and an optional Dev Fake Payment Gateway for instant zero-dependency demos.
-5. **Real-Time Order Fulfillment, Shipping Lifecycle & Live Tracking:** SignalR WebSockets pushing live order alerts to merchants (`MerchantHub`) and real-time shipment timeline updates to shoppers (`TrackingHub`), paired with a public tracking lookup (`OrderNumber + Phone` or signed `TrackingToken`) and a step-by-step Dev Shipping Simulator.
-6. **Automated 1% Commission Revenue Model (`StoreWallet`):** Every paid order automatically records a **1% platform commission** ledger entry in exact integer EGP piasters (`1 EGP = 100 piasters`), visible to both the merchant (`/wallet`) and the platform administrator (`/admin`).
-7. **Simultaneous Multi-Merchant Per-Tab Isolation:** Encrypted per-tab `X-Storology-Tab-Token` authentication enabling multiple merchants and the platform admin to operate concurrently in separate tabs of the same browser without cookie clobbering.
-8. **Unified Platform Admin Portal (`/admin`):** Single-role platform governance dashboard with live GMV, 1% commission analytics, category breakdown, paginated stores & platform-wide orders, Admin role promotion/revocation, and account blocking/unblocking with lockout enforcement.
-9. **Automated QA, CI/CD & Live Cloud Deployment:** Zero-warning `.NET 11` build, 4 automated test projects, a 98-request / 183-assertion Postman E2E suite, GitHub Actions CI/CD, and live production deployment across **Railway** (Backend + PostgreSQL + Redis + Persistent Volume) and **Vercel** (Dashboard + Storefront).
+### 1.1 Business Context & Market Problem (Per `Storology Business Plan.pdf`, Pages 1–4)
+The official Business Plan identifies a massive structural gap in the **60 Billion EGP Egyptian e-commerce market** (6th Economic Census 2022/2023), validated by local demand signals (a single Egyptian competitor, EasyOrders, processes **150,000+ daily orders**, **33%+ of Egyptian e-commerce shipments**, and **20,000+ active Meta ads** across tens of thousands of merchants):
 
-### 1.2 Business Plan Requirements → Cycle 1 Implementation Traceability
+1. **Global Platforms (e.g., Shopify — \$29–\$39/mo up to \$2,300/mo + 2.9% + \$0.30 payment fees):** Built for Western markets — force merchants to pay mandatory USD monthly subscriptions *before their first sale*, lack local Egyptian payment gateways/wallets/COD, lack local shipping carriers and local dropshipping, and offer weak Arabic RTL UX.
+2. **Local Egyptian Tools (e.g., EasyOrders — free + \$0.04/order or \$100/mo; other local platforms — 1,250 to 12,000+ EGP/yr up to 100,000+ EGP/yr):** Solve only part of the local puzzle — suffer from weak storefront themes (even on paid tiers), inferior merchant dashboards, no global dropshipping or multi-market architecture, and disconnected third-party tools.
 
-| Business Plan Directive | Implemented Cycle 1 Component | Concrete Verification Proof |
+**Storology's Business Plan Value Proposition & Target Market (Pages 2–5):**
+- **Zero Mandatory Monthly Subscription:** Merchants pay **only when they sell**.
+- **Core Pricing Model (Page 5):** **1% commission on every standard store order**, automatically deducted from the merchant's **Wallet** (`10 EGP` per `1,000 EGP` order), with future Cycle 2+ expansion into **2% Multi-Vendor Marketplace commission**, in-platform **Ad Campaign commission**, and **Platform Credits**.
+- **6 Target Customer Segments (Page 3):** (1) Small & Medium Businesses (SMBs, solo merchants, productive families), (2) Multi-vendor Marketplaces & large merchants, (3) Marketplace Vendors, (4) Affiliate Marketers, (5) Dropshippers, and (6) **Pharmacies & Supermarkets (`الصيدليات وأصحاب السوبر ماركت`)** — predominantly aged **20–45**, with **mobile-first shopping habits** and rapid individual adoption decisions.
+- **Growth & Geographic Rollout (Pages 3 & 6):** Target **1,000 to 3,000 active stores in the first 12 months**, launching in **Phase 1: Egypt** (Cairo, Giza, Alexandria first — highest density of merchants and shipping carriers — then all Egyptian governorates, 100% online via Meta, TikTok, and YouTube channels), followed by **Phase 2: Kuwait, Saudi Arabia, UAE, and broader MENA/Global** (multi-currency & multi-language ready).
+
+### 1.2 What Cycle 1 (MVP / Prototype) Entails & Confirmation That All Requirements Are Met
+In **Section 6 (Operations — Development & Delivery Steps, Page 6)** of `Storology Business Plan.pdf`, the execution plan defines **Step 1 (MVP / Prototype)** → **Step 2 (1–2 Week Pilot Testing on Live Stores)** → **Step 3 (Egypt Launch, then GCC)**.
+
+**Cycle 1 represents the complete, production-grade delivery of Step 1 (MVP / Prototype) ready immediately for Step 2 (Live Pilot Testing). Every single Cycle 1 requirement from the Business Plan has been 100% met and implemented:**
+
+1. **Zero-Friction Merchant Acquisition & 5-Step Guided Onboarding:** Self-service merchant registration, server-issued 6-digit OTP verification (with an on-screen verification code banner + 1-click auto-fill for seamless demo testing), and a 5-step guided wizard to select a store vertical, check and reserve a unique store slug, configure Egyptian governorate shipping, and launch immediately.
+2. **High-Quality Multi-Vertical Storefronts — Directly Answering Competitor Theme Weakness (Pages 2–4):** Instant, mobile-first, SEO-friendly server-rendered storefronts at clean full-word URLs (`/store/<slug>`) with **3 distinct vertical themes and page layouts** — directly serving the Business Plan's target segments:
+   - **Fashion (`ملابس وأزياء`)** — Emerald Green (`#0B6B4F`), split editorial hero (`بيت القطن` — `/store/bayt-elqotn`)
+   - **Pharmacy (`صيدلية`)** — Clinical Sky-Blue (`#0369A1`), reversed clinical hero, 4-column fast grid (`صيدلية الشفاء` — `/store/alshifa-pharmacy`, directly serving the Business Plan's Pharmacy segment!)
+   - **Accessories (`إكسسوارات`)** — Warm Champagne Gold (`#8C5628`), centered luxury boutique layout (`متجر ديمو` — `/store/demo-store`)
+3. **Catalog, Multi-Variant Inventory & Atomic Stock Reservations:** Full CRUD for products and SKU variants (size, color, weight, stock), magic-byte-validated studio image uploads to persistent volume storage, cross-tenant isolation, and atomic stock reservation with TTL expiration to prevent overselling.
+4. **Local Egyptian Payment Gateway Integration (Paymob Egypt — Test-Mode Hardened) & Dev Simulator:** Production-ready integration with the **Paymob Egypt Intention API**, strictly hardened to **Test Mode Only** (`egy_pk_test_` / `egy_sk_test_`) for Cycle 1 demo safety, with Data-Protected credentials at rest, `+20` Egyptian phone normalization, 20-field HMAC-SHA512 webhook verification, and an optional Dev Fake Payment Gateway for instant zero-dependency pilot demos.
+5. **Real-Time Order Fulfillment, Shipping Lifecycle & Live Customer Tracking:** SignalR WebSockets pushing live order alerts to merchants (`MerchantHub`) and real-time shipment timeline updates to shoppers (`TrackingHub`), paired with public tracking lookup (`OrderNumber + Phone` or signed `TrackingToken`) and a step-by-step Dev Shipping Simulator.
+6. **Exact 1% Wallet Commission Revenue Engine (Business Plan Page 5):** Every confirmed paid order automatically calculates and deducts the exact **1% platform commission** (`10 EGP` per `1,000 EGP` order) in integer EGP piasters inside `StoreWallet` + `WalletEntry`, paired with an interactive **1% Commission Calculator** in the Merchant Dashboard and platform-wide GMV/commission reporting in `/admin`.
+7. **Simultaneous Multi-Merchant Per-Tab Isolation:** Encrypted per-tab `X-Storology-Tab-Token` authentication enabling multiple merchants and the platform admin to operate concurrently in separate browser tabs without cookie clobbering.
+8. **Unified Platform Admin Portal (`/admin`):** Single-role platform governance dashboard with live GMV, 1% commission analytics, category breakdown, paginated stores & platform-wide orders, Admin role promotion/revocation, and user account blocking/unblocking with Identity lockout enforcement.
+9. **Mobile-First Responsive RTL Design (Business Plan Page 3 — Mobile Shopping Habits):** Full mobile (`360px+`), tablet (`768px+`), and desktop (`1280px+`) responsiveness across Landing Page, all 3 Storefront themes, Cart/Checkout, Login, 5-Step Onboarding, Merchant Dashboard, and Admin Portal.
+10. **Automated QA, CI/CD & Live Cloud Deployment (Ready for Step 2 Pilot Testing):** Zero-warning `.NET 11` build, 4 automated test projects, a **98-request / 183-assertion Postman E2E suite**, GitHub Actions CI/CD, and live cloud deployment across **Railway** (`.NET 11` API + PostgreSQL + Redis 7 + `/data` Volume) and **Vercel** (Dashboard + Astro SSR Storefront).
+
+### 1.3 Cycle 1 (Delivered & Live) vs. Cycle 2+ (Business Plan Expansion Roadmap)
+
+To demonstrate disciplined engineering scope management, Cycle 1 delivers the complete core commerce, payment, shipping, wallet, multi-theme, and admin foundation while keeping the Clean Architecture modular and ready for Cycle 2+ Business Plan features:
+
+| Capability from `Storology Business Plan.pdf` | Cycle 1 Status (This Demo) | Architecture Readiness for Cycle 2+ |
 | :--- | :--- | :--- |
-| **Zero monthly fee, 1% commission per paid order** | `StoreWallet` + `WalletEntry` ledger auto-deducting `1%` on confirmed payments | `GET /api/merchant/wallet` & `GET /api/platform/overview` (`commissionRatePercent: 1.0`) |
-| **Arabic-first Egyptian commerce UX (EGP, governorates, RTL)** | Full RTL UI with `Alexandria Variable` font, integer EGP piasters (`Money`), 27 Egyptian governorates, `+20` phone normalization | Live Dashboard & Storefront (`bayt-elqotn`, `alshifa-pharmacy`, `demo-store`) |
-| **Support multiple retail verticals with distinct brand feel** | 5-Step Onboarding Wizard + `storeTheme.ts` / `storefront-theme.css` (Fashion Emerald, Pharmacy Sky-Blue, Accessories Champagne Gold) | 3 live themed storefronts on Vercel with distinct layouts & themed Cart/Checkout |
-| **Prevent overselling & duplicate charges under concurrency** | `StockReservation` TTL + PostgreSQL `xmin` optimistic concurrency + `Idempotency-Key` (`IdempotencyRecord`) + DB check constraints | Postman Folder 08 (`Idempotent Replay` + `Stock Overflow Guard`) |
-| **Local Egyptian card payments (Paymob) safe for demo** | `PaymobPaymentGateway` + `UpdatePaymentSettingsCommand` enforcing `egy_pk_test_`/`egy_sk_test_` (`400 paymob.test_mode_only`), Data Protection encryption, 20-field HMAC-SHA512 | `Storology.Application.Tests` (4/4 passing) + Postman Folders 06 & 09 |
-| **Live order & shipment visibility for merchants & shoppers** | SignalR (`MerchantHub`, `TrackingHub`), `TrackingIsland`, `ShippingSimulatorPage`, signed `TrackingToken` | Postman Folders 10 & 11 (`Tracking Timeline` updates after shipment advance) |
-| **Strict tenant isolation & clean professional URLs** | Full-word URLs (`/store/:slug`, `/merchant/:slug/*`, `/admin`), `StoreId`-scoped queries, `X-Storology-Tab-Token` per-tab isolation | Postman Folders 03 & 05 (3 concurrent tabs + cross-tenant `404` guard) |
-| **Centralized platform oversight & abuse prevention** | Unified `Admin` role (`/admin`), GMV/commission KPIs, role governance, User Block/Unblock with Identity lockout + self-protection guards | Postman Folder 12 (Block → `401` login rejected → Unblock → `200` restored) |
-| **Mobile-ready & cloud-deployable demo** | Full mobile/tablet/desktop responsive CSS across all pages, Railway Docker + Postgres + Redis + Volume, Vercel SSR + SPA, GitHub Actions CI/CD | All 6 live production endpoints return `HTTP 200`; CI & CD green on `main` |
+| Multi-tenant SaaS store builder (Zero monthly fee, Arabic RTL) | **100% Implemented & Live** | Ready for custom merchant domains & multi-language |
+| 1% Standard Store Wallet Commission (`10 EGP / 1,000 EGP`) | **100% Implemented & Live** | `WalletEntryType` extensible for 2% Marketplace & Ad Credits |
+| High-quality Storefront Themes (Fashion, Pharmacy, Accessories) | **100% Implemented & Live** | `storeTheme.ts` ready for 100+ templates & AI theme builder |
+| Local Egyptian Payment Gateway (Paymob Egypt — Test Mode Hardened) | **100% Implemented & Live** | `IPaymentGateway` abstraction ready for COD, Meeza, Instapay, Fawry, ValU, Stripe |
+| Local Shipping Lifecycle & Live Tracking | **100% Implemented & Live** | `IShippingProvider` abstraction ready for Bosta, Aramex, Mylerz, DHL |
+| Mobile-First Storefront & Responsive Merchant/Admin Dashboard | **100% Implemented & Live** | Astro SSR + React Islands + PWA-ready |
+| Unified Platform Admin Portal & User Governance | **100% Implemented & Live** | Ready for multi-vendor approvals & payout settlements |
+| Multi-Vendor Marketplace (2%), Affiliates, Dropshipping (Local/Global), Social Shorts & In-Platform Meta/TikTok Ads | **Scoped for Cycle 2+** (per Business Plan phased rollout) | Clean Architecture vertical slices + Wolverine Outbox + `StoreId`/`Currency` foundations already in place |
+
+### 1.4 Business Plan Requirements → Cycle 1 Implementation Traceability Matrix
+
+| Business Plan Reference (`Storology Business Plan.pdf`) | Implemented Cycle 1 Component | Concrete Verification Proof |
+| :--- | :--- | :--- |
+| **Page 2 & 5 — Zero monthly fee, 1% commission deducted from Wallet (`10 EGP` per `1,000 EGP`)** | `StoreWallet` + `WalletEntry` ledger auto-deducting `1%` on confirmed payments + Interactive 1% Calculator | `GET /api/merchant/wallet` & `GET /api/platform/overview` (`commissionRatePercent: 1.0`) |
+| **Page 2 & 3 — Arabic-first Egyptian UX (EGP, Cairo/Giza/Alex + all governorates, mobile-first)** | Full RTL UI (`Alexandria Variable`), integer EGP piasters (`Money`), all Egyptian governorates, `+20` phone normalization, full mobile responsiveness | Live Dashboard & Storefront on Vercel (`360px`–`1920px` verified) |
+| **Page 3 & 4 — Superior themes & Pharmacy/SMB vertical support (beating EasyOrders' weak themes)** | 5-Step Onboarding Wizard + 3 bespoke Storefront Themes (Fashion Emerald `bayt-elqotn`, Pharmacy Sky-Blue `alshifa-pharmacy`, Accessories Gold `demo-store`) | 3 live themed storefronts on Vercel with distinct hero layouts, trust bars & themed Cart/Checkout |
+| **Page 2 & 6 — Reliable order & inventory engine for high-volume Egyptian commerce** | `StockReservation` TTL + PostgreSQL `xmin` optimistic concurrency + `Idempotency-Key` (`IdempotencyRecord`) + DB `CHECK` constraints | Postman Folder 08 (`Idempotent Replay` + `Stock Overflow Guard`) |
+| **Page 2 & 6 — Local Egyptian payment gateway integration (safe for Cycle 1 demo)** | `PaymobPaymentGateway` + `UpdatePaymentSettingsCommand` enforcing `egy_pk_test_`/`egy_sk_test_` (`400 paymob.test_mode_only`), Data Protection encryption, 20-field HMAC-SHA512 | `Storology.Application.Tests` (4/4 passing) + Postman Folders 06 & 09 |
+| **Page 2 & 6 — Local shipping & live order tracking** | SignalR (`MerchantHub`, `TrackingHub`), `TrackingIsland`, `ShippingSimulatorPage`, signed `TrackingToken`, `(OrderNumber + Phone)` lookup | Postman Folders 10 & 11 (`Tracking Timeline` updates after shipment advance) |
+| **Page 2 — Multi-tenant SaaS isolation & professional merchant experience** | Full-word URLs (`/store/:slug`, `/merchant/:slug/*`, `/admin`), `StoreId`-scoped queries, `X-Storology-Tab-Token` per-tab isolation | Postman Folders 03 & 05 (3 concurrent tabs + cross-tenant `404` guard) |
+| **Page 6 — Platform governance & Step 2 Pilot Testing readiness** | Unified `Admin` role (`/admin`), GMV/commission KPIs, role governance, User Block/Unblock with Identity lockout + self-protection guards | Postman Folder 12 (Block → `401` login rejected → Unblock → `200` restored) |
+| **Page 6 — Step 1 MVP delivered & ready for 1–2 week live store pilot** | Railway (`.NET 11` API + PostgreSQL + Redis 7 + `/data` Volume) + Vercel (Dashboard + Astro SSR Storefront) + GitHub Actions CI/CD + 98-request Postman suite | All live production endpoints return `HTTP 200`; `98/98` Postman requests & `183/183` assertions pass live |
 
 ---
 
