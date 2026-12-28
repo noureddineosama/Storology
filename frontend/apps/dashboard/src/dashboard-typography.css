@@ -1584,3 +1584,50 @@ b {
     border-radius: 24px !important;
   }
 }
+
+/* Onboarding Wizard Responsive Layout */
+@media (max-width: 768px) {
+  .st-onb-header {
+    padding: 14px 16px !important;
+    border-radius: 20px !important;
+    gap: 12px !important;
+  }
+  .st-onb-stepper {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .st-onb-stepper::-webkit-scrollbar {
+    display: none;
+  }
+  .st-onb-stepper li {
+    white-space: nowrap;
+    flex: none;
+  }
+  .st-onb-card {
+    padding: 20px 16px !important;
+    border-radius: 22px !important;
+    gap: 18px !important;
+  }
+  .st-onb-card h1 {
+    font-size: 22px !important;
+    line-height: 1.35 !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .st-onb-footer {
+    flex-direction: column-reverse;
+    align-items: stretch !important;
+  }
+  .st-onb-footer > button {
+    width: 100%;
+    justify-content: center;
+  }
+  .st-onb-footer > span:empty {
+    display: none;
+  }
+}

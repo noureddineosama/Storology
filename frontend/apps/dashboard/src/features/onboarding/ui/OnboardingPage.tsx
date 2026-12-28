@@ -313,6 +313,7 @@ export function OnboardingPage() {
     >
       {/* Top Progress Header */}
       <header
+        className="st-onb-header"
         style={{
           width: '100%',
           maxWidth: 1040,
@@ -348,6 +349,7 @@ export function OnboardingPage() {
 
         {/* Stepper Pills */}
         <ol
+          className="st-onb-stepper"
           style={{
             listStyle: 'none',
             margin: 0,
@@ -388,7 +390,7 @@ export function OnboardingPage() {
       {/* Main Wizard Card */}
       <main
         key={step}
-        className="st-page-transition"
+        className="st-page-transition st-onb-card"
         style={{
           width: '100%',
           maxWidth: 1040,
@@ -419,7 +421,7 @@ export function OnboardingPage() {
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(270px, 100%), 1fr))', gap: 16 }}>
               {FEATURED_THEMES.map((theme) => {
                 const selected = category === theme.category;
                 return (
@@ -545,7 +547,7 @@ export function OnboardingPage() {
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 22 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: 22 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <label style={labelStyle}>
                   اسم المتجر
@@ -587,7 +589,7 @@ export function OnboardingPage() {
                     }}
                     placeholder={category === 'صيدلية' ? 'alshifa-pharmacy' : category === 'إكسسوارات' ? 'loloa-boutique' : 'my-store'}
                   />
-                  <span dir="ltr" style={{ fontSize: 12, color: '#55645E', textAlign: 'right' }}>
+                  <span dir="ltr" style={{ fontSize: 12, color: '#55645E', textAlign: 'right', wordBreak: 'break-all' }}>
                     {STOREFRONT_BASE_URL}/store/{slug || 'your-store'}
                   </span>
                 </label>
@@ -708,7 +710,7 @@ export function OnboardingPage() {
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: 16 }}>
               <label style={labelStyle}>
                 اسم صاحب المتجر
                 <input style={fieldStyle} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
@@ -748,7 +750,7 @@ export function OnboardingPage() {
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: 16 }}>
               <label style={labelStyle}>
                 سعر الشحن الثابت (ج.م)
                 <input dir="ltr" type="number" min="0" style={fieldStyle} value={shippingEgp} onChange={(e) => setShippingEgp(e.target.value)} />
@@ -763,7 +765,7 @@ export function OnboardingPage() {
               </label>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: 14 }}>
               <button
                 type="button"
                 onClick={() => setUseFakeGateway(true)}
@@ -908,10 +910,12 @@ export function OnboardingPage() {
         {/* Footer Navigation Buttons (Steps 1–4) */}
         {step < 5 && (
           <footer
+            className="st-onb-footer"
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
+              flexWrap: 'wrap',
               gap: 12,
               paddingTop: 18,
               borderTop: '1px solid #E8EEEC'
