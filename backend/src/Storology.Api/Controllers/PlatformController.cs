@@ -18,6 +18,7 @@ public sealed class PlatformController(
     UserManager<ApplicationUser> userManager) : ApiControllerBase
 {
     public sealed record SetAdminRoleRequest(bool IsAdmin);
+    public sealed record SetUserBlockedRequest(bool IsBlocked);
 
     [HttpGet("overview")]
     [Authorize(Policy = SecurityPolicies.RequireAdmin)]
@@ -162,7 +163,7 @@ public sealed class PlatformController(
         var users = await db.Users
             .AsNoTracking()
             .OrderBy(u => u.Email)
-            .Select(u => new { u.Id, u.Email, u.FullName, u.EmailConfirmed })
+            .Select(u => new { u.Id, u.Email, u.FullName, u.EmailConfirmed, u.LockoutEnd })
             .ToListAsync(ct);
 
         var roleRows = await (
@@ -181,6 +182,7 @@ public sealed class PlatformController(
             .Select(s => new { s.MerchantId, s.Name, s.Slug })
             .ToDictionaryAsync(x => x.MerchantId, x => x, ct);
 
+        var now = DateTimeOffset.UtcNow;
         var result = users.Select(u =>
         {
             rolesByUser.TryGetValue(u.Id, out var roles);
@@ -191,6 +193,7 @@ public sealed class PlatformController(
                 email = u.Email ?? string.Empty,
                 fullName = u.FullName,
                 emailVerified = u.EmailConfirmed,
+                isBlocked = u.LockoutEnd.HasValue && u.LockoutEnd.Value > now,
                 roles = roles ?? [],
                 storeName = st?.Name,
                 storeSlug = st?.Slug
@@ -228,5 +231,35 @@ public sealed class PlatformController(
 
         var updatedRoles = await userManager.GetRolesAsync(user);
         return Ok(new { userId = user.Id, roles = updatedRoles });
+    }
+
+    [HttpPost("users/{userId:guid}/block")]
+    [Authorize(Policy = SecurityPolicies.RequireAdmin)]
+    public async Task<IActionResult> SetUserBlocked(Guid userId, [FromBody] SetUserBlockedRequest req, CancellationToken ct)
+    {
+        var currentUserId = User.GetRequiredMerchantId();
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
+        {
+            return NotFound(new { detail = "المستخدم غير موجود." });
+        }
+
+        if (user.Id == currentUserId && req.IsBlocked)
+        {
+            return BadRequest(new { detail = "لا يمكنك حظر حسابك الحالي." });
+        }
+
+        if (req.IsBlocked)
+        {
+            await userManager.SetLockoutEnabledAsync(user, true);
+            await userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
+        }
+        else
+        {
+            await userManager.SetLockoutEndDateAsync(user, null);
+            await userManager.ResetAccessFailedCountAsync(user);
+        }
+
+        return Ok(new { userId = user.Id, isBlocked = req.IsBlocked });
     }
 }

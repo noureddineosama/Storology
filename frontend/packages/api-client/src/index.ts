@@ -80,6 +80,7 @@ export interface PlatformUserDto {
   email: string;
   fullName: string;
   emailVerified: boolean;
+  isBlocked: boolean;
   roles: string[];
   storeName?: string | null;
   storeSlug?: string | null;
@@ -580,6 +581,11 @@ export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
       request<{ userId: string; roles: string[] }>(`/api/platform/users/${userId}/admin-role`, {
         method: 'POST',
         body: JSON.stringify({ isAdmin })
+      }),
+    setUserBlocked: (userId: string, isBlocked: boolean) =>
+      request<{ userId: string; isBlocked: boolean }>(`/api/platform/users/${userId}/block`, {
+        method: 'POST',
+        body: JSON.stringify({ isBlocked })
       }),
 
     // Dev Simulator (authenticated merchant, store-scoped)

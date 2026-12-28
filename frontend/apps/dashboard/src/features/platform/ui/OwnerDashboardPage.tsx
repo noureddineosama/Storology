@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError } from '@storology/api-client';
+import { ApiError, type PlatformUserDto } from '@storology/api-client';
 import { formatEgp } from '@storology/ui';
 import { api } from '../../../shared/api';
 
@@ -9,6 +9,7 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
   const queryClient = useQueryClient();
   const [roleMsg, setRoleMsg] = useState<string | null>(null);
   const [roleErr, setRoleErr] = useState<string | null>(null);
+  const [confirmBlockUser, setConfirmBlockUser] = useState<PlatformUserDto | null>(null);
   const [revPage, setRevPage] = useState(1);
   const [usersPage, setUsersPage] = useState(1);
   const pageSize = 5;
@@ -34,6 +35,22 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
     },
     onError: (err) => {
       setRoleErr(err instanceof ApiError ? err.message : 'تعذر تعديل الصلاحية.');
+      setRoleMsg(null);
+    }
+  });
+
+  const blockUserMutation = useMutation({
+    mutationFn: ({ userId, isBlocked }: { userId: string; isBlocked: boolean }) =>
+      api.setUserBlocked(userId, isBlocked),
+    onSuccess: async (_, vars) => {
+      await queryClient.invalidateQueries({ queryKey: ['platform-users'] });
+      setConfirmBlockUser(null);
+      setRoleMsg(vars.isBlocked ? 'تم حظر الحساب بنجاح ولن يتمكن من تسجيل الدخول.' : 'تم فك الحظر عن الحساب بنجاح.');
+      setRoleErr(null);
+    },
+    onError: (err) => {
+      setConfirmBlockUser(null);
+      setRoleErr(err instanceof ApiError ? err.message : 'تعذر تحديث حالة الحساب.');
       setRoleMsg(null);
     }
   });
@@ -210,8 +227,9 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                   <tr style={{ background: '#F4F7F5', color: '#55645E', textAlign: 'right' }}>
                     <th style={{ padding: '12px 14px', borderRadius: '0 12px 12px 0', fontWeight: 500 }}>المستخدم</th>
                     <th style={{ padding: '12px 14px', fontWeight: 500 }}>المتجر المرتبط</th>
+                    <th style={{ padding: '12px 14px', fontWeight: 500 }}>الحالة</th>
                     <th style={{ padding: '12px 14px', fontWeight: 500 }}>الصلاحيات</th>
-                    <th style={{ padding: '12px 14px', borderRadius: '12px 0 0 12px', fontWeight: 500 }}>إدارة صلاحية المشرف</th>
+                    <th style={{ padding: '12px 14px', borderRadius: '12px 0 0 12px', fontWeight: 500 }}>الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody key={`users-${safeUsersPage}`} className="st-list-transition">
@@ -225,6 +243,20 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                         </td>
                         <td style={{ padding: '14px', color: '#55645E' }}>
                           {u.storeName ? `${u.storeName} (/store/${u.storeSlug})` : '—'}
+                        </td>
+                        <td style={{ padding: '14px' }}>
+                          <span
+                            style={{
+                              padding: '3px 10px',
+                              borderRadius: 99,
+                              fontSize: 12,
+                              fontWeight: 600,
+                              background: u.isBlocked ? '#FDF2F2' : '#E2F6ED',
+                              color: u.isBlocked ? '#B42318' : '#0B6B4F'
+                            }}
+                          >
+                            {u.isBlocked ? 'محظور' : 'نشط'}
+                          </span>
                         </td>
                         <td style={{ padding: '14px' }}>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -246,25 +278,46 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                           </div>
                         </td>
                         <td style={{ padding: '14px' }}>
-                          <button
-                            type="button"
-                            disabled={toggleAdminMutation.isPending}
-                            onClick={() => toggleAdminMutation.mutate({ userId: u.userId, isAdmin: !isAdminAccount })}
-                            style={{
-                              minHeight: 36,
-                              padding: '0 14px',
-                              borderRadius: 99,
-                              border: isAdminAccount ? '1px solid #F3D4D1' : 0,
-                              background: isAdminAccount ? '#FDF2F2' : '#E2F6ED',
-                              color: isAdminAccount ? '#B42318' : '#0B6B4F',
-                              fontFamily: 'inherit',
-                              fontSize: 12.5,
-                              fontWeight: 600,
-                              cursor: 'pointer'
-                            }}
-                          >
-                            {isAdminAccount ? 'إزالة صلاحية المشرف' : 'ترقية لمشرف (Admin)'}
-                          </button>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                            <button
+                              type="button"
+                              disabled={toggleAdminMutation.isPending}
+                              onClick={() => toggleAdminMutation.mutate({ userId: u.userId, isAdmin: !isAdminAccount })}
+                              style={{
+                                minHeight: 36,
+                                padding: '0 14px',
+                                borderRadius: 99,
+                                border: isAdminAccount ? '1px solid #F3D4D1' : 0,
+                                background: isAdminAccount ? '#FDF2F2' : '#E2F6ED',
+                                color: isAdminAccount ? '#B42318' : '#0B6B4F',
+                                fontFamily: 'inherit',
+                                fontSize: 12.5,
+                                fontWeight: 600,
+                                cursor: 'pointer'
+                              }}
+                            >
+                              {isAdminAccount ? 'إزالة صلاحية المشرف' : 'ترقية لمشرف (Admin)'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={blockUserMutation.isPending}
+                              onClick={() => setConfirmBlockUser(u)}
+                              style={{
+                                minHeight: 36,
+                                padding: '0 14px',
+                                borderRadius: 99,
+                                border: u.isBlocked ? '1px solid #B7E4D1' : '1px solid #F3D4D1',
+                                background: u.isBlocked ? '#F1FAF5' : '#FFFFFF',
+                                color: u.isBlocked ? '#0B6B4F' : '#B42318',
+                                fontFamily: 'inherit',
+                                fontSize: 12.5,
+                                fontWeight: 600,
+                                cursor: 'pointer'
+                              }}
+                            >
+                              {u.isBlocked ? 'فك الحظر' : 'حظر الحساب'}
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -288,6 +341,129 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
             </div>
           )}
         </section>
+      )}
+
+      {/* Block / Unblock Confirmation Modal */}
+      {confirmBlockUser && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="st-modal-backdrop"
+          onClick={() => !blockUserMutation.isPending && setConfirmBlockUser(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 250,
+            background: 'rgba(12, 16, 15, 0.42)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20
+          }}
+        >
+          <div
+            className="st-modal-panel"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 440,
+              background: '#FFFFFF',
+              border: '1px solid #DDE7E2',
+              borderRadius: 26,
+              padding: '28px 28px 24px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16,
+              boxShadow: '0 24px 60px -24px rgba(12, 16, 15, 0.28)'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <span
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 14,
+                  flex: 'none',
+                  background: confirmBlockUser.isBlocked ? '#E2F6ED' : '#FDF2F2',
+                  color: confirmBlockUser.isBlocked ? '#0B6B4F' : '#B42318',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 20,
+                  fontWeight: 700
+                }}
+              >
+                {confirmBlockUser.isBlocked ? '✓' : '!'}
+              </span>
+              <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, color: '#0C100F' }}>
+                {confirmBlockUser.isBlocked ? 'تأكيد فك الحظر' : 'تأكيد حظر الحساب'}
+              </h2>
+            </div>
+
+            <p style={{ margin: 0, fontSize: 14.5, color: '#55645E', lineHeight: 1.7 }}>
+              {confirmBlockUser.isBlocked ? (
+                <>
+                  هل تريد فك الحظر عن حساب <strong>{confirmBlockUser.fullName}</strong> (<span dir="ltr">{confirmBlockUser.email}</span>) والسماح له بتسجيل الدخول مرة أخرى؟
+                </>
+              ) : (
+                <>
+                  هل أنت متأكد من حظر حساب <strong>{confirmBlockUser.fullName}</strong> (<span dir="ltr">{confirmBlockUser.email}</span>)؟ لن يتمكن المستخدم من تسجيل الدخول حتى يتم فك الحظر.
+                </>
+              )}
+            </p>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
+              <button
+                type="button"
+                disabled={blockUserMutation.isPending}
+                onClick={() => setConfirmBlockUser(null)}
+                style={{
+                  minHeight: 42,
+                  padding: '0 20px',
+                  borderRadius: 99,
+                  border: '1px solid #D5DEDB',
+                  background: '#FFFFFF',
+                  color: '#0C100F',
+                  fontFamily: 'inherit',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  cursor: 'pointer'
+                }}
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                disabled={blockUserMutation.isPending}
+                onClick={() =>
+                  blockUserMutation.mutate({
+                    userId: confirmBlockUser.userId,
+                    isBlocked: !confirmBlockUser.isBlocked
+                  })
+                }
+                style={{
+                  minHeight: 42,
+                  padding: '0 22px',
+                  borderRadius: 99,
+                  border: 0,
+                  background: confirmBlockUser.isBlocked ? '#0B6B4F' : '#B42318',
+                  color: '#FFFFFF',
+                  fontFamily: 'inherit',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  cursor: blockUserMutation.isPending ? 'wait' : 'pointer'
+                }}
+              >
+                {blockUserMutation.isPending
+                  ? 'جاري التنفيذ...'
+                  : confirmBlockUser.isBlocked
+                    ? 'تأكيد فك الحظر'
+                    : 'تأكيد الحظر'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
