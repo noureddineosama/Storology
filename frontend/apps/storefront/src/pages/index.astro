@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { PublicProfileIsland } from '../features/auth/ui/PublicProfileIsland';
 import { DASHBOARD_URL } from '../shared/api';
 ---
 <BaseLayout title="Storology — ابدأ متجرك الإلكتروني">
@@ -519,14 +520,7 @@ import { DASHBOARD_URL } from '../shared/api';
           <a href="/store/bayt-elqotn" class="lp-nav-link">متجر بيت القطن</a>
         </nav>
 
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <a href={`${DASHBOARD_URL}/login`} class="lp-btn-soft" style="min-height: 40px; padding: 0 18px; font-size: 13.5px;">
-            دخول التاجر
-          </a>
-          <a href={`${DASHBOARD_URL}/login?mode=signup`} class="lp-btn-primary" style="min-height: 40px; padding: 0 20px; font-size: 13.5px;">
-            ابدأ متجرك ←
-          </a>
-        </div>
+        <PublicProfileIsland client:load variant="landing" />
       </header>
     </div>
 

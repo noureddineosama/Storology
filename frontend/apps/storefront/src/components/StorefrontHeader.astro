@@ -1,5 +1,6 @@
 ---
 import { CartBadgeIsland } from '../features/cart/ui/CartBadgeIsland';
+import { PublicProfileIsland } from '../features/auth/ui/PublicProfileIsland';
 
 interface Props {
   storeId: string;
@@ -40,6 +41,8 @@ const uniqueCategories = Array.from(new Set(categories)).slice(0, 4);
       ) : (
         <CartBadgeIsland client:load storeId={storeId} slug={slug} />
       )}
+
+      <PublicProfileIsland client:load variant="storefront" />
 
       <details class="st-nav-m">
         <summary aria-label="القائمة">
