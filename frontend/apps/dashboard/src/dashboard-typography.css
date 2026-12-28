@@ -1161,17 +1161,29 @@ b {
   }
 }
 
-/* Tablet: 768px to 1279px — hero full width; wallet & total orders side by side; mid stacked; normal scroll */
+/* Tablet & Mobile (<= 1279px): NEVER use flex-basis: 0 on main/transition/headers so nothing collapses or overlaps */
 @media (max-width: 1279px) {
+  .st-merchant-main,
+  .st-page-transition,
   .st-cockpit,
   .st-cockpit-top,
   .st-cockpit-orders,
   .st-dash-summary-card,
   .st-dash-table-shell,
   .st-dash-chart-wrap {
-    flex: none;
-    height: auto;
-    min-height: auto;
+    flex: none !important;
+    height: auto !important;
+    min-height: auto !important;
+  }
+  .st-merchant-main > div,
+  .st-page-transition > div {
+    flex: none !important;
+    min-height: auto !important;
+  }
+  .st-merchant-main > div > header,
+  .st-page-transition > div > header {
+    flex: none !important;
+    height: auto !important;
   }
   .st-dash-hero {
     overflow: hidden;
@@ -1239,7 +1251,7 @@ b {
 @media (max-width: 767px) {
   .st-merchant-shell {
     flex-direction: column;
-    padding: 0.875rem 0.875rem 6.5rem;
+    padding: 0.875rem 0.875rem 7rem !important;
     gap: 0.875rem;
     min-height: 100dvh;
     height: auto;
@@ -1509,9 +1521,12 @@ b {
 
 /* Mobile & Tablet global header, aside, and modal polish */
 @media (max-width: 1024px) {
-  .st-settings-aside {
+  .st-settings-aside,
+  .st-merchant-main aside,
+  .st-page-transition aside {
     max-width: none !important;
     flex-basis: 100% !important;
+    width: 100% !important;
   }
 }
 
@@ -1530,5 +1545,13 @@ b {
   }
   .st-settings-kv-row {
     flex-wrap: wrap;
+  }
+  .st-prod-row {
+    min-width: 680px;
+    font-size: 13px;
+  }
+  .st-wallet-row {
+    min-width: 520px;
+    font-size: 13px;
   }
 }

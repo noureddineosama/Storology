@@ -634,7 +634,7 @@ export function SettingsPage() {
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>المحافظة</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{governorate || '—'}</div>
                     </div>
-                    <div className="st-settings-field-tile" style={{ gridColumn: 'span 2' }} onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('contact'); }}>
+                    <div className="st-settings-field-tile st-resp-span-2" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('contact'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>عنوان الاستلام</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{pickupAddress || '—'}</div>
                     </div>
@@ -643,7 +643,7 @@ export function SettingsPage() {
               </div>
 
               {/* Right/Left Aside: Store Preview + Launch Checklist */}
-              <aside style={{ flex: '1 1 360px', maxWidth: 420, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <aside className="st-settings-aside" style={{ flex: '1 1 360px', maxWidth: 420, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <section style={{ ...cardStyle, padding: 22 }}>
                   <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>معاينة المتجر</h2>
                   <div
