@@ -245,8 +245,8 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
         </section>
       )}
 
-      {/* ORDERS TABLE (shown in overview + orders) */}
-      {(section === 'overview' || section === 'orders') && (
+      {/* ORDERS TABLE (shown only in orders section) */}
+      {section === 'orders' && (
         <section style={{ background: '#FFFFFF', border: '1px solid #E3E9E6', borderRadius: 24, padding: '22px 26px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>أحدث الطلبات على المنصة</h2>
           <div style={{ overflowX: 'auto' }}>
@@ -262,7 +262,7 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
                 </tr>
               </thead>
               <tbody>
-                {data.recentOrders.slice(0, section === 'overview' ? 8 : 20).map((ord) => {
+                {data.recentOrders.slice(0, 20).map((ord) => {
                   const st = orderStatusLabel(ord.status);
                   return (
                     <tr key={ord.orderId} style={{ borderBottom: '1px solid #EDF1EF' }}>
