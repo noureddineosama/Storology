@@ -19,5 +19,8 @@ export function resolveProductImage(
   if (h.includes('kids') || h.includes('أطفال') || h.includes('اطفال')) {
     return '/product-kids.jpg';
   }
-  return '/product-tee.jpg';
+  if (h.includes('tee') || h.includes('تيشيرت') || h.includes('قطن')) {
+    return '/product-tee.jpg';
+  }
+  return '/store-cover-default.jpg';
 }

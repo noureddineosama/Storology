@@ -95,11 +95,11 @@ public sealed class DemoDataSeeder(
             productsFactory: storeId =>
             {
                 var p1 = Product.Create(storeId, "شنطة ظهر عملية", "everyday-backpack", "شنط",
-                    "شنطة ظهر مقاومة للماء مناسبة للعمل والجامعة.", null, null, true, true, now).Value;
+                    "شنطة ظهر مقاومة للماء مناسبة للعمل والجامعة.", "/uploads/seed/product-backpack.jpg", null, true, true, now).Value;
                 p1.AddVariant("DM-BAG-01", "قياسي", "أسود", 48_000, 18, 650);
 
                 var p2 = Product.Create(storeId, "مج حراري ستانلس", "thermal-mug", "إكسسوارات",
-                    "يحفظ الحرارة لمدة 8 ساعات.", null, null, true, false, now).Value;
+                    "يحفظ الحرارة لمدة 8 ساعات.", "/uploads/seed/product-mug.jpg", null, true, false, now).Value;
                 p2.AddVariant("DM-MUG-01", "500ml", "أخضر", 19_000, 30, 320);
 
                 return [p1, p2];
@@ -124,15 +124,15 @@ public sealed class DemoDataSeeder(
             productsFactory: storeId =>
             {
                 var p1 = Product.Create(storeId, "فيتامين د3 1000 وحدة", "vitamin-d3-1000", "فيتامينات",
-                    "مكمل غذائي لدعم المناعة وصحة العظام — 60 كبسولة.", null, null, true, true, now).Value;
+                    "مكمل غذائي لدعم المناعة وصحة العظام — 60 كبسولة.", "/uploads/seed/product-vitamin-d3.jpg", null, true, true, now).Value;
                 p1.AddVariant("PH-VD3-60", "60 كبسولة", null, 18_500, 40, 120);
 
                 var p2 = Product.Create(storeId, "غسول وجه طبي لطيف", "gentle-med-cleanser", "عناية بالبشرة",
-                    "غسول طبي خالٍ من العطور مناسب للبشرة الحساسة والمختلطة.", null, null, true, true, now).Value;
+                    "غسول طبي خالٍ من العطور مناسب للبشرة الحساسة والمختلطة.", "/uploads/seed/product-cleanser.jpg", null, true, true, now).Value;
                 p2.AddVariant("PH-CLN-200", "200 مل", null, 24_000, 28, 260);
 
                 var p3 = Product.Create(storeId, "واقي شمس طبي SPF 50+", "medical-sunscreen-50", "عناية بالبشرة",
-                    "حماية عالية واسعة الطيف ضد أشعة الشمس بتركيبة خفيفة غير دهنية.", null, null, true, false, now).Value;
+                    "حماية عالية واسعة الطيف ضد أشعة الشمس بتركيبة خفيفة غير دهنية.", "/uploads/seed/product-sunscreen.jpg", null, true, false, now).Value;
                 p3.AddVariant("PH-SUN-50", "50 مل", null, 31_000, 19, 95);
 
                 return [p1, p2, p3];

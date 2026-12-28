@@ -56,17 +56,19 @@ const mainPhoto = page
             />
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;">
-            <div style="height: 130px; border-radius: 20px; overflow: hidden; border: 1px solid #DDE7E2;">
-              <img src="/product-tee.jpg" alt="تيشيرت قطن مصري" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+          {page.product.galleryUrls && page.product.galleryUrls.length > 1 && (
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;">
+              {page.product.galleryUrls.slice(0, 3).map((url) => (
+                <div style="height: 130px; border-radius: 20px; overflow: hidden; border: 1px solid var(--sf-border, #DDE7E2);">
+                  <img
+                    src={resolveProductImage(url, page.product.name)}
+                    alt={page.product.name}
+                    style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                  />
+                </div>
+              ))}
             </div>
-            <div style="height: 130px; border-radius: 20px; overflow: hidden; border: 1px solid #DDE7E2;">
-              <img src="/product-hoodie.jpg" alt="هودي شتوي" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
-            </div>
-            <div style="height: 130px; border-radius: 20px; overflow: hidden; border: 1px solid #DDE7E2;">
-              <img src="/product-kids.jpg" alt="تيشيرت أطفال" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
-            </div>
-          </div>
+          )}
         </div>
 
         <div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 20px;">
