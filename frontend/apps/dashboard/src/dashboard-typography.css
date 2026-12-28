@@ -1565,7 +1565,6 @@ b {
     gap: 16px !important;
   }
   .st-login-main {
-    order: -1;
     width: 100% !important;
     padding: 0 !important;
   }
