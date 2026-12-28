@@ -431,4 +431,196 @@ This project was not merely written — every layer has been **compiled with zer
 
 ---
 
+## 7. Complete Database Schema, Entities, Constraints & Concurrency Model
+
+Storology's PostgreSQL database is managed via **EF Core 11** code-first migrations (`StorologyDbContext`) alongside **WolverineFx's** transactional outbox schema (`wolverine`). Every tenant table enforces strict `StoreId` scoping, UUIDv7 client-generated primary keys (`Guid.CreateVersion7()` + `.ValueGeneratedNever()`), and relational integrity.
+
+| Table (`PostgreSQL`) | Domain Entity / Aggregate | Key Columns & Value Objects | Indexes, Constraints & Concurrency |
+| :--- | :--- | :--- | :--- |
+| `AspNetUsers` / `AspNetRoles` | `ApplicationUser` (Identity) | `Id`, `Email`, `FullName`, `EmailConfirmed`, `LockoutEnd`, `LockoutEnabled` | Unique normalized email; unified `Admin` + `Merchant` roles; lockout powers Admin User Block (`+100 years`) |
+| `merchants` | `Merchant` | `Id`, `Email`, `FullName`, `EmailVerified`, `VerificationCodeHash`, `VerificationCodeExpiresAtUtc` | Unique `Email`; hashed 6-digit OTP with 15-min TTL |
+| `stores` | `Store` | `Id`, `MerchantId`, `Name`, `Slug` (`StoreSlug`), `Category`, `Tagline`, `Description`, `LogoUrl`, `CoverUrl`, `OwnerName`, `ContactEmail`, `ContactPhone`, `WhatsApp`, `Governorate`, `PickupAddress`, `FlatShippingFeePiasters`, `Currency` (`EGP`), `DeliveryEta`, `ReturnPolicy`, `PrivacyPolicy` | Unique `Slug`; 1:1 `MerchantId` relationship |
+| `store_payment_settings` | `StorePaymentSettings` | `Id`, `StoreId`, `PaymobCardEnabled`, `PublicKey`, `EncryptedSecretKey`, `EncryptedHmacSecret`, `CardIntegrationId`, `UseFakeGateway` | Unique `StoreId`; secrets encrypted at rest via ASP.NET Core Data Protection |
+| `products` | `Product` | `Id`, `StoreId`, `Name`, `Slug`, `Category`, `Description`, `PrimaryImageUrl`, `GalleryUrls` (JSON), `IsPublished`, `IsFeatured`, `IsDeleted`, `Version` (`xmin`) | Unique `(StoreId, Slug)`; index `(StoreId, IsPublished, IsDeleted)`; PostgreSQL `xmin` row version; `.ValueGeneratedNever()` |
+| `product_variants` | `ProductVariant` | `Id`, `StoreId`, `ProductId`, `Sku`, `Size`, `Color`, `PricePiasters`, `StockOnHand`, `StockReserved`, `WeightGrams`, `Version` (`xmin`) | Unique `(StoreId, Sku)`; index `(StoreId, ProductId)`; `CHECK ("PricePiasters" > 0)`; `CHECK ("StockOnHand" >= 0 AND "StockReserved" >= 0 AND "StockReserved" <= "StockOnHand")`; `xmin` row version; `.ValueGeneratedNever()` |
+| `stock_reservations` | `StockReservation` | `Id`, `StoreId`, `OrderId`, `VariantId`, `Quantity`, `Status` (`Active`/`Committed`/`Released`/`Expired`), `ExpiresAtUtc` | `CHECK ("Quantity" > 0)`; indexes `(StoreId, OrderId)` and `(Status, ExpiresAtUtc)` for background expiry sweep |
+| `customers` | `Customer` | `Id`, `StoreId`, `FullName`, `Phone`, `AltPhone`, `Email` | Scoped per `StoreId` for tenant privacy |
+| `orders` | `Order` | `Id`, `StoreId`, `CustomerId`, `OrderNumber` (`ST-XXXX`), `Status`, `PaymentStatus`, `NeedsRefund`, `NeedsRefundReason`, `SubtotalPiasters`, `ShippingFeePiasters`, `TotalPiasters`, `Currency`, `Governorate`, `Area`, `Street`, `Building`, `Floor`, `Apartment`, `DeliveryNotes`, `PaidAtUtc`, `CompletedAtUtc` | Unique `(StoreId, OrderNumber)`; integer piaster totals (`Money`); cascade delete on `order_items` |
+| `order_items` | `OrderItem` | `Id`, `OrderId`, `ProductId`, `VariantId`, `ProductName`, `VariantLabel`, `Sku`, `UnitPricePiasters`, `Quantity`, `LineTotalPiasters` | Snapshot of product/SKU/price at checkout time so future catalog edits never alter historical orders |
+| `payment_attempts` | `PaymentAttempt` | `Id`, `StoreId`, `OrderId`, `Provider`, `AmountPiasters`, `Currency`, `Status`, `ExternalIntentionId`, `ExternalTransactionId`, `CheckoutUrl`, `HmacVerified`, `FailureReason` | Linked to Paymob `merchant_order_id` (`PaymentAttempt.Id`) |
+| `payment_callbacks` | `PaymentCallback` | `Id`, `Provider`, `ExternalTransactionId`, `PaymentAttemptId`, `RawPayload`, `Signature`, `HmacVerified`, `ProcessedAtUtc` | Idempotent Webhook Inbox preventing duplicate processing of retried gateway callbacks |
+| `shipments` | `Shipment` | `Id`, `StoreId`, `OrderId`, `TrackingNumber`, `Carrier`, `Status` (`Created` → `PickedUp` → `InTransit` → `OutForDelivery` → `Delivered`), `TotalWeightGrams`, `EtaFromUtc`, `EtaToUtc` | 1:1 with `Order`; powers public tracking & Dev Shipping Simulator |
+| `shipment_events` | `ShipmentEvent` | `Id`, `ShipmentId`, `Status`, `TitleAr`, `DescriptionAr`, `OccurredAtUtc` | Full Arabic chronological audit trail displayed in `TrackingIsland` |
+| `store_wallets` | `StoreWallet` | `Id`, `StoreId`, `BalancePiasters`, `Currency`, `Version` (`xmin`) | Unique `StoreId`; seeded with `10,000` piasters (`100.00 EGP`) on store creation |
+| `wallet_entries` | `WalletEntry` | `Id`, `StoreId`, `WalletId`, `OrderId`, `EntryType` (`SeedCredit` / `OrderCommission` / `ManualAdjustment`), `AmountPiasters`, `BalanceAfterPiasters`, `Description`, `CreatedAtUtc` | Immutable financial audit log of every `1%` commission deduction |
+| `idempotency_records` | `IdempotencyRecord` | `Id`, `StoreId`, `Key`, `Operation`, `ResponseJson`, `StatusCode`, `CreatedAtUtc`, `ExpiresAtUtc` | Guarantees exact replay on duplicate `Idempotency-Key` checkout/payment calls |
+| `wolverine.*` | Wolverine Outbox / Inbox | `wolverine_incoming_envelopes`, `wolverine_outgoing_envelopes`, `wolverine_nodes` | Atomic persistence of domain events in the same DB transaction as aggregate writes |
+
+---
+
+## 8. Complete REST API & Real-Time SignalR Surface (10 Controllers + 2 Hubs)
+
+| Controller / Hub | Method & Route | Auth / Policy | Rate Limit | Responsibility & Key Contracts |
+| :--- | :--- | :--- | :--- | :--- |
+| **System** | `GET /health` | Anonymous | Global | ASP.NET Core Health Check returning `200 Healthy` |
+| **`AuthController`** | `GET /api/auth/csrf` | Anonymous | Global | Issues antiforgery token (`{ token }`) |
+| **`AuthController`** | `POST /api/auth/register` | Anonymous | `AuthRateLimit` | Creates merchant, issues 6-digit OTP, returns `201 { merchantId, email, requiresEmailVerification, verificationCode }` (`409 auth.email_exists` on duplicate) |
+| **`AuthController`** | `POST /api/auth/verify-email` | Anonymous | `AuthRateLimit` | Verifies 6-digit OTP hash & signs in merchant (`200`) |
+| **`AuthController`** | `POST /api/auth/resend-code` | Anonymous | `AuthRateLimit` | Rotates 6-digit OTP & returns `{ verificationCode }` (`200`) |
+| **`AuthController`** | `POST /api/auth/login` | Anonymous | `AuthRateLimit` | Authenticates user, enforces lockout (`401` if blocked), sets auth cookie + `X-Storology-Tab-Token` header (`200`) |
+| **`AuthController`** | `POST /api/auth/logout` | `[Authorize]` | Global | Clears auth cookie (`204 No Content`) |
+| **`AuthController`** | `GET /api/auth/me` | `[Authorize]` | Global | Returns `CurrentMerchantDto` (`merchantId`, `email`, `fullName`, `roles`, `store`) |
+| **`AuthController`** | `POST /api/auth/change-password` | `RequireMerchant` | `AuthRateLimit` | Verifies current password & updates hash (`204 No Content`) |
+| **`MerchantStoreController`** | `GET /api/merchant/store` | `RequireMerchant` | `MerchantApi` | Returns `StoreDto` (or `null` before onboarding) |
+| **`MerchantStoreController`** | `PUT /api/merchant/store` | `RequireMerchant` | `MerchantApi` | Creates or updates store profile, auto-creates default `StorePaymentSettings` & seeded `StoreWallet`, refreshes store claim, invalidates catalog cache |
+| **`MerchantStoreController`** | `GET /api/merchant/store/check-slug` | `RequireMerchant` | `MerchantApi` | Live slug availability check (`?slug=...&storeName=...`) |
+| **`MerchantProductsController`** | `GET /api/merchant/products` | `RequireStoreOwner` | `MerchantApi` | Paginated product overview (`search`, `status`, `sort`, `page`, `pageSize`) + stock/published KPIs |
+| **`MerchantProductsController`** | `GET /api/merchant/products/{productId}` | `RequireStoreOwner` | `MerchantApi` | Full `ProductDetailDto` with all variants (strictly scoped by `StoreId`) |
+| **`MerchantProductsController`** | `POST /api/merchant/products` | `RequireStoreOwner` | `MerchantApi` | Creates product + variants (`201 Created`), validates unique SKU/slug, invalidates cache |
+| **`MerchantProductsController`** | `PUT /api/merchant/products/{productId}` | `RequireStoreOwner` | `MerchantApi` | Updates product details, updates existing variants & adds new variants (`409 catalog.sku_exists` on duplicate SKU) |
+| **`MerchantProductsController`** | `DELETE /api/merchant/products/{productId}` | `RequireStoreOwner` | `MerchantApi` | Soft-deletes product (`204 No Content`), invalidates cache |
+| **`MerchantProductsController`** | `POST /api/merchant/uploads/images` | `RequireStoreOwner` | `UploadRateLimit` | Multipart image upload (`JPG`/`PNG`/`WEBP`, `<= 5 MB`, magic-byte verified) → `{ url: "/uploads/..." }` |
+| **`MerchantPaymentsController`** | `GET /api/merchant/payments/settings` | `RequireStoreOwner` | `MerchantApi` | Returns `PaymentSettingsDto` (`hasSecretKey`, `hasHmacSecret`, `webhookUrl`, `useFakeGateway`, `fakeGatewayAllowed`) — never leaks plaintext secrets |
+| **`MerchantPaymentsController`** | `PUT /api/merchant/payments/settings` | `RequireStoreOwner` | `MerchantApi` | Enforces **Test Mode Only** (`400 paymob.test_mode_only` on `egy_pk_live_`/`egy_sk_live_`), encrypts secrets at rest |
+| **`MerchantOrdersController`** | `GET /api/merchant/dashboard` | `RequireStoreOwner` | `MerchantApi` | Returns `MerchantDashboardDto` (`totalPaidSalesPiasters`, `totalOrdersCount`, `completedOrdersCount`, `totalCommissionPiasters`, `walletBalancePiasters`, `recentOrders`) |
+| **`MerchantOrdersController`** | `GET /api/merchant/orders` | `RequireStoreOwner` | `MerchantApi` | Paginated merchant orders (`status`, `page`, `pageSize`) |
+| **`MerchantOrdersController`** | `GET /api/merchant/orders/{orderId}` | `RequireStoreOwner` | `MerchantApi` | Full `MerchantOrderDetailDto` including items, customer address, `hmacVerified`, shipment, and timeline |
+| **`MerchantOrdersController`** | `POST /api/merchant/orders/{orderId}/prepare` | `RequireStoreOwner` | `MerchantApi` | Moves confirmed order to processing & creates shipment (`200`) |
+| **`MerchantOrdersController`** | `GET /api/merchant/wallet` | `RequireStoreOwner` | `MerchantApi` | Returns `MerchantWalletDto` (`currentBalancePiasters`, `commissionRatePercent: 1`, paginated `entries`) |
+| **`StorefrontController`** | `GET /api/storefront/{slug}` | Anonymous | Global | HybridCache + Redis L2 cached `StorefrontCatalogDto` (`store` + published `products`) |
+| **`StorefrontController`** | `GET /api/storefront/{slug}/products/{productSlug}` | Anonymous | Global | Public product detail + in-stock variants |
+| **`StorefrontController`** | `POST /api/storefront/{slug}/checkout` | Anonymous | `CheckoutRateLimit` | Requires `Idempotency-Key`; validates stock, reserves `StockReserved`, creates pending order (`201`) |
+| **`StorefrontController`** | `POST /api/storefront/{slug}/orders/{orderId}/pay` | Anonymous | `CheckoutRateLimit` | Requires `Idempotency-Key`; initiates Paymob Intention (Test Mode) or Fake Gateway session → `{ paymentAttemptId, checkoutUrl }` |
+| **`StorefrontController`** | `GET /api/storefront/{slug}/orders/{orderId}/status` | Anonymous | Global | Returns `orderStatus`, `paymentStatus`, and signed `trackingToken` once confirmed |
+| **`StorefrontController`** | `POST /api/storefront/{slug}/track/lookup` | Anonymous | `TrackingRateLimit` | Looks up order by `{ code, phone }` → returns signed `trackingToken` (`404` on mismatch) |
+| **`StorefrontController`** | `GET /api/storefront/{slug}/track/{trackingToken}` | Anonymous | `TrackingRateLimit` | Validates HMAC tracking token (`401 tracking.invalid_token` on invalid) → returns `PublicTrackingDto` + `events` |
+| **`WebhooksController`** | `POST /api/webhooks/{provider}` | Anonymous (HMAC) | `WebhookRateLimit` | Reads raw body + `?hmac=` / `X-Storology-Signature`, verifies 20-field HMAC-SHA512 (`401` on invalid), processes idempotently |
+| **`PlatformController`** | `GET /api/platform/overview` | `RequireAdmin` | Global | Platform-wide GMV, 1% commission, store/merchant/product/order totals, category breakdown, stores & recent orders (`403` for non-admins) |
+| **`PlatformController`** | `GET /api/platform/users` | `RequireAdmin` | Global | Lists all platform users with roles, linked store, and `isBlocked` status |
+| **`PlatformController`** | `POST /api/platform/users/{userId}/admin-role` | `RequireAdmin` | Global | Grants/revokes `Admin` role (blocks self-demotion with `400`) |
+| **`PlatformController`** | `POST /api/platform/users/{userId}/block` | `RequireAdmin` | Global | Sets/clears Identity lockout (blocks self-lock with `400`) |
+| **`DevFakePaymentController`** | `POST /api/dev/fake-payment/complete` | `[DevelopmentOnly]` | Global | Signs & dispatches simulated `pending` / `succeed` / `fail` payment callback through the exact same `ProcessPaymentCallbackCommand` pipeline |
+| **`DevShippingController`** | `GET /api/dev/shipping/shipments` & `POST /api/dev/shipping/{id}/advance` | `[DevelopmentOnly]` + `RequireStoreOwner` | Global | Lists store shipments & advances status step-by-step (auto-completing order on `Delivered`) |
+| **SignalR Hubs** | `WS /hubs/merchant` & `WS /hubs/tracking` | Tab Token / Tracking Token | Global | Real-time push notifications for new/paid orders and live shipment timeline updates |
+
+---
+
+## 9. End-to-End Business Workflows & Sequence Diagrams
+
+### 9.1 Merchant Onboarding & Store Launch Flow
+
+```mermaid
+sequenceDiagram
+    actor Merchant
+    participant Dashboard as React Dashboard (Vercel)
+    participant API as .NET 11 API (Railway)
+    participant DB as PostgreSQL
+
+    Merchant->>Dashboard: Fill Name, Email, Password on /login?mode=signup
+    Dashboard->>API: POST /api/auth/register
+    API->>DB: Create ApplicationUser + Merchant + Hashed 6-digit OTP
+    API-->>Dashboard: 201 { merchantId, email, verificationCode }
+    Dashboard-->>Merchant: Display On-Screen Server OTP Banner + 1-Click Auto-Fill
+    Merchant->>Dashboard: Submit 6-digit OTP
+    Dashboard->>API: POST /api/auth/verify-email
+    API-->>Dashboard: 200 + Auth Cookie + X-Storology-Tab-Token
+    Dashboard->>Merchant: Redirect to /onboarding (5-Step Wizard)
+    Merchant->>Dashboard: Step 1 (Theme) -> Step 2 (Identity & Live Slug Check) -> Step 3 (Contact) -> Step 4 (Shipping & Pay)
+    Dashboard->>API: PUT /api/merchant/store
+    API->>DB: Create Store + Default PaymentSettings + StoreWallet (100 EGP seed)
+    API-->>Dashboard: 200 StoreDto
+    Dashboard-->>Merchant: Step 5 Launch Ready -> /merchant/{slug}/dashboard & /store/{slug}
+```
+
+### 9.2 Customer Checkout, Paymob Verification, 1% Commission & Live Tracking
+
+```mermaid
+sequenceDiagram
+    actor Shopper
+    participant Storefront as Astro SSR Storefront (Vercel)
+    participant API as .NET 11 API (Railway)
+    participant Cache as HybridCache + Redis 7
+    participant DB as PostgreSQL + Wolverine Outbox
+    participant Paymob as Paymob Intention API (Test Mode)
+    participant Merchant as Merchant Dashboard (SignalR)
+
+    Shopper->>Storefront: GET /store/bayt-elqotn
+    Storefront->>API: GET /api/storefront/bayt-elqotn
+    API->>Cache: GetOrCreateAsync("storefront:bayt-elqotn")
+    Cache-->>API: Cached StorefrontCatalogDto
+    API-->>Storefront: 200 Catalog + Theme Metadata
+    Shopper->>API: POST /api/storefront/bayt-elqotn/checkout (Idempotency-Key)
+    API->>DB: Check IdempotencyRecord -> Reserve StockReserved -> Insert Pending Order (201)
+    Shopper->>API: POST /api/storefront/bayt-elqotn/orders/{id}/pay (Idempotency-Key)
+    API->>Paymob: Create Intention (egy_sk_test_, +20 phone, integer piasters)
+    Paymob-->>Shopper: Unified Checkout / Dev Fake Payment Page
+    Paymob->>API: POST /api/webhooks/paymob?hmac=...
+    API->>API: Constant-time 20-field HMAC-SHA512 verify
+    API->>DB: Commit StockReservation + Confirm Order + Deduct 1% WalletEntry + Enqueue Outbox Events
+    API-->>Merchant: SignalR /hubs/merchant (New Paid Order Alert)
+    Merchant->>API: POST /api/merchant/orders/{id}/prepare -> Advance Shipment
+    API-->>Shopper: SignalR /hubs/tracking (Live Shipment Timeline Update)
+```
+
+---
+
+## 10. Security, Cryptography, Rate Limiting & Hardening Matrix
+
+| Security Layer | Implementation Details | Threat Mitigated |
+| :--- | :--- | :--- |
+| **Per-Tab Session Isolation** | `IdentityAuthService` issues Data-Protected `X-Storology-Tab-Token` stored in `sessionStorage`; `TabSessionAuthenticationMiddleware` validates per request & `?tab_token=` on SignalR | Eliminates cross-tab cookie clobbering when operating multiple merchants/admin simultaneously; rejects forged tokens with `401` |
+| **Encryption at Rest** | `DataProtectionSecretProtector` encrypts Paymob `SecretKey` & `HmacSecret`; keys persisted to `/data/dp-keys` on Railway Volume | Prevents plaintext credential exposure in DB dumps & preserves keys across container redeploys |
+| **Paymob Test-Mode-Only Guard** | Rejects `egy_pk_live_` / `egy_sk_live_` in both `UpdatePaymentSettingsCommand` and `PaymobPaymentGateway` (`400 paymob.test_mode_only`) | Guarantees zero accidental live charges during Cycle 1 demo & pilot testing |
+| **Webhook Signature Verification** | 20-field lexicographical HMAC-SHA512 verified with `CryptographicOperations.FixedTimeEquals` + `PaymentCallback` idempotent inbox | Prevents forged payment confirmations, timing attacks, and replay attacks |
+| **Account Lockout & Admin Block** | Identity Lockout (5 failed attempts → 15 min) + Admin Block (`LockoutEnd = UtcNow + 100 years`) + self-block / self-demotion `400` guards | Stops brute-force logins and gives Platform Admin instant abuse kill-switch |
+| **Cross-Tenant Isolation** | Every repository query filters by authenticated `StoreId`; `MerchantLayout` URL guard blocks `/merchant/{other-slug}` | Prevents IDOR / cross-merchant data leakage (`404` on foreign product/order IDs) |
+| **Granular Rate Limiting** | 7 ASP.NET Core rate-limit policies: Global (`300/min`), Auth (`20/min` prod, `200/min` dev), Checkout (`30/min`), Tracking (`30/min`), MerchantApi (`120/min`), Upload (`20/min`), Webhook (`120` token bucket) | Protects against credential stuffing, checkout spam, upload flooding, and DDoS |
+| **File Upload Magic-Byte Check** | Validates `<= 5 MB`, MIME allowlist (`image/jpeg`, `image/png`, `image/webp`), AND binary magic bytes (`PNG`, `JPEG`, `RIFF....WEBP`) + random UUIDv7 filenames | Blocks spoofed executables/scripts disguised as images and path traversal |
+| **Cross-Site Cookie & Edge Proxy Security** | `HttpOnly`, `SameSite=None; Secure` in Production (`SameSite=Lax` in Dev), `UseForwardedHeaders` for Railway HTTPS termination, `SecurityHeadersMiddleware`, Antiforgery `X-CSRF-TOKEN` | Secures Vercel ↔ Railway cross-origin auth without leaking cookies over HTTP |
+
+---
+
+## 11. Background Jobs, Resilience, Observability & Startup Automation
+
+- **`ReservationExpiryBackgroundService`:** Periodically scans `stock_reservations` where `Status == Active && ExpiresAtUtc <= UtcNow`, releases unpurchased `StockReserved` back to available inventory, and prevents abandoned checkouts from locking merchant stock.
+- **`PaymentReconciliationBackgroundService`:** Monitors stale pending payment attempts to ensure eventual consistency if an external webhook is delayed.
+- **Outbound HTTP Resilience (`Microsoft.Extensions.Http.Resilience 11.1.0`):** `PaymobPaymentGateway`'s typed `HttpClient` uses `.AddStandardResilienceHandler()` (automatic retries with exponential backoff, circuit breaker, and 15s timeout).
+- **Observability:** Structured JSON/console logging via **Serilog 11.0.1** and distributed tracing via **OpenTelemetry 1.22.0** (`AddAspNetCoreInstrumentation`, `AddHttpClientInstrumentation`).
+- **Zero-Touch Cloud Bootstrapping:** On Railway startup, `AUTO_MIGRATE=true` automatically applies pending EF Core migrations, `SEED_DEMO_DATA=true` idempotently seeds the Platform Admin + 3 themed demo stores + products + orders, and `EnsureSeedUploadsCopied` copies bundled studio seed images into `/data/uploads/seed` without overwriting merchant uploads.
+
+---
+
+## 12. CI/CD Pipelines, Postman E2E Breakdown & Package Inventory
+
+### 12.1 GitHub Actions CI/CD Workflows
+- **CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)):** Runs on every `push` and `pull_request` to `main`/`master`:
+  1. `backend`: Restores `.NET 11`, builds `Storology.slnx` in `Release` (`TreatWarningsAsErrors=true`), and runs `Storology.Domain.Tests`, `Storology.Application.Tests`, and `Storology.Architecture.Tests` via xUnit v3.
+  2. `frontend`: Installs workspace with `pnpm 10` on Node 22, typechecks & builds `@storology/dashboard` (`tsc -b && vite build`) and `@storology/storefront` (`astro build`).
+  3. `docker`: Builds `backend/Dockerfile` on Linux (`docker build -f backend/Dockerfile backend`) to guarantee Railway build health before merge.
+- **CD ([`.github/workflows/cd.yml`](../.github/workflows/cd.yml)):** Runs automatically on every push to `main`:
+  1. Deploys `frontend/apps/dashboard` to Vercel (`storology-dashboard.vercel.app`) via Vercel CLI prebuilt production pipeline.
+  2. Deploys `frontend/apps/storefront` to Vercel (`storology-storefront.vercel.app`) with `@astrojs/vercel` serverless functions.
+  3. Railway simultaneously auto-deploys `backend/` from GitHub `main` using `backend/railway.json` + `backend/Dockerfile` with `/health` verification.
+
+### 12.2 Verified Postman E2E Collection Breakdown (`98 Requests · 183 Assertions`)
+Located at [`docs/Storology.postman_collection.json`](./Storology.postman_collection.json) (targeted at `https://storology-api-production.up.railway.app`, with `localBaseUrl` included):
+1. **01 · System, Health & Security Boundaries (5 reqs)** — `/health`, CSRF, anonymous `401` guards (with `disableCookies: true`).
+2. **02 · Auth Lifecycle (11 reqs)** — Invalid register (`400`), register (`201` + `verificationCode`), duplicate email (`409`), resend OTP, wrong OTP (`400`), wrong password (`401`), change password (wrong `400`, update `204`, restore `204`), logout (`204`).
+3. **03 · Multi-Merchant Tab Isolation (7 reqs)** — 3 concurrent merchant logins, verified per-tab `/me` isolation, tampered token rejection (`401`).
+4. **04 · Merchant Store Profile & Slugs (8 reqs)** — All 3 store profiles, slug checks (available, taken, own), negative shipping fee (`400`), safe upsert (`200`).
+5. **05 · Merchant Catalog CRUD & Uploads (13 reqs)** — Pagination, Arabic search, status/sort filters, cross-tenant `404` guard, validation (`400`), create (`201`), detail, multi-variant update, duplicate SKU (`409`), soft delete (`204`), post-delete `404`, self-contained WebP upload (`200`), invalid plain-text upload (`400 upload.invalid_type`).
+6. **06 · Paymob Test-Mode-Only Security (4 reqs)** — Settings read, live public key rejection (`400`), live secret key rejection (`400`), encrypted test key save (verifying plaintext never leaked).
+7. **07 · Public Storefront — All 3 Themes (6 reqs)** — Fashion, Pharmacy, Accessories catalogs, product detail, unknown store/product `404`s.
+8. **08 · Customer Checkout, Idempotency & Stock Guards (5 reqs)** — Missing `Idempotency-Key` (`400`), empty cart (`400`), stock overflow (`400`), valid checkout (`201`), exact idempotent replay returning identical `orderId`.
+9. **09 · Payment Initiation, Outcomes & HMAC Security (10 reqs)** — Missing key (`400`), payment initiation (`200`), forged & missing Paymob HMAC (`401`), `pending` → `succeed` callbacks, unknown attempt (`404`), and full failed-payment (`fail`) order flow.
+10. **10 · Customer Order Status & Public Tracking (5 reqs)** — Status polling, wrong phone lookup (`404`), valid lookup (`200`), public tracking timeline (`events`), invalid token (`401 tracking.invalid_token`).
+11. **11 · Merchant Dashboard, Orders, Shipping & 1% Wallet (10 reqs)** — KPIs, paginated & filtered orders, order detail (`hmacVerified: true`), prepare order, list & advance shipments twice, verify live customer tracking updates, and 1% commission wallet ledger.
+12. **12 · Platform Admin, Roles & User Block/Unblock (14 reqs)** — Admin login, platform overview, merchant `403` guards, user list, self-demotion & self-block `400` guards, promote/revoke Admin, block → `401` rejected → unblock → `200` restored, final logout cleanup.
+
+### 12.3 Exact Pinned Package Inventory
+- **Backend (`backend/Directory.Packages.props`):** `WolverineFx 7.4.3` (+ `EntityFrameworkCore`, `Postgresql`, `FluentValidation`, `RuntimeCompilation`), `Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0`, `Microsoft.EntityFrameworkCore.Design 11.0.1`, `Microsoft.AspNetCore.Identity.EntityFrameworkCore 11.0.1`, `Microsoft.Extensions.Caching.Hybrid 11.1.0`, `Microsoft.Extensions.Caching.StackExchangeRedis 11.0.1`, `Microsoft.Extensions.Http.Resilience 11.1.0`, `Microsoft.AspNetCore.OpenApi 11.0.1`, `FluentValidation 12.2.0`, `Riok.Mapperly 4.3.1`, `Serilog.AspNetCore 11.0.1`, `OpenTelemetry 1.22.0`, `MailKit 5.2.0`, `xunit.v3 4.0.4`, `Testcontainers.PostgreSql` & `Redis 4.17.0`, `NetArchTest.Rules 1.3.2`, `NSubstitute 6.2.0`.
+- **Frontend (`frontend/apps/*/package.json`):** `react 19.1.0`, `react-dom 19.1.0`, `typescript 5.8.0`, `vite 6.3.0`, `astro 5.7.0`, `@astrojs/node 9.2.0`, `@astrojs/vercel 8.2.x`, `@astrojs/react 4.3.0`, `react-router-dom 7.6.0`, `@tanstack/react-query 5.90.0`, `react-hook-form 7.56.0`, `zod 3.25.0`, `@microsoft/signalr 10.0.0`, `@fontsource-variable/alexandria 6.0.0`.
+
+---
+
 *Document generated directly from the live, deployed Cycle 1 codebase of Storology (`main` branch).*
