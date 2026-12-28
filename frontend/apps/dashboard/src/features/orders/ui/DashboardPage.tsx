@@ -616,16 +616,40 @@ export function DashboardPage() {
                     >
                       السابق
                     </button>
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        className={`st-dash-page-num ${n === currentPage ? 'is-active' : ''}`}
-                        onClick={() => setPage(n)}
-                      >
-                        {n}
-                      </button>
-                    ))}
+                    {(() => {
+                      const items: Array<number | 'ellipsis-start' | 'ellipsis-end'> = [];
+                      if (totalPages <= 5) {
+                        for (let i = 1; i <= totalPages; i++) items.push(i);
+                      } else {
+                        items.push(1);
+                        const start = Math.max(2, Math.min(currentPage - 1, totalPages - 3));
+                        const end = Math.min(totalPages - 1, Math.max(currentPage + 1, 3));
+                        if (start > 2) items.push('ellipsis-start');
+                        for (let i = start; i <= end; i++) items.push(i);
+                        if (end < totalPages - 1) items.push('ellipsis-end');
+                        items.push(totalPages);
+                      }
+                      return items.map((item) =>
+                        typeof item === 'number' ? (
+                          <button
+                            key={item}
+                            type="button"
+                            className={`st-dash-page-num ${item === currentPage ? 'is-active' : ''}`}
+                            onClick={() => setPage(item)}
+                          >
+                            {item}
+                          </button>
+                        ) : (
+                          <span
+                            key={item}
+                            aria-hidden="true"
+                            style={{ padding: '0 4px', color: '#7A8A84', fontSize: 14, userSelect: 'none' }}
+                          >
+                            …
+                          </span>
+                        )
+                      );
+                    })()}
                     <button
                       type="button"
                       className="st-dash-page-btn"

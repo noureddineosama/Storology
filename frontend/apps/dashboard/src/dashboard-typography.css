@@ -1239,7 +1239,7 @@ b {
 @media (max-width: 767px) {
   .st-merchant-shell {
     flex-direction: column;
-    padding: 0.875rem 0.875rem 5.75rem;
+    padding: 0.875rem 0.875rem 6.5rem;
     gap: 0.875rem;
     min-height: 100dvh;
     height: auto;
