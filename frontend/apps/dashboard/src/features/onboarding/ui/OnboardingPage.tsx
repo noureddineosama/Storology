@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
 import { CustomSelect } from '@storology/ui';
-import { api, API_BASE_URL, STOREFRONT_BASE_URL } from '../../../shared/api';
+import { api, API_BASE_URL, merchantPath, STOREFRONT_BASE_URL } from '../../../shared/api';
 
 const GOVERNORATES = [
   'القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية',
@@ -839,7 +839,7 @@ export function OnboardingPage() {
             >
               <button
                 type="button"
-                onClick={() => navigate('/dashboard', { replace: true })}
+                onClick={() => navigate(merchantPath(createdSlug, 'dashboard'), { replace: true })}
                 style={{
                   minHeight: 50,
                   padding: '0 28px',
@@ -857,7 +857,7 @@ export function OnboardingPage() {
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/products', { replace: true })}
+                onClick={() => navigate(merchantPath(createdSlug, 'products'), { replace: true })}
                 style={{
                   minHeight: 50,
                   padding: '0 24px',

@@ -125,7 +125,7 @@ export function ProductsPage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/payments')}
+            onClick={() => navigate('../settings?tab=payments')}
             style={{
               height: 50,
               padding: '0 24px',

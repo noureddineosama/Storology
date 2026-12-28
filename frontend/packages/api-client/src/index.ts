@@ -365,18 +365,30 @@ export interface PublicTrackingDto {
   }>;
 }
 
-export function createApiClient(baseUrl: string) {
+export interface ApiClientOptions {
+  getTabToken?: () => string | null;
+  setTabToken?: (token: string | null) => void;
+}
+
+export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
   const root = baseUrl.replace(/\/$/, '');
 
   async function request<T>(path: string, init?: RequestInit): Promise<T> {
+    const tabToken = options?.getTabToken?.();
     const res = await fetch(`${root}${path}`, {
       ...init,
       credentials: 'include',
       headers: {
         ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+        ...(tabToken ? { 'X-Storology-Tab-Token': tabToken } : {}),
         ...(init?.headers ?? {})
       }
     });
+
+    const issuedTabToken = res.headers.get('X-Storology-Tab-Token');
+    if (issuedTabToken) {
+      options?.setTabToken?.(issuedTabToken);
+    }
 
     if (res.status === 204) {
       return undefined as T;
@@ -420,7 +432,13 @@ export function createApiClient(baseUrl: string) {
         method: 'POST',
         body: JSON.stringify(body)
       }),
-    logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
+    logout: async () => {
+      try {
+        await request<void>('/api/auth/logout', { method: 'POST' });
+      } finally {
+        options?.setTabToken?.(null);
+      }
+    },
     me: () => request<CurrentMerchantDto>('/api/auth/me'),
     changePassword: (body: { currentPassword: string; newPassword: string }) =>
       request<void>('/api/auth/change-password', { method: 'POST', body: JSON.stringify(body) }),

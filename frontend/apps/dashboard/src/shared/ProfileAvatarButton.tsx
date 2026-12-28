@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import type { CurrentMerchantDto } from '@storology/api-client';
-import { api } from './api';
+import { api, merchantPath } from './api';
 
 export function ProfileAvatarButton({ merchant }: { merchant?: CurrentMerchantDto } = {}) {
   const navigate = useNavigate();
@@ -110,7 +110,7 @@ export function ProfileAvatarButton({ merchant }: { merchant?: CurrentMerchantDt
           )}
 
           <Link
-            to="/settings"
+            to={merchantPath(me?.store?.slug, 'settings')}
             role="menuitem"
             onClick={() => setOpen(false)}
             style={{

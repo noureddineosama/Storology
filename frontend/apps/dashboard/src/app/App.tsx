@@ -26,6 +26,19 @@ export function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
+          {/* Canonical Merchant-Scoped Dashboard Routes */}
+          <Route path="/m/:storeSlug" element={<MerchantLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="products" element={<ProductsPage />} />
+            <Route path="products/:productId" element={<ProductEditPage />} />
+            <Route path="payments" element={<Navigate to="../settings?tab=payments" replace />} />
+            <Route path="orders/:orderId" element={<Navigate to="../dashboard" replace />} />
+            <Route path="shipping" element={<ShippingSimulatorPage />} />
+            <Route path="wallet" element={<WalletPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+          </Route>
+          {/* Legacy / Root Routes: automatically canonicalized to /m/:storeSlug/... inside MerchantLayout */}
           <Route element={<MerchantLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/setup" element={<Navigate to="/onboarding" replace />} />

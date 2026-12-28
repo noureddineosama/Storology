@@ -357,7 +357,7 @@ export function DashboardPage() {
 
         {/* Left Column: Compact Mint Wallet + Unified Orders & Inventory Summary Card */}
         <div className="st-dash-side-stack">
-          <Link to="/wallet" className="st-dash-wallet-card">
+          <Link to="../wallet" className="st-dash-wallet-card">
             <span style={{ fontSize: 'max(13px, 0.8125rem)', fontWeight: 500, color: '#55645E', lineHeight: 1.4 }}>رصيد المحفظة</span>
 
             <div style={{ whiteSpace: 'nowrap' }}>
@@ -492,7 +492,7 @@ export function DashboardPage() {
 
             {/* Out-of-stock alert pill */}
             {outOfStockProducts > 0 && (
-              <Link to="/products" className="st-dash-inv-alert">
+              <Link to="../products" className="st-dash-inv-alert">
                 <span>
                   {outOfStockProducts === 1
                     ? 'منتج واحد نفد من المخزون'

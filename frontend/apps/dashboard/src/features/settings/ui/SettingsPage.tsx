@@ -3,7 +3,7 @@ import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, type CurrentMerchantDto } from '@storology/api-client';
 import { CustomSelect, formatEgp } from '@storology/ui';
-import { api, API_BASE_URL, STOREFRONT_BASE_URL } from '../../../shared/api';
+import { api, API_BASE_URL, DASHBOARD_BASE_URL, merchantPath, STOREFRONT_BASE_URL } from '../../../shared/api';
 
 const GOVERNORATES = [
   'القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية',
@@ -785,17 +785,47 @@ export function SettingsPage() {
                       </button>
                     </div>
                   )}
-                  <div dir="ltr" style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, marginTop: 12, wordBreak: 'break-all' }}>
-                    <a
-                      href={`${STOREFRONT_BASE_URL}/s/${slug || 'your-store'}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{ color: '#1E6B55', textDecoration: 'none' }}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 14 }}>
+                    <div
+                      style={{
+                        background: '#F5FBF8',
+                        border: '1px solid #D5EAE0',
+                        borderRadius: 14,
+                        padding: '10px 14px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 4
+                      }}
                     >
-                      {STOREFRONT_BASE_URL}/s/{slug || 'your-store'} ↗
-                    </a>
+                      <span style={{ fontSize: 12, color: '#0B6B4F', fontWeight: 600 }}>رابط متجرك للعملاء</span>
+                      <a
+                        dir="ltr"
+                        href={`${STOREFRONT_BASE_URL}/s/${slug || 'your-store'}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ color: '#0C100F', fontSize: 12.5, fontWeight: 600, textDecoration: 'none', textAlign: 'right', wordBreak: 'break-all' }}
+                      >
+                        {STOREFRONT_BASE_URL}/s/{slug || 'your-store'} ↗
+                      </a>
+                    </div>
+                    <div
+                      style={{
+                        background: '#F5F7F6',
+                        border: '1px solid #E3E9E6',
+                        borderRadius: 14,
+                        padding: '10px 14px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 4
+                      }}
+                    >
+                      <span style={{ fontSize: 12, color: '#56605D', fontWeight: 600 }}>رابط لوحة التحكم الخاصة بك</span>
+                      <span dir="ltr" style={{ color: '#0C100F', fontSize: 12.5, fontWeight: 600, textAlign: 'right', wordBreak: 'break-all' }}>
+                        {DASHBOARD_BASE_URL}/m/{slug || 'your-store'}/dashboard
+                      </span>
+                    </div>
                   </div>
-                  <div style={{ fontSize: 13, color: '#56605D', textAlign: 'center', marginTop: 6 }}>
+                  <div style={{ fontSize: 13, color: '#56605D', textAlign: 'center', marginTop: 10 }}>
                     الشحن الثابت: {formatEgp(Math.round(Number(shippingEgp || 0) * 100))} · {deliveryEta}
                   </div>
                 </section>
@@ -809,8 +839,8 @@ export function SettingsPage() {
                     </span>
                   </div>
                   <div style={{ ...rowStyle, marginTop: 12, fontSize: 13 }}>
-                    <Link to="/products" style={{ color: '#0C0F0E', textDecoration: 'none' }}>منتج واحد على الأقل</Link>
-                    <Link to="/products" style={{ borderRadius: 99, padding: '3px 12px', background: '#FFF1D1', color: '#6E4C00', fontWeight: 500, textDecoration: 'none' }}>
+                    <Link to={merchantPath(me.store?.slug, 'products')} style={{ color: '#0C0F0E', textDecoration: 'none' }}>منتج واحد على الأقل</Link>
+                    <Link to={merchantPath(me.store?.slug, 'products')} style={{ borderRadius: 99, padding: '3px 12px', background: '#FFF1D1', color: '#6E4C00', fontWeight: 500, textDecoration: 'none' }}>
                       المنتجات
                     </Link>
                   </div>

@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
-import { api, STOREFRONT_BASE_URL } from '../../../shared/api';
+import { api, merchantPath, STOREFRONT_BASE_URL } from '../../../shared/api';
 
 const FEATURES = ['متجر حي', 'منتجات ومخزون', 'دفع آمن', 'شحن وتتبع'];
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
@@ -28,7 +30,8 @@ export function LoginPage() {
     try {
       if (mode === 'login') {
         const res = await api.login({ email, password });
-        navigate(res.storeId ? '/dashboard' : '/onboarding', { replace: true });
+        queryClient.clear();
+        navigate(res.storeSlug ? merchantPath(res.storeSlug, 'dashboard') : res.storeId ? '/dashboard' : '/onboarding', { replace: true });
       } else {
         await api.register({ fullName, email, password });
         setStep('otp');
@@ -47,6 +50,7 @@ export function LoginPage() {
     setBusy(true);
     try {
       const res = await api.verifyEmail({ email, code });
+      queryClient.clear();
       navigate(res.storeId ? '/dashboard' : '/onboarding', { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'الكود لازم يكون 6 أرقام صحيحة.');
@@ -406,9 +410,26 @@ export function LoginPage() {
                         background: email === 'demo@storology.test' ? '#EDF8F3' : undefined
                       }}
                     >
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0C100F' }}>متجر ديمو</div>
+                      <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0C100F' }}>متجر ديمو (إكسسوارات)</div>
                       <div dir="ltr" style={{ fontSize: 11.5, color: '#55645E', textAlign: 'right', marginTop: 2 }}>
                         demo@storology.test
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      className="st-settings-field-tile"
+                      onClick={() => selectDemoAccount('pharmacy@storology.test')}
+                      style={{
+                        gridColumn: '1 / -1',
+                        textAlign: 'right',
+                        padding: '10px 14px',
+                        borderColor: email === 'pharmacy@storology.test' ? '#0369A1' : undefined,
+                        background: email === 'pharmacy@storology.test' ? '#EFF8FF' : undefined
+                      }}
+                    >
+                      <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0C100F' }}>صيدلية الشفاء (صيدلية)</div>
+                      <div dir="ltr" style={{ fontSize: 11.5, color: '#55645E', textAlign: 'right', marginTop: 2 }}>
+                        pharmacy@storology.test
                       </div>
                     </button>
                   </div>

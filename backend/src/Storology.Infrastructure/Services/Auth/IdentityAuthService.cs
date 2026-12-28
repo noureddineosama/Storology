@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Storology.Application.Common.Interfaces;
@@ -13,10 +14,16 @@ namespace Storology.Infrastructure.Services.Auth;
 public sealed class IdentityAuthService(
     UserManager<ApplicationUser> userManager,
     RoleManager<IdentityRole<Guid>> roleManager,
-    IHttpContextAccessor httpContextAccessor) : IIdentityAuthService
+    IHttpContextAccessor httpContextAccessor,
+    IDataProtectionProvider dataProtectionProvider) : IIdentityAuthService
 {
     public const string StoreIdClaimType = "storology:store_id";
     public const string EmailVerifiedClaimType = "storology:email_verified";
+    public const string TabTokenHeaderName = "X-Storology-Tab-Token";
+    public const string TabTokenProtectorPurpose = "Storology.TabSession.v1";
+
+    private readonly TicketDataFormat _tabTicketFormat =
+        new(dataProtectionProvider.CreateProtector(TabTokenProtectorPurpose));
 
     public async Task<Result<Guid>> CreateUserAsync(string email, string password, CancellationToken ct = default)
     {
@@ -138,10 +145,16 @@ public sealed class IdentityAuthService(
 
         var identity = new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme);
         var principal = new ClaimsPrincipal(identity);
+        var props = new AuthenticationProperties { IsPersistent = true, ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7) };
         await context.SignInAsync(
             IdentityConstants.ApplicationScheme,
             principal,
-            new AuthenticationProperties { IsPersistent = true, ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7) });
+            props);
+
+        // Also issue a Data-Protected per-tab session token so multiple merchants can operate
+        // simultaneously in separate browser tabs without overwriting each other's shared cookie.
+        var ticket = new AuthenticationTicket(principal, props, IdentityConstants.ApplicationScheme);
+        context.Response.Headers[TabTokenHeaderName] = _tabTicketFormat.Protect(ticket);
     }
 
     public async Task RefreshStoreClaimAsync(Guid merchantId, Guid storeId, CancellationToken ct = default)

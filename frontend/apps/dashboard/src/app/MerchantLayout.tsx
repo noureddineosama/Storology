@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { api, STOREFRONT_BASE_URL } from '../shared/api';
+import { NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, merchantPath, setTabSessionToken, STOREFRONT_BASE_URL } from '../shared/api';
 import { ProfileAvatarButton } from '../shared/ProfileAvatarButton';
 import { useMerchantRealtime } from '../shared/useMerchantRealtime';
 
 export function MerchantLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
+  const { storeSlug } = useParams<{ storeSlug?: string }>();
 
   const [hovered, setHovered] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -54,14 +56,122 @@ export function MerchantLayout() {
   }
 
   if (isError || !me) {
-    navigate('/login', { replace: true });
-    return null;
+    return <Navigate to="/login" replace />;
   }
 
   if (!me.store) {
-    navigate('/onboarding', { replace: true });
-    return null;
+    return <Navigate to="/onboarding" replace />;
   }
+
+  // Canonicalize legacy un-scoped routes (e.g., /dashboard -> /m/bayt-elqotn/dashboard)
+  if (!storeSlug) {
+    const targetSection = location.pathname.replace(/^\/+/, '') || 'dashboard';
+    return <Navigate to={`${merchantPath(me.store.slug, targetSection)}${location.search}`} replace />;
+  }
+
+  // Strict Tenant Isolation Guard: prevent viewing/editing another merchant's URL
+  if (storeSlug.toLowerCase() !== me.store.slug.toLowerCase()) {
+    return (
+      <div
+        dir="rtl"
+        style={{
+          minHeight: '100dvh',
+          background: '#EEF2F0',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 24
+        }}
+      >
+        <section
+          className="st-page-transition"
+          style={{
+            width: '100%',
+            maxWidth: 500,
+            background: '#FFFFFF',
+            border: '1px solid #DDE7E2',
+            borderRadius: 28,
+            padding: '36px 32px',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 16,
+            boxShadow: '0 22px 48px -32px rgba(11, 107, 79, 0.22)'
+          }}
+        >
+          <span
+            style={{
+              width: 58,
+              height: 58,
+              borderRadius: 18,
+              background: '#FDF2F2',
+              border: '1px solid #F3D4D1',
+              color: '#B42318',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </span>
+          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: '#0C100F' }}>
+            لا يمكنك الوصول إلى لوحة متجر آخر
+          </h1>
+          <p style={{ margin: 0, fontSize: 14.5, color: '#55645E', lineHeight: 1.7 }}>
+            أنت مسجّل الدخول حاليًا كـ <strong>{me.store.name}</strong> (<code dir="ltr">/m/{me.store.slug}</code>)، ولا تملك صلاحية الدخول إلى <code dir="ltr">/m/{storeSlug}</code>.
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginTop: 6 }}>
+            <button
+              type="button"
+              onClick={() => navigate(merchantPath(me.store!.slug, 'dashboard'), { replace: true })}
+              style={{
+                minHeight: 46,
+                padding: '0 22px',
+                borderRadius: 99,
+                border: 0,
+                background: '#0B6B4F',
+                color: '#FFFFFF',
+                fontFamily: 'inherit',
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              العودة إلى لوحة متجرك ←
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTabSessionToken(null);
+                queryClient.clear();
+                navigate('/login', { replace: true });
+              }}
+              style={{
+                minHeight: 46,
+                padding: '0 20px',
+                borderRadius: 99,
+                border: '1px solid #D5DEDB',
+                background: '#FFFFFF',
+                color: '#0C100F',
+                fontFamily: 'inherit',
+                fontSize: 14,
+                fontWeight: 500,
+                cursor: 'pointer'
+              }}
+            >
+              تسجيل الدخول بحساب آخر
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  const baseSlug = me.store.slug;
 
   return (
     <div className="st-merchant-shell">
@@ -119,35 +229,35 @@ export function MerchantLayout() {
         </div>
 
         <div className="st-sidebar-nav">
-          <NavLink to="/dashboard" title="لوحة التحكم" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
+          <NavLink to={merchantPath(baseSlug, 'dashboard')} title="لوحة التحكم" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ flex: 'none' }}>
               <path d="M3 3v18h18M7 15v3M12 11v7M17 7v11" />
             </svg>
             <span className="st-sidebar-label">لوحة التحكم</span>
           </NavLink>
 
-          <NavLink to="/products" title="المنتجات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
+          <NavLink to={merchantPath(baseSlug, 'products')} title="المنتجات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ flex: 'none' }}>
               <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" />
             </svg>
             <span className="st-sidebar-label">المنتجات</span>
           </NavLink>
 
-          <NavLink to="/shipping" title="الشحن" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
+          <NavLink to={merchantPath(baseSlug, 'shipping')} title="الشحن" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ flex: 'none' }}>
               <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
             </svg>
             <span className="st-sidebar-label">الشحن</span>
           </NavLink>
 
-          <NavLink to="/wallet" title="المحفظة" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
+          <NavLink to={merchantPath(baseSlug, 'wallet')} title="المحفظة" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ flex: 'none' }}>
               <path d="M3 7h16v12H3zM3 7l13-3v3M15 13h4" />
             </svg>
             <span className="st-sidebar-label">المحفظة</span>
           </NavLink>
 
-          <NavLink to="/settings" title="الإعدادات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
+          <NavLink to={merchantPath(baseSlug, 'settings')} title="الإعدادات" className={({ isActive }) => `st-sidebar-link ${isActive ? 'active' : ''}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />

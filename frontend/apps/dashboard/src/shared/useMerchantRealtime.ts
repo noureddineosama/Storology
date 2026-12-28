@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { useQueryClient } from '@tanstack/react-query';
-import { API_BASE_URL } from './api';
+import { API_BASE_URL, getTabSessionToken } from './api';
 
 export function useMerchantRealtime(enabled: boolean) {
   const queryClient = useQueryClient();
@@ -9,8 +9,13 @@ export function useMerchantRealtime(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
 
+    const tabToken = getTabSessionToken();
+    const hubUrl = tabToken
+      ? `${API_BASE_URL}/hubs/merchant?tab_token=${encodeURIComponent(tabToken)}`
+      : `${API_BASE_URL}/hubs/merchant`;
+
     const connection = new HubConnectionBuilder()
-      .withUrl(`${API_BASE_URL}/hubs/merchant`, { withCredentials: true })
+      .withUrl(hubUrl, { withCredentials: true })
       .withAutomaticReconnect()
       .configureLogging(LogLevel.Warning)
       .build();

@@ -164,7 +164,7 @@ export function OrderDetailModal({ orderId, onClose }: OrderDetailModalProps) {
             )}
             {order?.shipmentId && (
               <Link
-                to="/shipping"
+                to="../shipping"
                 onClick={requestClose}
                 style={{
                   minHeight: 40,

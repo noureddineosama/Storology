@@ -47,6 +47,7 @@ public static class WebApplicationExtensions
 
         app.UseCors(SecurityPolicies.FrontendCors);
         app.UseAuthentication();
+        app.UseMiddleware<TabSessionAuthenticationMiddleware>();
         app.UseAuthorization();
         app.UseRateLimiter();
 

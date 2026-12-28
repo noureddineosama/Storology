@@ -77,7 +77,8 @@ public static class DependencyInjection
                 policy.WithOrigins([.. allowedOrigins])
                     .AllowAnyHeader()
                     .AllowAnyMethod()
-                    .AllowCredentials();
+                    .AllowCredentials()
+                    .WithExposedHeaders("X-Storology-Tab-Token");
             });
         });
 
