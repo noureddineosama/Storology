@@ -1162,6 +1162,31 @@ b {
 }
 
 /* Tablet: 768px to 1279px — hero full width; wallet & total orders side by side; mid stacked; normal scroll */
+@media (max-width: 1279px) {
+  .st-cockpit,
+  .st-cockpit-top,
+  .st-cockpit-orders,
+  .st-dash-summary-card,
+  .st-dash-table-shell,
+  .st-dash-chart-wrap {
+    flex: none;
+    height: auto;
+    min-height: auto;
+  }
+  .st-dash-hero {
+    overflow: hidden;
+  }
+  .st-dash-chart-box {
+    flex: none;
+    height: 190px;
+    min-height: 190px;
+  }
+  .st-dash-table-body {
+    flex: none;
+    overflow-y: visible;
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1279px) {
   .st-merchant-shell {
     flex-direction: row;
@@ -1280,12 +1305,42 @@ b {
   }
   .st-dash-hero {
     padding: 1rem;
+    gap: 0.875rem;
+  }
+  .st-dash-chart-box {
+    height: 165px;
+    min-height: 165px;
   }
   .st-dash-kpis {
-    gap: 1rem 1.5rem;
+    gap: 0.75rem 1.25rem;
+  }
+  .st-dash-big-sales {
+    font-size: 1.75rem;
+  }
+  .st-dash-kpi-sub {
+    font-size: 1.25rem;
+  }
+  .st-dash-summary-card {
+    padding: 1rem;
+    gap: 0.75rem;
   }
   .st-cockpit-card {
     padding: 1rem;
+    overflow: visible;
+  }
+  .st-dash-table-shell {
+    overflow: visible;
+    padding: 0.625rem;
+    gap: 0.625rem;
+  }
+  .st-dash-orders-footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .st-dash-orders-footer > div {
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .st-dash-orders-head {
     flex-direction: column;
@@ -1352,8 +1407,10 @@ b {
   }
   .st-dash-page-btn,
   .st-dash-page-num {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 36px;
+    min-width: 36px;
+    padding: 0 0.625rem;
+    font-size: 13px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
