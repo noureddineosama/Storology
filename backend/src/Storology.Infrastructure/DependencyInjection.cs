@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Npgsql;
 using Storology.Application.Features.Catalog.Queries.ListMerchantProducts;
 using Storology.Application.Features.Checkout.Queries.GetStorefrontCatalog;
 using Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
@@ -64,8 +66,7 @@ public static class DependencyInjection
 
         services.AddDbContextWithWolverineIntegration<StorologyDbContext>((sp, opts) =>
         {
-            var conn = sp.GetRequiredService<IConfiguration>().GetConnectionString("DefaultConnection")
-                ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+            var conn = ResolvePostgresConnectionString(sp.GetRequiredService<IConfiguration>());
             opts.UseNpgsql(conn);
         });
 
@@ -92,7 +93,15 @@ public static class DependencyInjection
         }
 
         services.AddHybridCache();
-        services.AddDataProtection();
+        var dpBuilder = services.AddDataProtection().SetApplicationName("Storology");
+        var storagePath = Environment.GetEnvironmentVariable("STORAGE_PATH");
+        if (!string.IsNullOrWhiteSpace(storagePath))
+        {
+            var keysDir = new DirectoryInfo(Path.Combine(storagePath, "dp-keys"));
+            keysDir.Create();
+            dpBuilder.PersistKeysToFileSystem(keysDir);
+        }
+
         services.AddHttpContextAccessor();
 
         // Core services
@@ -149,8 +158,7 @@ public static class DependencyInjection
 
     public static IHostBuilder UseStorologyMessaging(this IHostBuilder hostBuilder, IConfiguration configuration)
     {
-        var defaultConnection = configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+        var defaultConnection = ResolvePostgresConnectionString(configuration);
 
         hostBuilder.UseWolverine(opts =>
         {
@@ -169,19 +177,54 @@ public static class DependencyInjection
         return hostBuilder;
     }
 
+    public static string ResolvePostgresConnectionString(IConfiguration configuration)
+    {
+        var databaseUrl = configuration["DATABASE_URL"] ?? Environment.GetEnvironmentVariable("DATABASE_URL");
+        if (!string.IsNullOrWhiteSpace(databaseUrl) &&
+            (databaseUrl.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) ||
+             databaseUrl.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase)))
+        {
+            var uri = new Uri(databaseUrl);
+            var userInfo = uri.UserInfo.Split(':', 2);
+            var builder = new NpgsqlConnectionStringBuilder
+            {
+                Host = uri.Host,
+                Port = uri.Port > 0 ? uri.Port : 5432,
+                Database = uri.AbsolutePath.TrimStart('/'),
+                Username = Uri.UnescapeDataString(userInfo[0]),
+                Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
+                SslMode = SslMode.Prefer
+            };
+            return builder.ConnectionString;
+        }
+
+        return configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection or DATABASE_URL is required.");
+    }
+
     public static async Task InitializeDatabaseInDevelopmentAsync(this IHost app)
     {
         var env = app.Services.GetRequiredService<IHostEnvironment>();
-        if (!env.IsDevelopment())
+        var config = app.Services.GetRequiredService<IConfiguration>();
+        var autoMigrate = env.IsDevelopment() || string.Equals(config["AUTO_MIGRATE"], "true", StringComparison.OrdinalIgnoreCase);
+        var seedDemo = env.IsDevelopment() || string.Equals(config["SEED_DEMO_DATA"], "true", StringComparison.OrdinalIgnoreCase);
+
+        if (!autoMigrate && !seedDemo)
         {
             return;
         }
 
         using var scope = app.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<StorologyDbContext>();
-        await db.Database.MigrateAsync();
+        if (autoMigrate)
+        {
+            var db = scope.ServiceProvider.GetRequiredService<StorologyDbContext>();
+            await db.Database.MigrateAsync();
+        }
 
-        var seeder = scope.ServiceProvider.GetRequiredService<DemoDataSeeder>();
-        await seeder.SeedAsync(useFakeGateway: true);
+        if (seedDemo)
+        {
+            var seeder = scope.ServiceProvider.GetRequiredService<DemoDataSeeder>();
+            await seeder.SeedAsync(useFakeGateway: env.IsDevelopment());
+        }
     }
 }

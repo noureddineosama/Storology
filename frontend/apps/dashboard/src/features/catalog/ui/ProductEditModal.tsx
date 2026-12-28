@@ -304,7 +304,7 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
               {/* Basic Info */}
               <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>المعلومات الأساسية</h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 14 }}>
+                <div className="st-resp-2col-wide">
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                     اسم المنتج
                     <input style={fieldStyle} type="text" required value={name} onChange={(e) => setName(e.target.value)} />
@@ -395,7 +395,7 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
                           )}
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 12 }}>
+                        <div className="st-resp-3col-wide">
                           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                             رمز SKU
                             <input
@@ -434,7 +434,7 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
                           </label>
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+                        <div className="st-resp-3col" style={{ gap: 12 }}>
                           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                             المقاس
                             <input

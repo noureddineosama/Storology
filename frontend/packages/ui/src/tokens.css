@@ -898,3 +898,83 @@ a:hover { color: var(--st-link-hover); }
   flex: none;
   color: #0b6b4f;
 }
+
+/* ==========================================================================
+   Universal Responsive Grid & Mobile Safety Utilities (All Apps)
+   ========================================================================== */
+img, video {
+  max-width: 100%;
+}
+
+.st-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.st-resp-4col {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.st-resp-3col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.st-resp-3col-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.st-resp-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.st-resp-2col-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.st-resp-span-2 {
+  grid-column: span 2;
+}
+
+@media (max-width: 1024px) {
+  .st-resp-4col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .st-resp-3col,
+  .st-resp-3col-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-resp-2col-wide {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .st-resp-4col,
+  .st-resp-3col,
+  .st-resp-3col-wide,
+  .st-resp-2col {
+    grid-template-columns: 1fr;
+  }
+  .st-resp-span-2 {
+    grid-column: auto;
+  }
+  .st-btn {
+    padding: 0 20px;
+    font-size: 14.5px;
+    min-height: 46px;
+  }
+}

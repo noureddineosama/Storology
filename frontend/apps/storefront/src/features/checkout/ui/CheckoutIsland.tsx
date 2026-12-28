@@ -280,7 +280,7 @@ export function CheckoutIsland({
               </label>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+            <div className="st-resp-3col" style={{ gap: 12 }}>
               <label style={labelStyle}>
                 العمارة
                 <input style={inputStyle} value={building} onChange={(e) => setBuilding(e.target.value)} placeholder="12" />

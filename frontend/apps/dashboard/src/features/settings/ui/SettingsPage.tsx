@@ -562,7 +562,7 @@ export function SettingsPage() {
                       تعديل
                     </button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
+                  <div className="st-resp-4col">
                     <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('identity'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>اسم المتجر</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{name || '—'}</div>
@@ -613,7 +613,7 @@ export function SettingsPage() {
                       تعديل
                     </button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
+                  <div className="st-resp-4col">
                     <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('contact'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>صاحب المتجر</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{ownerName || '—'}</div>
@@ -630,7 +630,7 @@ export function SettingsPage() {
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>واتساب</div>
                       <div dir="ltr" style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500, textAlign: 'right' }}>{whatsApp || '—'}</div>
                     </div>
-                    <div className="st-settings-field-tile" style={{ gridColumn: 'span 2' }} onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('contact'); }}>
+                    <div className="st-settings-field-tile st-resp-span-2" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('contact'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>المحافظة</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>{governorate || '—'}</div>
                     </div>
@@ -1054,7 +1054,7 @@ export function SettingsPage() {
                       تعديل
                     </button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
+                  <div className="st-resp-4col">
                     <div className="st-settings-field-tile" onClick={() => { setStoreErr(null); setStoreMsg(null); setActiveModal('shipping'); }}>
                       <div style={{ fontSize: 13.5, color: '#0B6B4F' }}>العملة</div>
                       <div style={{ marginTop: 6, fontSize: 15.5, fontWeight: 500 }}>الجنيه المصري</div>
@@ -1082,11 +1082,11 @@ export function SettingsPage() {
               </div>
 
               {/* Aside Column: Calculator, Coming Soon, Platform */}
-              <aside style={{ flex: '1 1 320px', maxWidth: 380, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <aside className="st-settings-aside" style={{ flex: '1 1 320px', maxWidth: 380, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {/* Commission Calculator */}
                 <section style={cardStyle}>
                   <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>حاسبة العمولة (1%)</h2>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 12, marginBottom: 10 }}>
+                  <div className="st-resp-2col" style={{ gap: 10, marginTop: 12, marginBottom: 10 }}>
                     <label style={labelStyle}>
                       المنتجات (ج.م)
                       <input

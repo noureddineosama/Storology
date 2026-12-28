@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.FileProviders;
 using Serilog;
 using Storology.Api.Hubs;
 using Storology.Api.Middleware;
 using Storology.Api.Security;
+using Storology.Infrastructure.Services.Storage;
 
 namespace Storology.Api.Extensions;
 
@@ -34,11 +36,20 @@ public static class WebApplicationExtensions
 
     public static WebApplication UseStorologyPipeline(this WebApplication app)
     {
+        var forwardedOptions = new ForwardedHeadersOptions
+        {
+            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+        };
+        forwardedOptions.KnownIPNetworks.Clear();
+        forwardedOptions.KnownProxies.Clear();
+        app.UseForwardedHeaders(forwardedOptions);
+
         app.UseExceptionHandler();
         app.UseMiddleware<SecurityHeadersMiddleware>();
 
-        var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
+        var uploadsPath = LocalFileStorageService.ResolveUploadsRoot(app.Environment);
         Directory.CreateDirectory(uploadsPath);
+        EnsureSeedUploadsCopied(app.Environment.ContentRootPath, uploadsPath);
         app.UseStaticFiles(new StaticFileOptions
         {
             FileProvider = new PhysicalFileProvider(uploadsPath),
@@ -67,5 +78,26 @@ public static class WebApplicationExtensions
         app.MapHub<TrackingHub>("/hubs/tracking");
 
         return app;
+    }
+
+    private static void EnsureSeedUploadsCopied(string contentRootPath, string targetUploadsPath)
+    {
+        var bundledSeedDir = Path.Combine(contentRootPath, "uploads", "seed");
+        var targetSeedDir = Path.Combine(targetUploadsPath, "seed");
+        if (!Directory.Exists(bundledSeedDir) ||
+            string.Equals(Path.GetFullPath(bundledSeedDir), Path.GetFullPath(targetSeedDir), StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(targetSeedDir);
+        foreach (var srcFile in Directory.GetFiles(bundledSeedDir))
+        {
+            var destFile = Path.Combine(targetSeedDir, Path.GetFileName(srcFile));
+            if (!File.Exists(destFile))
+            {
+                File.Copy(srcFile, destFile);
+            }
+        }
     }
 }

@@ -1449,3 +1449,29 @@ b {
   align-items: center;
   min-width: 640px;
 }
+
+/* Mobile & Tablet global header, aside, and modal polish */
+@media (max-width: 1024px) {
+  .st-settings-aside {
+    max-width: none !important;
+    flex-basis: 100% !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .st-global-profile-anchor {
+    top: 1.5rem;
+    left: 0.25rem;
+  }
+  .st-merchant-main > div > header,
+  .st-page-transition > div > header {
+    padding-inline-start: 0.25rem;
+    padding-inline-end: 3.75rem;
+    min-height: 3.5rem;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .st-settings-kv-row {
+    flex-wrap: wrap;
+  }
+}

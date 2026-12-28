@@ -441,7 +441,7 @@ export function LoginPage() {
               {mode === 'login' && (
                 <div style={{ borderTop: '1px solid #E8EEEC', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <span style={{ fontSize: 13, color: '#55645E', fontWeight: 500 }}>دخول سريع بحساب تجريبي:</span>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <div className="st-resp-2col" style={{ gap: 10 }}>
                     <button
                       type="button"
                       className="st-settings-field-tile"

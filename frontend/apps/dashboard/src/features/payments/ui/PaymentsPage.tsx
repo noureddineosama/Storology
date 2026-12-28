@@ -221,7 +221,7 @@ export function PaymentsPage({ embedded = false }: { embedded?: boolean } = {}) 
               <span style={{ fontSize: 13, color: '#56615d' }}>{filledKeys} من 4 حقول مكتوبة</span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
+            <div className="st-resp-2col">
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                 Public Key
                 <input
@@ -381,7 +381,7 @@ export function PaymentsPage({ embedded = false }: { embedded?: boolean } = {}) 
         <aside style={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <section style={{ padding: 24, borderRadius: 26, background: '#F5F7F6', color: '#0C100F', border: '1px solid #E3E9E6', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>حاسبة العمولة (1%)</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+            <div className="st-resp-2col" style={{ gap: 10 }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: '#55645E' }}>
                 المنتجات (ج.م)
                 <input

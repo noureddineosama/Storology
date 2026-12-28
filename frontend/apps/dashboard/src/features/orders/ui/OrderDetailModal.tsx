@@ -222,7 +222,7 @@ export function OrderDetailModal({ orderId, onClose }: OrderDetailModalProps) {
               )}
 
               {/* 4 Uniform KPI Cards */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
+              <div className="st-resp-4col">
                 <div className="st-settings-field-tile" style={{ cursor: 'default', padding: '14px 16px' }}>
                   <div style={{ fontSize: 13, color: '#0B6B4F', fontWeight: 500 }}>حالة الطلب</div>
                   <strong style={{ display: 'block', marginTop: 6, fontSize: 16, fontWeight: 600, color: '#0C100F' }}>
@@ -272,7 +272,8 @@ export function OrderDetailModal({ orderId, onClose }: OrderDetailModalProps) {
                       </span>
                     </div>
 
-                    <div style={{ border: '1px solid #E8EEEC', borderRadius: 16, overflow: 'hidden' }}>
+                    <div className="st-table-scroll" style={{ border: '1px solid #E8EEEC', borderRadius: 16 }}>
+                      <div style={{ minWidth: 540 }}>
                       <div
                         style={{
                           display: 'grid',
@@ -318,6 +319,7 @@ export function OrderDetailModal({ orderId, onClose }: OrderDetailModalProps) {
                           </span>
                         </div>
                       ))}
+                      </div>
                     </div>
 
                     {/* Totals Summary Box */}

@@ -32,7 +32,7 @@ public static class DependencyInjection
             {
                 opts.Cookie.Name = "storology.auth";
                 opts.Cookie.HttpOnly = true;
-                opts.Cookie.SameSite = SameSiteMode.Lax;
+                opts.Cookie.SameSite = environment.IsDevelopment() ? SameSiteMode.Lax : SameSiteMode.None;
                 opts.Cookie.SecurePolicy = environment.IsDevelopment()
                     ? CookieSecurePolicy.SameAsRequest
                     : CookieSecurePolicy.Always;
@@ -56,7 +56,7 @@ public static class DependencyInjection
             opts.HeaderName = "X-CSRF-TOKEN";
             opts.Cookie.Name = "storology.csrf";
             opts.Cookie.HttpOnly = true;
-            opts.Cookie.SameSite = SameSiteMode.Lax;
+            opts.Cookie.SameSite = environment.IsDevelopment() ? SameSiteMode.Lax : SameSiteMode.None;
             opts.Cookie.SecurePolicy = environment.IsDevelopment()
                 ? CookieSecurePolicy.SameAsRequest
                 : CookieSecurePolicy.Always;
@@ -65,11 +65,19 @@ public static class DependencyInjection
         var urls = configuration.GetSection(UrlOptions.SectionName).Get<UrlOptions>() ?? new UrlOptions();
         var allowedOrigins = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            urls.StorefrontBaseUrl,
-            urls.DashboardBaseUrl,
-            urls.StorefrontBaseUrl.Replace("127.0.0.1", "localhost", StringComparison.OrdinalIgnoreCase),
-            urls.DashboardBaseUrl.Replace("127.0.0.1", "localhost", StringComparison.OrdinalIgnoreCase)
+            urls.StorefrontBaseUrl.TrimEnd('/'),
+            urls.DashboardBaseUrl.TrimEnd('/'),
+            urls.StorefrontBaseUrl.TrimEnd('/').Replace("127.0.0.1", "localhost", StringComparison.OrdinalIgnoreCase),
+            urls.DashboardBaseUrl.TrimEnd('/').Replace("127.0.0.1", "localhost", StringComparison.OrdinalIgnoreCase)
         };
+        var extraOrigins = configuration["Urls:ExtraAllowedOrigins"];
+        if (!string.IsNullOrWhiteSpace(extraOrigins))
+        {
+            foreach (var origin in extraOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                allowedOrigins.Add(origin.TrimEnd('/'));
+            }
+        }
         services.AddCors(opts =>
         {
             opts.AddPolicy(SecurityPolicies.FrontendCors, policy =>

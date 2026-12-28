@@ -41,7 +41,7 @@ public sealed class LocalFileStorageService(IHostEnvironment environment) : IFil
             return Error.Validation("upload.invalid_signature", "ملف الصورة غير صالح.");
         }
 
-        var uploadsRoot = Path.Combine(environment.ContentRootPath, "uploads", storeId.ToString("N"));
+        var uploadsRoot = Path.Combine(ResolveUploadsRoot(environment), storeId.ToString("N"));
         Directory.CreateDirectory(uploadsRoot);
 
         var safeFileName = $"{Guid.CreateVersion7():N}{ext}";
@@ -49,6 +49,14 @@ public sealed class LocalFileStorageService(IHostEnvironment environment) : IFil
         await File.WriteAllBytesAsync(fullPath, bytes, ct);
 
         return $"/uploads/{storeId:N}/{safeFileName}";
+    }
+
+    public static string ResolveUploadsRoot(IHostEnvironment environment)
+    {
+        var storagePath = Environment.GetEnvironmentVariable("STORAGE_PATH");
+        return !string.IsNullOrWhiteSpace(storagePath)
+            ? Path.Combine(storagePath, "uploads")
+            : Path.Combine(environment.ContentRootPath, "uploads");
     }
 
     private static string? DetectExtensionByMagicBytes(byte[] bytes)

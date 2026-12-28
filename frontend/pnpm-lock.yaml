@@ -64,7 +64,7 @@ importers:
     dependencies:
       '@astrojs/node':
         specifier: ^9.2.0
-        version: 9.5.5(astro@5.18.2(rollup@4.71.1)(typescript@5.9.3))
+        version: 9.5.5(astro@5.18.2(@vercel/functions@2.2.13)(rollup@4.71.1)(typescript@5.9.3))
       '@astrojs/react':
         specifier: ^4.3.0
         version: 4.4.2(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -79,7 +79,7 @@ importers:
         version: link:../../packages/ui
       astro:
         specifier: ^5.7.0
-        version: 5.18.2(rollup@4.71.1)(typescript@5.9.3)
+        version: 5.18.2(@vercel/functions@2.2.13)(rollup@4.71.1)(typescript@5.9.3)
       react:
         specifier: ^19.1.0
         version: 19.3.1
@@ -958,6 +958,19 @@ packages:
 
   '@ungap/structured-clone@1.4.1':
     resolution: {integrity: sha512-Xbfi8Fb8nlnv2fxnjYiTB2lBaeXxMK6v7n+mQsSAZ6F1I8GA8Bv5j01/rjIPswXU2tRL34ZdWBqMYDpGxPpNcA==}
+
+  '@vercel/functions@2.2.13':
+    resolution: {integrity: sha512-14ArBSIIcOBx9nrEgaJb4Bw+en1gl6eSoJWh8qjifLl5G3E4dRXCFOT8HP+w66vb9Wqyd1lAQBrmRhRwOj9X9A==}
+    engines: {node: '>= 18'}
+    peerDependencies:
+      '@aws-sdk/credential-provider-web-identity': '*'
+    peerDependenciesMeta:
+      '@aws-sdk/credential-provider-web-identity':
+        optional: true
+
+  '@vercel/oidc@2.0.2':
+    resolution: {integrity: sha512-59PBFx3T+k5hLTEWa3ggiMpGRz1OVvl9eN8SUai+A43IsqiOuAe7qPBf+cray/Fj6mkgnxm/D7IAtjc8zSHi7g==}
+    engines: {node: '>= 18'}
 
   '@vitejs/plugin-react@4.7.0':
     resolution: {integrity: sha512-gUu9hwfWvvEDBBmgtAowQCojwZmJ5mcLn3aufeCsitijs3+f2NsrPtlAWIR6OPiqljl96GVCUbLe0HyqIpVaoA==}
@@ -2197,10 +2210,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@astrojs/node@9.5.5(astro@5.18.2(rollup@4.71.1)(typescript@5.9.3))':
+  '@astrojs/node@9.5.5(astro@5.18.2(@vercel/functions@2.2.13)(rollup@4.71.1)(typescript@5.9.3))':
     dependencies:
       '@astrojs/internal-helpers': 0.7.6
-      astro: 5.18.2(rollup@4.71.1)(typescript@5.9.3)
+      astro: 5.18.2(@vercel/functions@2.2.13)(rollup@4.71.1)(typescript@5.9.3)
       send: 1.2.1
       server-destroy: 1.0.1
     transitivePeerDependencies:
@@ -2837,6 +2850,17 @@ snapshots:
 
   '@ungap/structured-clone@1.4.1': {}
 
+  '@vercel/functions@2.2.13':
+    dependencies:
+      '@vercel/oidc': 2.0.2
+    optional: true
+
+  '@vercel/oidc@2.0.2':
+    dependencies:
+      '@types/ms': 2.1.0
+      ms: 2.1.3
+    optional: true
+
   '@vitejs/plugin-react@4.7.0(vite@6.4.6)':
     dependencies:
       '@babel/core': 7.29.21
@@ -2876,7 +2900,7 @@ snapshots:
 
   array-iterate@2.0.1: {}
 
-  astro@5.18.2(rollup@4.71.1)(typescript@5.9.3):
+  astro@5.18.2(@vercel/functions@2.2.13)(rollup@4.71.1)(typescript@5.9.3):
     dependencies:
       '@astrojs/compiler': 2.13.1
       '@astrojs/internal-helpers': 0.7.6
@@ -2931,7 +2955,7 @@ snapshots:
       ultrahtml: 1.7.0
       unifont: 0.7.5
       unist-util-visit: 5.2.0
-      unstorage: 1.17.6
+      unstorage: 1.17.6(@vercel/functions@2.2.13)
       vfile: 6.0.3
       vite: 6.4.6
       vitefu: 1.1.4(vite@6.4.6)
@@ -4237,7 +4261,7 @@ snapshots:
 
   universalify@0.2.0: {}
 
-  unstorage@1.17.6:
+  unstorage@1.17.6(@vercel/functions@2.2.13):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -4247,6 +4271,8 @@ snapshots:
       node-fetch-native: 1.6.7
       ofetch: 1.5.1
       ufo: 1.6.4
+    optionalDependencies:
+      '@vercel/functions': 2.2.13
 
   update-browserslist-db@1.4.1(browserslist@4.30.0):
     dependencies:

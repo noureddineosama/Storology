@@ -7,6 +7,6 @@ RUN dotnet publish src/Storology.Api/Storology.Api.csproj -c Release -o /app/pub
 FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app
 COPY --from=build /app/publish .
-ENV ASPNETCORE_URLS=http://+:5000
+COPY src/Storology.Api/uploads /app/uploads
 EXPOSE 5000
-ENTRYPOINT ["dotnet", "Storology.Api.dll"]
+ENTRYPOINT ["sh", "-c", "exec dotnet Storology.Api.dll --urls http://0.0.0.0:${PORT:-5000}"]

@@ -246,7 +246,7 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
                 />
               </label>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
+              <div className="st-resp-2col">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                   <span>التصنيف</span>
                   <CustomSelect
@@ -286,7 +286,7 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
             {/* Pricing & Inventory */}
             <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>السعر والمخزون</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
+              <div className="st-resp-3col">
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                   السعر (ج.م)
                   <input style={fieldStyle} dir="ltr" type="number" min="1" step="0.5" required placeholder="0" value={priceEgp} onChange={(e) => setPriceEgp(e.target.value)} />

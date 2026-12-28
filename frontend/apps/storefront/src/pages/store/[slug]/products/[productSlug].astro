@@ -47,8 +47,8 @@ const mainPhoto = page
       </p>
 
       <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start;">
-        <div style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 14px;">
-          <div style="height: 500px; border-radius: 26px; overflow: hidden; border: 1px solid #DDE7E2; background: #F2F5F3;">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
+          <div style="height: clamp(280px, 58vw, 500px); border-radius: 26px; overflow: hidden; border: 1px solid #DDE7E2; background: #F2F5F3;">
             <img
               src={mainPhoto}
               alt={page.product.name}
@@ -57,7 +57,7 @@ const mainPhoto = page
           </div>
 
           {page.product.galleryUrls && page.product.galleryUrls.length > 1 && (
-            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;">
+            <div class="st-resp-3col">
               {page.product.galleryUrls.slice(0, 3).map((url) => (
                 <div style="height: 130px; border-radius: 20px; overflow: hidden; border: 1px solid var(--sf-border, #DDE7E2);">
                   <img
@@ -71,8 +71,8 @@ const mainPhoto = page
           )}
         </div>
 
-        <div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 20px;">
-          <h1 style="font-size: 40px;">{page.product.name}</h1>
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+          <h1 style="font-size: clamp(26px, 4vw, 40px);">{page.product.name}</h1>
 
           <ProductPurchaseIsland
             client:load

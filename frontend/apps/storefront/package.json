@@ -12,6 +12,7 @@
   "dependencies": {
     "@astrojs/node": "^9.2.0",
     "@astrojs/react": "^4.3.0",
+    "@astrojs/vercel": "^8.2.11",
     "@microsoft/signalr": "^10.0.0",
     "@storology/api-client": "workspace:*",
     "@storology/ui": "workspace:*",
