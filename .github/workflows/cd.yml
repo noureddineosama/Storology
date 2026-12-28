@@ -45,7 +45,6 @@ jobs:
 
       - name: Deploy Dashboard via Vercel CLI
         if: steps.check.outputs.configured == 'true'
-        working-directory: frontend/apps/dashboard
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -91,7 +90,6 @@ jobs:
 
       - name: Deploy Storefront via Vercel CLI
         if: steps.check.outputs.configured == 'true'
-        working-directory: frontend/apps/storefront
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
