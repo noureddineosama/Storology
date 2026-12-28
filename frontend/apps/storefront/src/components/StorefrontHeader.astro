@@ -16,12 +16,9 @@ const uniqueCategories = Array.from(new Set(categories)).slice(0, 4);
   <div class="st-sf-header-inner">
     <a
       href={`/s/${slug}`}
-      style="display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: #0C100F; text-decoration: none;"
+      style="display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: var(--sf-ink, #0C100F); text-decoration: none;"
     >
-      <span
-        aria-hidden="true"
-        style="width: 34px; height: 34px; border-radius: 11px; background: #DEF5EA; border: 1px solid #B7E4D1; color: #0B6B4F; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;"
-      >
+      <span aria-hidden="true" class="st-sf-brand-mark">
         {storeName.trim().charAt(0)}
       </span>
       <span>{storeName}</span>
@@ -39,7 +36,7 @@ const uniqueCategories = Array.from(new Set(categories)).slice(0, 4);
       {rightBadge ? (
         <span class="st-badge st-badge-warning">{rightBadge}</span>
       ) : rightLabel ? (
-        <span style="color: #0B6B4F; font-weight: 600; font-size: 14px;">{rightLabel}</span>
+        <span style="color: var(--sf-accent, #0B6B4F); font-weight: 600; font-size: 14px;">{rightLabel}</span>
       ) : (
         <CartBadgeIsland client:load storeId={storeId} slug={slug} />
       )}

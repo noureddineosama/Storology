@@ -8,9 +8,11 @@ interface Props {
   storeId: string;
   slug: string;
   products: StorefrontProductCardDto[];
+  heading?: string;
+  subheading?: string;
 }
 
-export function StorefrontCatalogIsland({ storeId, slug, products }: Props) {
+export function StorefrontCatalogIsland({ storeId, slug, products, heading = 'كل المنتجات', subheading }: Props) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('الكل');
   const [sort, setSort] = useState<'latest' | 'price_asc' | 'price_desc'>('latest');
@@ -64,8 +66,8 @@ export function StorefrontCatalogIsland({ storeId, slug, products }: Props) {
       {/* Section Header + Controls */}
       <div
         style={{
-          background: '#FFFFFF',
-          border: '1px solid #E3E9E6',
+          background: 'var(--sf-surface, #FFFFFF)',
+          border: '1px solid var(--sf-border, #E3E9E6)',
           borderRadius: 24,
           padding: '18px 22px',
           display: 'flex',
@@ -75,21 +77,26 @@ export function StorefrontCatalogIsland({ storeId, slug, products }: Props) {
           gap: 14
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>كل المنتجات</h2>
-          <span
-            style={{
-              background: '#DEF5EA',
-              border: '1px solid #B7E4D1',
-              color: '#0B6B4F',
-              borderRadius: 99,
-              padding: '2px 10px',
-              fontSize: 13,
-              fontWeight: 600
-            }}
-          >
-            {filtered.length}
-          </span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600, color: 'var(--sf-ink, #0C100F)' }}>{heading}</h2>
+            <span
+              style={{
+                background: 'var(--sf-accent-soft, #DEF5EA)',
+                border: '1px solid var(--sf-accent-border, #B7E4D1)',
+                color: 'var(--sf-accent, #0B6B4F)',
+                borderRadius: 99,
+                padding: '2px 10px',
+                fontSize: 13,
+                fontWeight: 600
+              }}
+            >
+              {filtered.length}
+            </span>
+          </div>
+          {subheading && (
+            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--sf-muted, #55645E)' }}>{subheading}</p>
+          )}
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>

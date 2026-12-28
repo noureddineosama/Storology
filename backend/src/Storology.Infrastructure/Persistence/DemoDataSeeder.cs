@@ -50,6 +50,7 @@ public sealed class DemoDataSeeder(
             fullName: "مينا عازر",
             storeName: "بيت القطن",
             slug: "bayt-elqotn",
+            category: "ملابس وأزياء",
             tagline: "قطن مصري لكل يوم",
             description: "منتجات قطن مصري 100% بخامات مريحة وتوصيل سريع لكل محافظات مصر.",
             phone: "01000000001",
@@ -84,6 +85,7 @@ public sealed class DemoDataSeeder(
             fullName: "تاجر تجريبي",
             storeName: "متجر ديمو",
             slug: "demo-store",
+            category: "إكسسوارات",
             tagline: "إكسسوارات يومية عصرية",
             description: "متجر تجريبي مستقل لإثبات عزل البيانات بين المتاجر.",
             phone: "01100000002",
@@ -101,6 +103,39 @@ public sealed class DemoDataSeeder(
                 p2.AddVariant("DM-MUG-01", "500ml", "أخضر", 19_000, 30, 320);
 
                 return [p1, p2];
+            },
+            now,
+            ct);
+
+        // Demo Merchant 3: صيدلية الشفاء (/s/alshifa-pharmacy) — Pharmacy theme showcase
+        await SeedMerchantAndStoreAsync(
+            email: "pharmacy@storology.test",
+            password: "Storology123!",
+            fullName: "د. سارة منصور",
+            storeName: "صيدلية الشفاء",
+            slug: "alshifa-pharmacy",
+            category: "صيدلية",
+            tagline: "رعايتك الصحية تصلك حتى باب بيتك",
+            description: "منتجات عناية طبية وفيتامينات أصلية 100% بتخزين آمن وتوصيل سريع لكل المحافظات.",
+            phone: "01200000003",
+            flatShippingPiasters: 4_500,
+            useFakeGateway: useFakeGateway,
+            coverUrl: null,
+            productsFactory: storeId =>
+            {
+                var p1 = Product.Create(storeId, "فيتامين د3 1000 وحدة", "vitamin-d3-1000", "فيتامينات",
+                    "مكمل غذائي لدعم المناعة وصحة العظام — 60 كبسولة.", null, null, true, true, now).Value;
+                p1.AddVariant("PH-VD3-60", "60 كبسولة", null, 18_500, 40, 120);
+
+                var p2 = Product.Create(storeId, "غسول وجه طبي لطيف", "gentle-med-cleanser", "عناية بالبشرة",
+                    "غسول طبي خالٍ من العطور مناسب للبشرة الحساسة والمختلطة.", null, null, true, true, now).Value;
+                p2.AddVariant("PH-CLN-200", "200 مل", null, 24_000, 28, 260);
+
+                var p3 = Product.Create(storeId, "واقي شمس طبي SPF 50+", "medical-sunscreen-50", "عناية بالبشرة",
+                    "حماية عالية واسعة الطيف ضد أشعة الشمس بتركيبة خفيفة غير دهنية.", null, null, true, false, now).Value;
+                p3.AddVariant("PH-SUN-50", "50 مل", null, 31_000, 19, 95);
+
+                return [p1, p2, p3];
             },
             now,
             ct);
@@ -287,6 +322,7 @@ public sealed class DemoDataSeeder(
         string fullName,
         string storeName,
         string slug,
+        string category,
         string tagline,
         string description,
         string phone,
@@ -336,7 +372,7 @@ public sealed class DemoDataSeeder(
 
         var store = Store.Create(user.Id, storeName, slug, fullName, email, phone, flatShippingPiasters, now).Value;
         store.UpdateProfile(
-            storeName, slug, "ملابس وأزياء", tagline, description, null, coverUrl,
+            storeName, slug, category, tagline, description, null, coverUrl,
             fullName, email, phone, phone, "القاهرة", "المعادي، القاهرة",
             flatShippingPiasters, "2 إلى 4 أيام عمل", "استبدال واسترجاع خلال 14 يومًا.", "نحافظ على خصوصية بياناتك.", now);
         db.Stores.Add(store);

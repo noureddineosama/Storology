@@ -5,6 +5,7 @@ import StorefrontFooter from '../../../../components/StorefrontFooter.astro';
 import { ProductPurchaseIsland } from '../../../../features/catalog/ui/ProductPurchaseIsland';
 import { serverApi } from '../../../../shared/api';
 import { resolveProductImage } from '../../../../shared/productImages';
+import { resolveStoreThemeId } from '../../../../shared/storeTheme';
 import { formatEgp } from '@storology/ui';
 
 const slug = Astro.params.slug ?? '';
@@ -32,7 +33,7 @@ const mainPhoto = page
     </main>
   </BaseLayout>
 ) : (
-  <BaseLayout title={`${page.product.name} — ${page.store.name}`}>
+  <BaseLayout title={`${page.product.name} — ${page.store.name}`} theme={resolveStoreThemeId(page.store.category)}>
     <StorefrontHeader
       storeId={page.store.storeId}
       storeName={page.store.name}

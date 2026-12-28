@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MerchantLayout } from './MerchantLayout';
 import { LoginPage } from '../features/auth/ui/LoginPage';
+import { OnboardingPage } from '../features/onboarding/ui/OnboardingPage';
 import { ProductsPage } from '../features/catalog/ui/ProductsPage';
 import { ProductEditPage } from '../features/catalog/ui/ProductEditPage';
 import { DashboardPage } from '../features/orders/ui/DashboardPage';
@@ -24,9 +25,10 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/onboarding" element={<OnboardingPage />} />
           <Route element={<MerchantLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/setup" element={<Navigate to="/settings" replace />} />
+            <Route path="/setup" element={<Navigate to="/onboarding" replace />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/products/:productId" element={<ProductEditPage />} />
             <Route path="/payments" element={<Navigate to="/settings?tab=payments" replace />} />

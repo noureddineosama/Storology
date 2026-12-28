@@ -1,12 +1,87 @@
-/* Storology Customer Storefront — Cohesive Light Emerald Theme */
+/* Storology Customer Storefront — Multi-Theme System (Fashion · Pharmacy · Accessories) */
+
+:root,
+body[data-store-theme="fashion"] {
+  --sf-bg: #EEF2F0;
+  --sf-surface: #FFFFFF;
+  --sf-surface-soft: #FAFDFB;
+  --sf-footer-bg: #F5F7F6;
+  --sf-ink: #0C100F;
+  --sf-muted: #55645E;
+  --sf-accent: #0B6B4F;
+  --sf-accent-hover: #095840;
+  --sf-accent-ink: #0B5C42;
+  --sf-accent-soft: #DEF5EA;
+  --sf-accent-soft-hover: #F1FAF5;
+  --sf-accent-border: #B7E4D1;
+  --sf-border: #E3E9E6;
+  --sf-border-hover: #A8DEC6;
+  --sf-header-bg: rgba(255, 255, 255, 0.9);
+  --sf-header-border: #DDE7E2;
+  --sf-hero-bg: linear-gradient(155deg, #FAFCFB 0%, #E7F5EE 100%);
+  --sf-hero-border: #D6EAE0;
+  --sf-media-bg: #E2F1EA;
+  --sf-media-border: #CFE5DA;
+  --sf-shadow-rgb: 11, 107, 79;
+}
+
+/* THEME 2: Pharmacy & Healthcare — Clinical Sky-Blue & Health-Teal */
+body[data-store-theme="pharmacy"] {
+  --sf-bg: #EDF5FA;
+  --sf-surface: #FFFFFF;
+  --sf-surface-soft: #F6FBFE;
+  --sf-footer-bg: #F1F7FB;
+  --sf-ink: #0B1926;
+  --sf-muted: #4C6477;
+  --sf-accent: #0369A1;
+  --sf-accent-hover: #075985;
+  --sf-accent-ink: #035382;
+  --sf-accent-soft: #E0F2FE;
+  --sf-accent-soft-hover: #EFF8FF;
+  --sf-accent-border: #BAE6FD;
+  --sf-border: #D8E9F4;
+  --sf-border-hover: #7DD3FC;
+  --sf-header-bg: rgba(255, 255, 255, 0.94);
+  --sf-header-border: #CFE5F4;
+  --sf-hero-bg: linear-gradient(135deg, #FFFFFF 0%, #E6F4FD 60%, #DFF6F3 100%);
+  --sf-hero-border: #C3E3F7;
+  --sf-media-bg: #E8F5FC;
+  --sf-media-border: #C5E4F7;
+  --sf-shadow-rgb: 3, 105, 161;
+}
+
+/* THEME 3: Accessories & Jewelry Boutique — Warm Champagne Gold & Deep Espresso */
+body[data-store-theme="accessories"] {
+  --sf-bg: #F7F2EC;
+  --sf-surface: #FFFDF9;
+  --sf-surface-soft: #FBF6EF;
+  --sf-footer-bg: #F3EAE0;
+  --sf-ink: #231814;
+  --sf-muted: #6B574C;
+  --sf-accent: #8C5628;
+  --sf-accent-hover: #70421C;
+  --sf-accent-ink: #6D3E19;
+  --sf-accent-soft: #F6E9D9;
+  --sf-accent-soft-hover: #FAF2E8;
+  --sf-accent-border: #E4C9AA;
+  --sf-border: #EAE0D4;
+  --sf-border-hover: #D4B08A;
+  --sf-header-bg: rgba(255, 253, 249, 0.92);
+  --sf-header-border: #E8DACA;
+  --sf-hero-bg: linear-gradient(155deg, #FFFDF9 0%, #F6ECE0 100%);
+  --sf-hero-border: #E6D5C1;
+  --sf-media-bg: #F3E8DB;
+  --sf-media-border: #E2CBB0;
+  --sf-shadow-rgb: 140, 86, 40;
+}
 
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background: #EEF2F0;
-  color: #0C100F;
+  background: var(--sf-bg);
+  color: var(--sf-ink);
   font-family: 'Alexandria', system-ui, -apple-system, sans-serif;
   font-synthesis: none;
   overflow-x: clip;
@@ -35,14 +110,44 @@ h1, h2, h3, h4, .st-heading {
   width: 100%;
   max-width: none;
   margin: 0;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--sf-header-bg);
   backdrop-filter: blur(16px);
-  border: 1px solid #DDE7E2;
+  border: 1px solid var(--sf-header-border);
   border-radius: 99px;
   min-height: 66px;
   padding: 10px 16px;
   padding-inline: 26px 14px;
-  box-shadow: 0 16px 36px -24px rgba(11, 107, 79, 0.22);
+  box-shadow: 0 16px 36px -24px rgba(var(--sf-shadow-rgb), 0.22);
+}
+
+/* Pharmacy uses a crisp clinical rounded-rectangle header bar */
+body[data-store-theme="pharmacy"] .st-sf-header-inner {
+  border-radius: 20px;
+  border-width: 1.5px;
+}
+
+/* Accessories uses an ultra-refined warm double-bordered editorial header */
+body[data-store-theme="accessories"] .st-sf-header-inner {
+  border-radius: 99px;
+  box-shadow: 0 18px 40px -26px rgba(var(--sf-shadow-rgb), 0.25);
+}
+
+.st-sf-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--sf-accent-soft);
+  border: 1px solid var(--sf-accent-border);
+  color: var(--sf-accent);
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body[data-store-theme="accessories"] .st-sf-brand-mark {
+  border-radius: 99px;
 }
 
 .st-sf-nav {
@@ -53,7 +158,7 @@ h1, h2, h3, h4, .st-heading {
 
 .st-sf-nav a {
   position: relative;
-  color: #55645E;
+  color: var(--sf-muted);
   padding: 6px 0;
   text-decoration: none;
   transition: color 260ms ease;
@@ -66,14 +171,14 @@ h1, h2, h3, h4, .st-heading {
   bottom: 0;
   width: 0;
   height: 2px;
-  background: #0B6B4F;
+  background: var(--sf-accent);
   border-radius: 99px;
   transition: width 300ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .st-sf-nav a:hover,
 .st-sf-nav a.st-sf-track {
-  color: #0B6B4F;
+  color: var(--sf-accent);
 }
 
 .st-sf-nav a:hover::after {
@@ -113,31 +218,56 @@ h1, h2, h3, h4, .st-heading {
   animation: stSfFade 420ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-/* Light Emerald Storefront Hero */
+/* ==========================================================================
+   HERO LAYOUTS (Distinct per Store Type)
+   ========================================================================== */
+
+/* 1. Fashion Default: Balanced Split Editorial Hero */
 .st-sf-hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(155deg, #FAFCFB 0%, #E7F5EE 100%);
-  border: 1px solid #D6EAE0;
+  background: var(--sf-hero-bg);
+  border: 1px solid var(--sf-hero-border);
   border-radius: 34px;
   padding: clamp(28px, 3.6vw, 48px);
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
   gap: clamp(24px, 3vw, 44px);
   align-items: center;
-  box-shadow: 0 24px 54px -38px rgba(11, 107, 79, 0.24);
+  box-shadow: 0 24px 54px -38px rgba(var(--sf-shadow-rgb), 0.24);
+}
+
+.st-sf-hero-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sf-accent-soft);
+  border: 1px solid var(--sf-accent-border);
+  border-radius: 99px;
+  padding: 6px 16px;
+  color: var(--sf-accent);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.st-sf-hero-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sf-accent);
 }
 
 .st-sf-hero-media {
   height: clamp(280px, 30vw, 400px);
   border-radius: 26px;
   overflow: hidden;
-  background: #E2F1EA;
-  border: 1px solid #CFE5DA;
+  background: var(--sf-media-bg);
+  border: 1px solid var(--sf-media-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 20px 44px -28px rgba(11, 107, 79, 0.25);
+  box-shadow: 0 20px 44px -28px rgba(var(--sf-shadow-rgb), 0.25);
 }
 
 .st-sf-hero-media img {
@@ -152,18 +282,71 @@ h1, h2, h3, h4, .st-heading {
   transform: scale(1.03);
 }
 
-/* Unified Light Theme Cards & Tiles */
+/* 2. Pharmacy Clinical Layout: Reversed Compact Clinical Hero with Top Assurance Strip */
+.st-sf-hero--pharmacy {
+  border-radius: 24px;
+  border-width: 1.5px;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  padding: clamp(24px, 3vw, 40px);
+}
+
+.st-sf-hero--pharmacy .st-sf-hero-media {
+  order: -1;
+  border-radius: 20px;
+  height: clamp(240px, 24vw, 330px);
+}
+
+/* 3. Accessories Boutique Layout: Centered Editorial Top Copy + Wide Framed Showcase */
+.st-sf-hero--accessories {
+  grid-template-columns: 1fr;
+  text-align: center;
+  padding: clamp(32px, 4vw, 54px);
+  gap: 28px;
+  border-radius: 36px;
+}
+
+.st-sf-hero--accessories .st-sf-hero-copy {
+  align-items: center;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.st-sf-hero--accessories .st-sf-hero-badge {
+  align-self: center;
+}
+
+.st-sf-hero--accessories .st-sf-hero-actions {
+  justify-content: center;
+}
+
+.st-sf-hero--accessories .st-sf-hero-media {
+  height: clamp(280px, 34vw, 440px);
+  border-radius: 28px;
+  border: 2px solid var(--sf-accent-border);
+  padding: 10px;
+  background: var(--sf-surface);
+}
+
+.st-sf-hero--accessories .st-sf-hero-media img {
+  border-radius: 20px;
+}
+
+/* Unified Themed Cards & Tiles */
 .st-card {
-  background: #FFFFFF;
-  border: 1px solid #E3E9E6;
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border);
   border-radius: 26px;
-  box-shadow: 0 14px 32px -28px rgba(11, 107, 79, 0.16);
+  box-shadow: 0 14px 32px -28px rgba(var(--sf-shadow-rgb), 0.16);
   transition: border-color 280ms ease, box-shadow 280ms ease;
 }
 
+body[data-store-theme="pharmacy"] .st-card {
+  border-radius: 18px;
+}
+
 .st-card:hover {
-  border-color: #C4DDD2;
-  box-shadow: 0 18px 36px -26px rgba(11, 107, 79, 0.22);
+  border-color: var(--sf-border-hover);
+  box-shadow: 0 18px 36px -26px rgba(var(--sf-shadow-rgb), 0.22);
 }
 
 .st-stat-grid {
@@ -172,43 +355,71 @@ h1, h2, h3, h4, .st-heading {
   gap: 14px;
 }
 
+.st-stat-grid--pharmacy {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .st-stat-tile {
-  background: #FAFDFB;
-  border: 1.5px solid #D8EDE3;
+  background: var(--sf-surface-soft);
+  border: 1.5px solid var(--sf-border);
   border-radius: 22px;
   padding: 20px 22px;
   transition: background-color 280ms ease, border-color 280ms ease, transform 280ms ease, box-shadow 280ms ease;
 }
 
+body[data-store-theme="pharmacy"] .st-stat-tile {
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+}
+
+body[data-store-theme="accessories"] .st-stat-tile {
+  text-align: center;
+  border-radius: 24px;
+}
+
 .st-stat-tile:hover {
-  background: #F1FAF5;
-  border-color: #6CC7A2;
+  background: var(--sf-accent-soft-hover);
+  border-color: var(--sf-border-hover);
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px -20px rgba(11, 107, 79, 0.24);
+  box-shadow: 0 14px 28px -20px rgba(var(--sf-shadow-rgb), 0.24);
 }
 
 .st-stat-label {
-  color: #0B6B4F;
+  color: var(--sf-accent);
   font-size: 13px;
   font-weight: 600;
 }
 
 .st-stat-value {
-  color: #0C100F;
+  color: var(--sf-ink);
   font-size: 28px;
   font-weight: 700;
 }
 
-/* Product Grid & Cards */
+/* Product Grid & Cards — Distinct Density per Theme */
 .st-product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 18px;
 }
 
+body[data-store-theme="pharmacy"] .st-product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 14px;
+}
+
+body[data-store-theme="accessories"] .st-product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 24px;
+}
+
 .st-product-card {
-  background: #FFFFFF;
-  border: 1px solid #E3E9E6;
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border);
   border-radius: 26px;
   padding: 14px;
   display: flex;
@@ -217,10 +428,21 @@ h1, h2, h3, h4, .st-heading {
   transition: transform 320ms cubic-bezier(0.25, 0.1, 0.25, 1), border-color 280ms ease, box-shadow 300ms ease;
 }
 
+body[data-store-theme="pharmacy"] .st-product-card {
+  border-radius: 18px;
+  padding: 12px;
+}
+
+body[data-store-theme="accessories"] .st-product-card {
+  border-radius: 28px;
+  padding: 16px;
+  box-shadow: 0 14px 32px -26px rgba(var(--sf-shadow-rgb), 0.2);
+}
+
 .st-product-card:hover {
   transform: translateY(-4px);
-  border-color: #A8DEC6;
-  box-shadow: 0 22px 44px -26px rgba(11, 107, 79, 0.26);
+  border-color: var(--sf-border-hover);
+  box-shadow: 0 22px 44px -26px rgba(var(--sf-shadow-rgb), 0.26);
 }
 
 .st-product-card a img,
@@ -233,29 +455,29 @@ h1, h2, h3, h4, .st-heading {
   transform: scale(1.04);
 }
 
-/* Light Emerald Buttons Override for Storefront */
+/* Theme-Aware Primary Storefront Button */
 .st-btn-emerald {
-  background: #0B6B4F;
+  background: var(--sf-accent);
   color: #FFFFFF;
   border: 1px solid transparent;
-  box-shadow: 0 10px 22px -14px rgba(11, 107, 79, 0.55);
+  box-shadow: 0 10px 22px -14px rgba(var(--sf-shadow-rgb), 0.55);
   transition: background-color 260ms ease, transform 260ms ease, box-shadow 260ms ease;
 }
 
 .st-btn-emerald:hover:not(:disabled) {
-  background: #095840;
+  background: var(--sf-accent-hover);
   color: #FFFFFF;
   transform: translateY(-1px);
-  box-shadow: 0 14px 26px -14px rgba(11, 107, 79, 0.65);
+  box-shadow: 0 14px 26px -14px rgba(var(--sf-shadow-rgb), 0.65);
 }
 
 .st-sf-pill-tab {
   min-height: 40px;
   padding: 0 18px;
   border-radius: 99px;
-  border: 1px solid #D5E2DC;
-  background: #FFFFFF;
-  color: #55645E;
+  border: 1px solid var(--sf-border);
+  background: var(--sf-surface);
+  color: var(--sf-muted);
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 500;
@@ -264,23 +486,23 @@ h1, h2, h3, h4, .st-heading {
 }
 
 .st-sf-pill-tab:hover {
-  background: #F2FAF6;
-  border-color: #8FD4B8;
-  color: #0B6B4F;
+  background: var(--sf-accent-soft-hover);
+  border-color: var(--sf-border-hover);
+  color: var(--sf-accent);
 }
 
 .st-sf-pill-tab.is-active {
-  background: #DEF5EA;
-  border-color: #0B6B4F;
-  color: #0B5C42;
+  background: var(--sf-accent-soft);
+  border-color: var(--sf-accent);
+  color: var(--sf-accent-ink);
   font-weight: 600;
 }
 
-/* Light Theme Storefront Footer */
+/* Theme-Aware Storefront Footer */
 .st-footer {
-  background: #F5F7F6;
-  color: #55645E;
-  border-top: 1px solid #DDE7E2;
+  background: var(--sf-footer-bg);
+  color: var(--sf-muted);
+  border-top: 1px solid var(--sf-header-border);
   margin-top: 40px;
 }
 
@@ -290,15 +512,40 @@ h1, h2, h3, h4, .st-heading {
 }
 
 .st-footer strong {
-  color: #0C100F;
+  color: var(--sf-ink);
+}
+
+/* Theme-aware CustomSelect accent inside storefront */
+body[data-store-theme="pharmacy"] .st-cselect-trigger:hover:not(:disabled),
+body[data-store-theme="pharmacy"] .st-cselect-trigger.is-open,
+body[data-store-theme="accessories"] .st-cselect-trigger:hover:not(:disabled),
+body[data-store-theme="accessories"] .st-cselect-trigger.is-open {
+  border-color: var(--sf-accent);
+}
+
+body[data-store-theme="pharmacy"] .st-cselect-option.is-selected,
+body[data-store-theme="accessories"] .st-cselect-option.is-selected {
+  background: var(--sf-accent-soft);
+  color: var(--sf-accent);
+}
+
+body[data-store-theme="pharmacy"] .st-cselect-option:hover,
+body[data-store-theme="accessories"] .st-cselect-option:hover {
+  background: var(--sf-accent-soft-hover);
+  color: var(--sf-accent);
 }
 
 /* Responsive Breakpoints */
 @media (max-width: 960px) {
-  .st-sf-hero {
+  .st-sf-hero,
+  .st-sf-hero--pharmacy {
     grid-template-columns: 1fr;
   }
-  .st-stat-grid {
+  .st-sf-hero--pharmacy .st-sf-hero-media {
+    order: 0;
+  }
+  .st-stat-grid,
+  .st-stat-grid--pharmacy {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -308,11 +555,14 @@ h1, h2, h3, h4, .st-heading {
     border-radius: 22px;
     padding: 10px 14px;
   }
-  .st-sf-hero {
+  .st-sf-hero,
+  .st-sf-hero--pharmacy,
+  .st-sf-hero--accessories {
     border-radius: 26px;
     padding: 24px 18px;
   }
-  .st-stat-grid {
+  .st-stat-grid,
+  .st-stat-grid--pharmacy {
     grid-template-columns: 1fr;
   }
 }

@@ -28,7 +28,7 @@ export function LoginPage() {
     try {
       if (mode === 'login') {
         const res = await api.login({ email, password });
-        navigate(res.storeId ? '/dashboard' : '/setup', { replace: true });
+        navigate(res.storeId ? '/dashboard' : '/onboarding', { replace: true });
       } else {
         await api.register({ fullName, email, password });
         setStep('otp');
@@ -47,7 +47,7 @@ export function LoginPage() {
     setBusy(true);
     try {
       const res = await api.verifyEmail({ email, code });
-      navigate(res.storeId ? '/dashboard' : '/setup', { replace: true });
+      navigate(res.storeId ? '/dashboard' : '/onboarding', { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'الكود لازم يكون 6 أرقام صحيحة.');
     } finally {

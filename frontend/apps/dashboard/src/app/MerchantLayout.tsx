@@ -58,6 +58,11 @@ export function MerchantLayout() {
     return null;
   }
 
+  if (!me.store) {
+    navigate('/onboarding', { replace: true });
+    return null;
+  }
+
   return (
     <div className="st-merchant-shell">
       <div className="st-mobile-bar">

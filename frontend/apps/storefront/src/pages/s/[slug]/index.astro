@@ -4,6 +4,7 @@ import StorefrontHeader from '../../../components/StorefrontHeader.astro';
 import StorefrontFooter from '../../../components/StorefrontFooter.astro';
 import { StorefrontCatalogIsland } from '../../../features/catalog/ui/StorefrontCatalogIsland';
 import { PUBLIC_API_URL, serverApi } from '../../../shared/api';
+import { getStoreThemeConfig } from '../../../shared/storeTheme';
 
 const slug = Astro.params.slug ?? '';
 let catalog;
@@ -15,19 +16,36 @@ try {
 
 const featuredProduct = catalog?.products.find((p) => p.isFeatured) ?? catalog?.products[0];
 const categories = catalog ? catalog.products.map((p) => p.category) : [];
+const theme = getStoreThemeConfig(catalog?.store.category, catalog?.store.deliveryEta);
+
+const heroCoverSrc = catalog?.store.coverUrl
+  ? catalog.store.coverUrl.startsWith('http')
+    ? catalog.store.coverUrl
+    : `${PUBLIC_API_URL}${catalog.store.coverUrl}`
+  : theme.defaultCover;
+
+const heroClass =
+  theme.id === 'pharmacy'
+    ? 'st-sf-hero st-sf-hero--pharmacy'
+    : theme.id === 'accessories'
+      ? 'st-sf-hero st-sf-hero--accessories'
+      : 'st-sf-hero';
+
+const statGridClass =
+  theme.id === 'pharmacy' ? 'st-stat-grid st-stat-grid--pharmacy' : 'st-stat-grid';
 ---
 {!catalog ? (
   <BaseLayout title="المتجر غير موجود — Storology">
     <main class="st-sf-container" style="padding: 72px 24px; text-align: center;">
       <section class="st-card" style="align-items: center; max-width: 520px; margin: 0 auto; padding: 40px;">
         <h1 style="font-size: 30px; margin: 0;">المتجر غير موجود (404)</h1>
-        <p style="color: #55645E; margin: 8px 0 18px;">تأكد من رابط المتجر أو جرّب المتجر التجريبي.</p>
+        <p style="color: var(--sf-muted); margin: 8px 0 18px;">تأكد من رابط المتجر أو جرّب المتجر التجريبي.</p>
         <a href="/s/bayt-elqotn" class="st-btn st-btn-emerald">تصفّح متجر بيت القطن ←</a>
       </section>
     </main>
   </BaseLayout>
 ) : (
-  <BaseLayout title={`متجر ${catalog.store.name}`}>
+  <BaseLayout title={`متجر ${catalog.store.name}`} theme={theme.id}>
     <StorefrontHeader
       storeId={catalog.store.storeId}
       storeName={catalog.store.name}
@@ -36,36 +54,34 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
     />
 
     <main class="st-sf-container">
-      <!-- Light Emerald Storefront Hero -->
-      <section class="st-sf-hero">
-        <div style="display: flex; flex-direction: column; gap: 18px; min-width: 0;">
-          <span
-            style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; background: #DEF5EA; border: 1px solid #B7E4D1; border-radius: 99px; padding: 6px 16px; color: #0B6B4F; font-size: 13.5px; font-weight: 600;"
-          >
-            <span style="width: 7px; height: 7px; border-radius: 50%; background: #0B6B4F;"></span>
-            {catalog.store.category}
+      <!-- Dynamic Storefront Hero (Distinct Layout per Theme) -->
+      <section class={heroClass}>
+        <div class="st-sf-hero-copy" style="display: flex; flex-direction: column; gap: 18px; min-width: 0;">
+          <span class="st-sf-hero-badge">
+            <span class="st-sf-hero-dot"></span>
+            {theme.badgeText}
           </span>
 
-          <h1 style="margin: 0; font-size: clamp(30px, 4.6vw, 52px); font-weight: 700; line-height: 1.28; color: #0C100F;">
+          <h1 style="margin: 0; font-size: clamp(30px, 4.4vw, 50px); font-weight: 700; line-height: 1.28; color: var(--sf-ink);">
             {catalog.store.tagline || catalog.store.name}
           </h1>
 
-          <p style="margin: 0; color: #55645E; font-size: 17px; line-height: 1.75; max-width: 540px;">
-            {catalog.store.description || 'قصّات مريحة وخامة تعيش معاك، مع شحن سريع ودفع آمن لكل محافظات مصر.'}
+          <p style="margin: 0; color: var(--sf-muted); font-size: 17px; line-height: 1.75; max-width: 560px;">
+            {catalog.store.description || 'منتجات منتقاة بعناية مع شحن سريع ودفع آمن لكل محافظات مصر.'}
           </p>
 
-          <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
+          <div class="st-sf-hero-actions" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
             <a
               href={featuredProduct ? `/s/${catalog.store.slug}/products/${featuredProduct.slug}` : '#catalog'}
               class="st-btn st-btn-emerald"
               style="min-height: 50px; padding: 0 26px; font-size: 15px;"
             >
-              {featuredProduct ? `تسوّق ${featuredProduct.name} ←` : 'تصفّح المنتجات ←'}
+              {featuredProduct ? `تسوّق ${featuredProduct.name} ←` : theme.heroCtaFallback}
             </a>
             <a
               href="#catalog"
               class="st-btn st-btn-outline"
-              style="min-height: 50px; padding: 0 24px; font-size: 15px; background: #FFFFFF;"
+              style="min-height: 50px; padding: 0 24px; font-size: 15px; background: var(--sf-surface); border-color: var(--sf-border); color: var(--sf-ink);"
             >
               كل المنتجات
             </a>
@@ -73,41 +89,21 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
         </div>
 
         <div class="st-sf-hero-media">
-          <img
-            src={
-              catalog.store.coverUrl
-                ? catalog.store.coverUrl.startsWith('http')
-                  ? catalog.store.coverUrl
-                  : `${PUBLIC_API_URL}${catalog.store.coverUrl}`
-                : '/store-cover-default.jpg'
-            }
-            alt={catalog.store.name}
-          />
+          <img src={heroCoverSrc} alt={catalog.store.name} />
         </div>
       </section>
 
-      <!-- 4 Store Trust Tiles -->
-      <div class="st-stat-grid">
-        <div class="st-stat-tile">
-          <p class="st-stat-label">الخامة</p>
-          <strong class="st-stat-value">أصلية</strong>
-          <p class="st-stat-sub">جودة مضمونة 100%</p>
-        </div>
-        <div class="st-stat-tile">
-          <p class="st-stat-label">التوصيل</p>
-          <strong class="st-stat-value">2–4</strong>
-          <p class="st-stat-sub">{catalog.store.deliveryEta || 'أيام عمل'}</p>
-        </div>
-        <div class="st-stat-tile">
-          <p class="st-stat-label">الدفع</p>
-          <strong class="st-stat-value">آمن</strong>
-          <p class="st-stat-sub">دفع إلكتروني مضمون</p>
-        </div>
-        <div class="st-stat-tile">
-          <p class="st-stat-label">التتبع</p>
-          <strong class="st-stat-value">مباشر</strong>
-          <p class="st-stat-sub">تحديث فوري حتى الاستلام</p>
-        </div>
+      <!-- Theme-Tailored Trust Strip -->
+      <div class={statGridClass}>
+        {theme.trustTiles.map((tile) => (
+          <div class="st-stat-tile">
+            <div>
+              <p class="st-stat-label">{tile.label}</p>
+              <strong class="st-stat-value">{tile.value}</strong>
+            </div>
+            <p class="st-stat-sub">{tile.sub}</p>
+          </div>
+        ))}
       </div>
 
       <!-- Interactive Product Catalog -->
@@ -116,6 +112,8 @@ const categories = catalog ? catalog.products.map((p) => p.category) : [];
         storeId={catalog.store.storeId}
         slug={catalog.store.slug}
         products={catalog.products}
+        heading={theme.catalogHeading}
+        subheading={theme.catalogSubheading}
       />
     </main>
 

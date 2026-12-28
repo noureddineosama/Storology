@@ -13,7 +13,7 @@ const { storeName, tagline, governorate, contactPhone, contactEmail } = Astro.pr
     <div style="flex: 1.3 1 220px; display: flex; flex-direction: column; gap: 8px;">
       <strong style="font-size: 18px;">{storeName}</strong>
       <span style="font-size: 14px;">{tagline || 'متجر إلكتروني متكامل'}</span>
-      <span style="font-size: 13.5px; color: #0B6B4F; font-weight: 500;">{governorate || 'القاهرة'}</span>
+      <span style="font-size: 13.5px; color: var(--sf-accent, #0B6B4F); font-weight: 500;">{governorate || 'القاهرة'}</span>
     </div>
     <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 8px;">
       <strong style="font-size: 15px;">خدمة العملاء</strong>
@@ -26,10 +26,10 @@ const { storeName, tagline, governorate, contactPhone, contactEmail } = Astro.pr
       <span style="font-size: 14px;">دفع إلكتروني آمن ومضمون</span>
     </div>
   </div>
-  <div style="border-top: 1px solid #E3E9E6; padding: 16px 24px; text-align: center; font-size: 13px; color: #55645E;">
+  <div style="border-top: 1px solid var(--sf-border, #E3E9E6); padding: 16px 24px; text-align: center; font-size: 13px; color: var(--sf-muted, #55645E);">
     مدعوم بواسطة{' '}
-    <a href="/" dir="ltr" style="color: #0C100F; font-weight: 700; text-decoration: none;">
-      Storology<span style="color: #0B6B4F;">.</span>
+    <a href="/" dir="ltr" style="color: var(--sf-ink, #0C100F); font-weight: 700; text-decoration: none;">
+      Storology<span style="color: var(--sf-accent, #0B6B4F);">.</span>
     </a>
   </div>
 </footer>
