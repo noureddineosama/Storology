@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { formatEgp } from '@storology/ui';
+import { CustomSelect, formatEgp } from '@storology/ui';
 import { API_BASE_URL, api } from '../../../shared/api';
 import { ProductAddModal } from './ProductAddModal';
 import { ProductEditModal } from './ProductEditModal';
@@ -225,28 +225,22 @@ export function ProductsPage() {
                 color: '#111615'
               }}
             />
-            <select
-              aria-label="عدد العناصر في الصفحة"
-              value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value));
+            <CustomSelect
+              ariaLabel="عدد العناصر في الصفحة"
+              pill
+              value={String(pageSize)}
+              onChange={(val) => {
+                setPageSize(Number(val));
                 setPage(1);
               }}
-              style={{
-                height: 46,
-                padding: '0 14px',
-                borderRadius: 16,
-                border: '1px solid #d5ddda',
-                background: '#f9fbfa',
-                fontFamily: 'inherit',
-                fontSize: 13,
-                color: '#111615'
-              }}
-            >
-              <option value={5}>5 / صفحة</option>
-              <option value={10}>10 / صفحة</option>
-              <option value={20}>20 / صفحة</option>
-            </select>
+              options={[
+                { value: '5', label: '5 / صفحة' },
+                { value: '10', label: '10 / صفحة' },
+                { value: '20', label: '20 / صفحة' }
+              ]}
+              style={{ width: 'auto', minWidth: 130 }}
+              triggerStyle={{ minHeight: 46, fontSize: 13 }}
+            />
           </div>
         </div>
 

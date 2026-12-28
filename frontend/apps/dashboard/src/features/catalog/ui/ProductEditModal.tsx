@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
+import { CustomSelect } from '@storology/ui';
 import { API_BASE_URL, api } from '../../../shared/api';
 
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'] as const;
@@ -308,14 +309,15 @@ export function ProductEditModal({ productId, onClose }: ProductEditModalProps) 
                     اسم المنتج
                     <input style={fieldStyle} type="text" required value={name} onChange={(e) => setName(e.target.value)} />
                   </label>
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
-                    التصنيف
-                    <select style={fieldStyle} value={category} onChange={(e) => setCategory(e.target.value)}>
-                      {categoryOptions.map((c) => (
-                        <option key={c} value={c}>{c}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
+                    <span>التصنيف</span>
+                    <CustomSelect
+                      value={category}
+                      onChange={setCategory}
+                      options={categoryOptions}
+                      triggerStyle={{ minHeight: 46 }}
+                    />
+                  </div>
                 </div>
 
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>

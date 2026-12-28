@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, type CurrentMerchantDto } from '@storology/api-client';
-import { formatEgp } from '@storology/ui';
+import { CustomSelect, formatEgp } from '@storology/ui';
 import { api, API_BASE_URL, STOREFRONT_BASE_URL } from '../../../shared/api';
 
 const GOVERNORATES = [
@@ -1154,12 +1154,15 @@ export function SettingsPage() {
                 رابط المتجر (Slug)
                 <input dir="ltr" style={inputStyle} value={slug} onChange={(e) => setSlug(e.target.value)} required placeholder="bayt-elqotn" />
               </label>
-              <label style={labelStyle}>
-                نوع النشاط
-                <select style={inputStyle} value={category} onChange={(e) => setCategory(e.target.value)}>
-                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </label>
+              <div style={labelStyle}>
+                <span>نوع النشاط</span>
+                <CustomSelect
+                  value={category}
+                  onChange={setCategory}
+                  options={CATEGORIES}
+                  triggerStyle={{ minHeight: 48 }}
+                />
+              </div>
               <label style={labelStyle}>
                 الشعار النصي
                 <input style={inputStyle} value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="قطن مصري لكل يوم" />
@@ -1216,12 +1219,15 @@ export function SettingsPage() {
                 واتساب
                 <input dir="ltr" style={inputStyle} value={whatsApp} onChange={(e) => setWhatsApp(e.target.value)} />
               </label>
-              <label style={labelStyle}>
-                المحافظة
-                <select style={inputStyle} value={governorate} onChange={(e) => setGovernorate(e.target.value)}>
-                  {GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}
-                </select>
-              </label>
+              <div style={labelStyle}>
+                <span>المحافظة</span>
+                <CustomSelect
+                  value={governorate}
+                  onChange={setGovernorate}
+                  options={GOVERNORATES}
+                  triggerStyle={{ minHeight: 48 }}
+                />
+              </div>
               <label style={labelStyle}>
                 عنوان الاستلام
                 <input style={inputStyle} value={pickupAddress} onChange={(e) => setPickupAddress(e.target.value)} placeholder="المعادي، القاهرة" />

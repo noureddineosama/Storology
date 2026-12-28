@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { StorefrontProductCardDto } from '@storology/api-client';
-import { formatEgp } from '@storology/ui';
+import { CustomSelect, formatEgp } from '@storology/ui';
 import { addToCart } from '../../../shared/cart';
 import { resolveProductImage } from '../../../shared/productImages';
 
@@ -116,18 +116,20 @@ export function StorefrontCatalogIsland({ storeId, slug, products }: Props) {
             placeholder="ابحث باسم المنتج..."
             style={{ flex: '1 1 180px', maxWidth: 260, height: 42, borderRadius: 14 }}
           />
-          <select
+          <CustomSelect
             id="sf-sort"
-            aria-label="ترتيب المنتجات"
-            className="st-select"
+            ariaLabel="ترتيب المنتجات"
+            pill
             value={sort}
-            onChange={(e) => setSort(e.target.value as 'latest' | 'price_asc' | 'price_desc')}
-            style={{ width: 'auto', minWidth: 165, height: 42, borderRadius: 14 }}
-          >
-            <option value="latest">الترتيب: الأحدث</option>
-            <option value="price_asc">السعر: من الأقل</option>
-            <option value="price_desc">السعر: من الأعلى</option>
-          </select>
+            onChange={(val) => setSort(val as 'latest' | 'price_asc' | 'price_desc')}
+            options={[
+              { value: 'latest', label: 'الترتيب: الأحدث' },
+              { value: 'price_asc', label: 'السعر: من الأقل' },
+              { value: 'price_desc', label: 'السعر: من الأعلى' }
+            ]}
+            style={{ width: 'auto', minWidth: 180 }}
+            triggerStyle={{ minHeight: 42, fontSize: 13.5 }}
+          />
         </div>
       </div>
 

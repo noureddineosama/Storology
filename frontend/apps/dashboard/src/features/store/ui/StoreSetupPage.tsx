@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
-import { Button, Card, Field, ProductArtwork, StatusBadge, formatEgp } from '@storology/ui';
+import { Button, Card, CustomSelect, Field, ProductArtwork, StatusBadge, formatEgp } from '@storology/ui';
 import { api, STOREFRONT_BASE_URL } from '../../../shared/api';
 
 const GOVERNORATES = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية', 'المنوفية', 'الغربية', 'بورسعيد', 'الإسماعيلية', 'السويس', 'المنيا', 'أسيوط', 'الأقصر', 'أسوان'];
@@ -122,10 +122,8 @@ export function StoreSetupPage() {
             </div>
             <div className="st-row">
               <div className="st-field">
-                <label className="st-label" htmlFor="st-cat">نوع النشاط</label>
-                <select id="st-cat" className="st-select" value={category} onChange={(e) => setCategory(e.target.value)}>
-                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
+                <span className="st-label">نوع النشاط</span>
+                <CustomSelect id="st-cat" value={category} onChange={setCategory} options={CATEGORIES} triggerStyle={{ minHeight: 54 }} />
               </div>
               <Field label="الشعار النصي" value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="قطن مصري لكل يوم" />
             </div>
@@ -147,10 +145,8 @@ export function StoreSetupPage() {
             </div>
             <div className="st-row">
               <div className="st-field">
-                <label className="st-label" htmlFor="st-gov">المحافظة</label>
-                <select id="st-gov" className="st-select" value={governorate} onChange={(e) => setGovernorate(e.target.value)}>
-                  {GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}
-                </select>
+                <span className="st-label">المحافظة</span>
+                <CustomSelect id="st-gov" value={governorate} onChange={setGovernorate} options={GOVERNORATES} triggerStyle={{ minHeight: 54 }} />
               </div>
               <Field label="عنوان الاستلام" value={pickupAddress} onChange={(e) => setPickupAddress(e.target.value)} placeholder="المعادي، القاهرة" />
             </div>
@@ -160,10 +156,15 @@ export function StoreSetupPage() {
             <div><h2 style={{ fontSize: 20 }}>الشحن والسياسات</h2></div>
             <div className="st-row">
               <div className="st-field">
-                <label className="st-label" htmlFor="st-cur">العملة</label>
-                <select id="st-cur" className="st-select" value="EGP" disabled>
-                  <option value="EGP">الجنيه المصري (EGP)</option>
-                </select>
+                <span className="st-label">العملة</span>
+                <CustomSelect
+                  id="st-cur"
+                  value="EGP"
+                  onChange={() => {}}
+                  options={[{ value: 'EGP', label: 'الجنيه المصري (EGP)' }]}
+                  disabled
+                  triggerStyle={{ minHeight: 54 }}
+                />
               </div>
               <Field label="سعر الشحن الثابت (ج.م)" type="number" min="0" step="1" ltr value={shippingEgp} onChange={(e) => setShippingEgp(e.target.value)} required />
               <Field label="مدة التوصيل" value={deliveryEta} onChange={(e) => setDeliveryEta(e.target.value)} />

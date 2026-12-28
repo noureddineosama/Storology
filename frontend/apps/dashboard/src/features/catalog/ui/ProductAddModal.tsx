@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
+import { CustomSelect } from '@storology/ui';
 import { API_BASE_URL, api } from '../../../shared/api';
 
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'] as const;
@@ -246,15 +247,17 @@ export function ProductAddModal({ onClose }: ProductAddModalProps) {
               </label>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
-                  التصنيف
-                  <select style={fieldStyle} required value={category} onChange={(e) => setCategory(e.target.value)}>
-                    <option value="">اختر التصنيف</option>
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
+                  <span>التصنيف</span>
+                  <CustomSelect
+                    required
+                    value={category}
+                    onChange={setCategory}
+                    options={CATEGORIES}
+                    placeholder="اختر التصنيف"
+                    triggerStyle={{ minHeight: 48 }}
+                  />
+                </div>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 500 }}>
                   رمز SKU
                   <input
