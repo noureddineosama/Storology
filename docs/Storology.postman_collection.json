@@ -1990,10 +1990,14 @@
           ]
         },
         {
-          "name": "Upload Valid Product Image (Multipart Form-Data → 200)",
+          "name": "Upload Valid Product Image (Self-Contained WebP → 200)",
           "request": {
             "method": "POST",
             "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data; boundary=----StorologyWebpBoundary"
+              },
               {
                 "key": "X-Storology-Tab-Token",
                 "value": "{{merchantToken}}"
@@ -2013,14 +2017,8 @@
               ]
             },
             "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "file",
-                  "type": "file",
-                  "src": "d:\\Projects_.net\\Storology\\backend\\src\\Storology.Api\\uploads\\seed\\product-tee.jpg"
-                }
-              ]
+              "mode": "raw",
+              "raw": "------StorologyWebpBoundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"postman-test.webp\"\r\nContent-Type: image/webp\r\n\r\nRIFF0000WEBPVP8 \r\n------StorologyWebpBoundary--\r\n"
             }
           },
           "response": [],
@@ -2034,6 +2032,52 @@
                   "const j = pm.response.json();",
                   "pm.test(\"Uploaded URL returned\", () => pm.expect(j.url).to.include(\"/uploads/\"));",
                   "pm.collectionVariables.set(\"uploadedImageUrl\", j.url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload Invalid File Type — Reject Plain Text (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data; boundary=----StorologyBadBoundary"
+              },
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchantToken}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/merchant/uploads/images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "merchant",
+                "uploads",
+                "images"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "------StorologyBadBoundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"malicious.txt\"\r\nContent-Type: text/plain\r\n\r\nnot an image file\r\n------StorologyBadBoundary--\r\n"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid file type rejected with 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is upload.invalid_type\", () => pm.expect(pm.response.json().errorCode).to.eql(\"upload.invalid_type\"));"
                 ]
               }
             }
