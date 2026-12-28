@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { StatusBadge, formatDateAr, formatEgp, orderStatusLabel } from '@storology/ui';
@@ -10,8 +10,71 @@ function categoryBadgeStyle(category: string): { bg: string; color: string } {
   return { bg: '#DEF5EA', color: '#0B6B4F' };
 }
 
+function PaginationBar({
+  page,
+  totalPages,
+  totalCount,
+  pageSize,
+  onChange
+}: {
+  page: number;
+  totalPages: number;
+  totalCount: number;
+  pageSize: number;
+  onChange: (next: number) => void;
+}) {
+  const start = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
+  const end = Math.min(page * pageSize, totalCount);
+
+  return (
+    <div className="st-dash-pagination">
+      <span style={{ fontSize: 13, color: '#55645E' }}>
+        عرض {start}–{end} من {totalCount}
+      </span>
+      <div className="st-dash-page-controls">
+        <button
+          type="button"
+          className="st-dash-page-btn"
+          disabled={page <= 1}
+          onClick={() => onChange(Math.max(1, page - 1))}
+        >
+          السابق
+        </button>
+        {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+          <button
+            key={p}
+            type="button"
+            className={`st-dash-page-num ${p === page ? 'is-active' : ''}`}
+            onClick={() => onChange(p)}
+          >
+            {p}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="st-dash-page-btn"
+          disabled={page >= totalPages}
+          onClick={() => onChange(Math.min(totalPages, page + 1))}
+        >
+          التالي
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function AdminDashboardPage({ section }: { section: 'overview' | 'stores' | 'orders' }) {
   const [search, setSearch] = useState('');
+  const [storesPage, setStoresPage] = useState(1);
+  const [ordersPage, setOrdersPage] = useState(1);
+
+  const storesPageSize = section === 'overview' ? 4 : 5;
+  const ordersPageSize = 6;
+
+  useEffect(() => {
+    setStoresPage(1);
+    setOrdersPage(1);
+  }, [section, search]);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['platform-overview'],
@@ -39,6 +102,14 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
     return <div className="st-alert st-alert-danger">تعذر تحميل بيانات لوحة المشرف.</div>;
   }
 
+  const storesTotalPages = Math.max(1, Math.ceil(filteredStores.length / storesPageSize));
+  const safeStoresPage = Math.min(storesPage, storesTotalPages);
+  const pagedStores = filteredStores.slice((safeStoresPage - 1) * storesPageSize, safeStoresPage * storesPageSize);
+
+  const ordersTotalPages = Math.max(1, Math.ceil(data.recentOrders.length / ordersPageSize));
+  const safeOrdersPage = Math.min(ordersPage, ordersTotalPages);
+  const pagedOrders = data.recentOrders.slice((safeOrdersPage - 1) * ordersPageSize, safeOrdersPage * ordersPageSize);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%', minWidth: 0 }}>
       {/* Header */}
@@ -49,7 +120,7 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
               ? 'المتاجر والتجار'
               : section === 'orders'
                 ? 'طلبات المنصة'
-                : 'لوحة مشرف المنصة (Admin)'}
+                : 'لوحة إدارة المنصة (Admin)'}
           </h1>
           <p style={{ margin: 0, fontSize: 14, color: '#55645E' }}>
             {section === 'stores'
@@ -158,7 +229,7 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
         </>
       )}
 
-      {/* STORES TABLE (shown in overview + stores) */}
+      {/* STORES TABLE (paginated) */}
       {(section === 'overview' || section === 'stores') && (
         <section style={{ background: '#FFFFFF', border: '1px solid #E3E9E6', borderRadius: 24, padding: '22px 26px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
@@ -196,8 +267,8 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
                   <th style={{ padding: '12px 14px', borderRadius: '12px 0 0 12px', fontWeight: 500 }}>الرابط</th>
                 </tr>
               </thead>
-              <tbody>
-                {filteredStores.map((s) => {
+              <tbody key={`stores-${safeStoresPage}-${search}`} className="st-list-transition">
+                {pagedStores.map((s) => {
                   const badge = categoryBadgeStyle(s.category);
                   return (
                     <tr key={s.storeId} style={{ borderBottom: '1px solid #EDF1EF' }}>
@@ -242,13 +313,21 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
               </tbody>
             </table>
           </div>
+
+          <PaginationBar
+            page={safeStoresPage}
+            totalPages={storesTotalPages}
+            totalCount={filteredStores.length}
+            pageSize={storesPageSize}
+            onChange={setStoresPage}
+          />
         </section>
       )}
 
-      {/* ORDERS TABLE (shown only in orders section) */}
+      {/* ORDERS TABLE (paginated, shown only in orders section) */}
       {section === 'orders' && (
         <section style={{ background: '#FFFFFF', border: '1px solid #E3E9E6', borderRadius: 24, padding: '22px 26px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>أحدث الطلبات على المنصة</h2>
+          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>أحدث الطلبات على المنصة ({data.recentOrders.length})</h2>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
               <thead>
@@ -261,8 +340,8 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
                   <th style={{ padding: '12px 14px', borderRadius: '12px 0 0 12px', fontWeight: 500 }}>التوقيت</th>
                 </tr>
               </thead>
-              <tbody>
-                {data.recentOrders.slice(0, 20).map((ord) => {
+              <tbody key={`orders-${safeOrdersPage}`} className="st-list-transition">
+                {pagedOrders.map((ord) => {
                   const st = orderStatusLabel(ord.status);
                   return (
                     <tr key={ord.orderId} style={{ borderBottom: '1px solid #EDF1EF' }}>
@@ -285,6 +364,14 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
               </tbody>
             </table>
           </div>
+
+          <PaginationBar
+            page={safeOrdersPage}
+            totalPages={ordersTotalPages}
+            totalCount={data.recentOrders.length}
+            pageSize={ordersPageSize}
+            onChange={setOrdersPage}
+          />
         </section>
       )}
     </div>

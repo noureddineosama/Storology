@@ -9,6 +9,9 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
   const queryClient = useQueryClient();
   const [roleMsg, setRoleMsg] = useState<string | null>(null);
   const [roleErr, setRoleErr] = useState<string | null>(null);
+  const [revPage, setRevPage] = useState(1);
+  const [usersPage, setUsersPage] = useState(1);
+  const pageSize = 5;
 
   const { data: overview, isLoading: overviewLoading } = useQuery({
     queryKey: ['platform-overview'],
@@ -41,6 +44,15 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
 
   const avgOrderPiasters = overview.totalOrders > 0 ? Math.round(overview.totalGmvPiasters / overview.totalOrders) : 0;
   const adminCount = users?.filter((u) => u.roles.includes('Admin')).length ?? 0;
+
+  const revTotalPages = Math.max(1, Math.ceil(overview.stores.length / pageSize));
+  const safeRevPage = Math.min(revPage, revTotalPages);
+  const pagedRevStores = overview.stores.slice((safeRevPage - 1) * pageSize, safeRevPage * pageSize);
+
+  const usersList = users ?? [];
+  const usersTotalPages = Math.max(1, Math.ceil(usersList.length / pageSize));
+  const safeUsersPage = Math.min(usersPage, usersTotalPages);
+  const pagedUsers = usersList.slice((safeUsersPage - 1) * pageSize, safeUsersPage * pageSize);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%', minWidth: 0 }}>
@@ -151,8 +163,8 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                   <th style={{ padding: '12px 14px', borderRadius: '12px 0 0 12px', fontWeight: 500 }}>عمولة المنصة (1%)</th>
                 </tr>
               </thead>
-              <tbody>
-                {overview.stores.map((s) => (
+              <tbody key={`rev-${safeRevPage}`} className="st-list-transition">
+                {pagedRevStores.map((s) => (
                   <tr key={s.storeId} style={{ borderBottom: '1px solid #EDF1EF' }}>
                     <td style={{ padding: '14px' }}>
                       <strong style={{ display: 'block', color: '#0C100F' }}>{s.name}</strong>
@@ -166,6 +178,18 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="st-dash-pagination">
+            <span style={{ fontSize: 13, color: '#55645E' }}>
+              عرض {overview.stores.length === 0 ? 0 : (safeRevPage - 1) * pageSize + 1}–{Math.min(safeRevPage * pageSize, overview.stores.length)} من {overview.stores.length}
+            </span>
+            <div className="st-dash-page-controls">
+              <button type="button" className="st-dash-page-btn" disabled={safeRevPage <= 1} onClick={() => setRevPage((p) => Math.max(1, p - 1))}>السابق</button>
+              {Array.from({ length: revTotalPages }, (_, i) => i + 1).map((p) => (
+                <button key={p} type="button" className={`st-dash-page-num ${p === safeRevPage ? 'is-active' : ''}`} onClick={() => setRevPage(p)}>{p}</button>
+              ))}
+              <button type="button" className="st-dash-page-btn" disabled={safeRevPage >= revTotalPages} onClick={() => setRevPage((p) => Math.min(revTotalPages, p + 1))}>التالي</button>
+            </div>
           </div>
         </section>
       )}
@@ -190,8 +214,8 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                     <th style={{ padding: '12px 14px', borderRadius: '12px 0 0 12px', fontWeight: 500 }}>إدارة صلاحية المشرف</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {users.map((u) => {
+                <tbody key={`users-${safeUsersPage}`} className="st-list-transition">
+                  {pagedUsers.map((u) => {
                     const isAdminAccount = u.roles.includes('Admin');
                     return (
                       <tr key={u.userId} style={{ borderBottom: '1px solid #EDF1EF' }}>
@@ -247,6 +271,20 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                   })}
                 </tbody>
               </table>
+            </div>
+          )}
+          {!usersLoading && usersList.length > 0 && (
+            <div className="st-dash-pagination">
+              <span style={{ fontSize: 13, color: '#55645E' }}>
+                عرض {(safeUsersPage - 1) * pageSize + 1}–{Math.min(safeUsersPage * pageSize, usersList.length)} من {usersList.length}
+              </span>
+              <div className="st-dash-page-controls">
+                <button type="button" className="st-dash-page-btn" disabled={safeUsersPage <= 1} onClick={() => setUsersPage((p) => Math.max(1, p - 1))}>السابق</button>
+                {Array.from({ length: usersTotalPages }, (_, i) => i + 1).map((p) => (
+                  <button key={p} type="button" className={`st-dash-page-num ${p === safeUsersPage ? 'is-active' : ''}`} onClick={() => setUsersPage(p)}>{p}</button>
+                ))}
+                <button type="button" className="st-dash-page-btn" disabled={safeUsersPage >= usersTotalPages} onClick={() => setUsersPage((p) => Math.min(usersTotalPages, p + 1))}>التالي</button>
+              </div>
             </div>
           )}
         </section>
