@@ -75,7 +75,7 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%', minWidth: 0 }}>
       <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
             <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600 }}>
               {section === 'revenue'
                 ? 'إيرادات المنصة والعمولات'
@@ -83,7 +83,7 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                   ? 'إدارة المشرفين والصلاحيات'
                   : 'لوحة إدارة المنصة'}
             </h1>
-            <span style={{ padding: '4px 12px', borderRadius: 99, background: '#E2F6ED', border: '1px solid #B7E4D1', color: '#0B6B4F', fontSize: 12.5, fontWeight: 600 }}>
+            <span style={{ padding: '4px 12px', borderRadius: 99, background: '#E2F6ED', border: '1px solid #B7E4D1', color: '#0B6B4F', fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
               إدارة المنصة
             </span>
           </div>
