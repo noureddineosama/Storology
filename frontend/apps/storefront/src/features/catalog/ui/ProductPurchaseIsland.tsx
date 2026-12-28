@@ -36,7 +36,7 @@ export function ProductPurchaseIsland({
     }, 1);
 
     if (redirectToCart) {
-      window.location.href = `/s/${slug}/cart`;
+      window.location.href = `/store/${slug}/cart`;
     } else {
       setAddedMsg(true);
       setTimeout(() => setAddedMsg(false), 2500);

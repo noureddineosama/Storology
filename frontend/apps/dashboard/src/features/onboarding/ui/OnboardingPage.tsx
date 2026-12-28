@@ -581,7 +581,7 @@ export function OnboardingPage() {
                     placeholder={category === 'صيدلية' ? 'alshifa-pharmacy' : category === 'إكسسوارات' ? 'loloa-boutique' : 'my-store'}
                   />
                   <span dir="ltr" style={{ fontSize: 12, color: '#55645E', textAlign: 'right' }}>
-                    {STOREFRONT_BASE_URL}/s/{slug || 'your-store'}
+                    {STOREFRONT_BASE_URL}/store/{slug || 'your-store'}
                   </span>
                 </label>
 
@@ -875,7 +875,7 @@ export function OnboardingPage() {
               </button>
               {createdSlug && (
                 <a
-                  href={`${STOREFRONT_BASE_URL}/s/${createdSlug}`}
+                  href={`${STOREFRONT_BASE_URL}/store/${createdSlug}`}
                   target="_blank"
                   rel="noreferrer"
                   style={{

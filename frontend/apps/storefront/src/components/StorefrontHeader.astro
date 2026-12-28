@@ -15,7 +15,7 @@ const uniqueCategories = Array.from(new Set(categories)).slice(0, 4);
 <header class="st-sf-header">
   <div class="st-sf-header-inner">
     <a
-      href={`/s/${slug}`}
+      href={`/store/${slug}`}
       style="display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: var(--sf-ink, #0C100F); text-decoration: none;"
     >
       <span aria-hidden="true" class="st-sf-brand-mark">
@@ -25,11 +25,11 @@ const uniqueCategories = Array.from(new Set(categories)).slice(0, 4);
     </a>
 
     <nav class="st-sf-nav" aria-label="أقسام المتجر">
-      <a href={`/s/${slug}`}>الرئيسية</a>
+      <a href={`/store/${slug}`}>الرئيسية</a>
       {uniqueCategories.map((cat) => (
-        <a href={`/s/${slug}#catalog`}>{cat}</a>
+        <a href={`/store/${slug}#catalog`}>{cat}</a>
       ))}
-      <a href={`/s/${slug}/track`} class="st-sf-track">تتبّع طلبك</a>
+      <a href={`/store/${slug}/track`} class="st-sf-track">تتبّع طلبك</a>
     </nav>
 
     <div style="display: flex; align-items: center; gap: 8px;">
@@ -48,12 +48,12 @@ const uniqueCategories = Array.from(new Set(categories)).slice(0, 4);
           </svg>
         </summary>
         <div>
-          <a href={`/s/${slug}`}>الرئيسية</a>
+          <a href={`/store/${slug}`}>الرئيسية</a>
           {uniqueCategories.map((cat) => (
-            <a href={`/s/${slug}#catalog`}>{cat}</a>
+            <a href={`/store/${slug}#catalog`}>{cat}</a>
           ))}
-          <a href={`/s/${slug}/track`}>تتبّع طلبك</a>
-          <a href={`/s/${slug}/cart`}>السلة</a>
+          <a href={`/store/${slug}/track`}>تتبّع طلبك</a>
+          <a href={`/store/${slug}/cart`}>السلة</a>
         </div>
       </details>
     </div>

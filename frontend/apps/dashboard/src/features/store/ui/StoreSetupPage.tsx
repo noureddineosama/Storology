@@ -199,13 +199,13 @@ export function StoreSetupPage() {
             <ProductArtwork alt={name || 'متجرك'} hint={slug || name} height={180} />
             <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 6 }}>
               <a
-                href={`${STOREFRONT_BASE_URL}/s/${slug || 'your-store'}`}
+                href={`${STOREFRONT_BASE_URL}/store/${slug || 'your-store'}`}
                 target="_blank"
                 rel="noreferrer"
                 dir="ltr"
                 style={{ color: '#0B6B53', fontWeight: 600, fontSize: 14, wordBreak: 'break-all' }}
               >
-                {STOREFRONT_BASE_URL}/s/{slug || 'your-store'} ↗
+                {STOREFRONT_BASE_URL}/store/{slug || 'your-store'} ↗
               </a>
               <span style={{ color: '#5B6964', fontSize: 13 }}>
                 الشحن الثابت: {formatEgp(Math.round(Number(shippingEgp || 0) * 100))} · {deliveryEta}

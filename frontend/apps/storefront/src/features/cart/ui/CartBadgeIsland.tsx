@@ -20,7 +20,7 @@ export function CartBadgeIsland({ storeId, slug }: { storeId: string; slug: stri
 
   return (
     <a
-      href={`/s/${slug}/cart`}
+      href={`/store/${slug}/cart`}
       style={{
         display: 'inline-flex',
         alignItems: 'center',

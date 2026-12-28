@@ -466,7 +466,7 @@ export function SettingsPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {store && (
             <a
-              href={`${STOREFRONT_BASE_URL}/s/${store.slug}`}
+              href={`${STOREFRONT_BASE_URL}/store/${store.slug}`}
               target="_blank"
               rel="noreferrer"
               style={{
@@ -800,12 +800,12 @@ export function SettingsPage() {
                       <span style={{ fontSize: 12, color: '#0B6B4F', fontWeight: 600 }}>رابط متجرك للعملاء</span>
                       <a
                         dir="ltr"
-                        href={`${STOREFRONT_BASE_URL}/s/${slug || 'your-store'}`}
+                        href={`${STOREFRONT_BASE_URL}/store/${slug || 'your-store'}`}
                         target="_blank"
                         rel="noreferrer"
                         style={{ color: '#0C100F', fontSize: 12.5, fontWeight: 600, textDecoration: 'none', textAlign: 'right', wordBreak: 'break-all' }}
                       >
-                        {STOREFRONT_BASE_URL}/s/{slug || 'your-store'} ↗
+                        {STOREFRONT_BASE_URL}/store/{slug || 'your-store'} ↗
                       </a>
                     </div>
                     <div
@@ -821,7 +821,7 @@ export function SettingsPage() {
                     >
                       <span style={{ fontSize: 12, color: '#56605D', fontWeight: 600 }}>رابط لوحة التحكم الخاصة بك</span>
                       <span dir="ltr" style={{ color: '#0C100F', fontSize: 12.5, fontWeight: 600, textAlign: 'right', wordBreak: 'break-all' }}>
-                        {DASHBOARD_BASE_URL}/m/{slug || 'your-store'}/dashboard
+                        {DASHBOARD_BASE_URL}/merchant/{slug || 'your-store'}/dashboard
                       </span>
                     </div>
                   </div>

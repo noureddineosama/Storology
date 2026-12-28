@@ -40,7 +40,7 @@ const statGridClass =
       <section class="st-card" style="align-items: center; max-width: 520px; margin: 0 auto; padding: 40px;">
         <h1 style="font-size: 30px; margin: 0;">المتجر غير موجود (404)</h1>
         <p style="color: var(--sf-muted); margin: 8px 0 18px;">تأكد من رابط المتجر أو جرّب المتجر التجريبي.</p>
-        <a href="/s/bayt-elqotn" class="st-btn st-btn-emerald">تصفّح متجر بيت القطن ←</a>
+        <a href="/store/bayt-elqotn" class="st-btn st-btn-emerald">تصفّح متجر بيت القطن ←</a>
       </section>
     </main>
   </BaseLayout>
@@ -72,7 +72,7 @@ const statGridClass =
 
           <div class="st-sf-hero-actions" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
             <a
-              href={featuredProduct ? `/s/${catalog.store.slug}/products/${featuredProduct.slug}` : '#catalog'}
+              href={featuredProduct ? `/store/${catalog.store.slug}/products/${featuredProduct.slug}` : '#catalog'}
               class="st-btn st-btn-emerald"
               style="min-height: 50px; padding: 0 26px; font-size: 15px;"
             >

@@ -39,7 +39,7 @@ export function App() {
           </Route>
           <Route path="/owner/*" element={<Navigate to="/admin" replace />} />
           {/* Canonical Merchant-Scoped Dashboard Routes */}
-          <Route path="/m/:storeSlug" element={<MerchantLayout />}>
+          <Route path="/merchant/:storeSlug" element={<MerchantLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="products" element={<ProductsPage />} />
@@ -50,7 +50,8 @@ export function App() {
             <Route path="wallet" element={<WalletPage />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
-          {/* Legacy / Root Routes: automatically canonicalized to /m/:storeSlug/... inside MerchantLayout */}
+          {/* Legacy /m/:storeSlug & un-scoped routes automatically canonicalized to /merchant/:storeSlug/... */}
+          <Route path="/m/:storeSlug/*" element={<Navigate to="/dashboard" replace />} />
           <Route element={<MerchantLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/setup" element={<Navigate to="/onboarding" replace />} />

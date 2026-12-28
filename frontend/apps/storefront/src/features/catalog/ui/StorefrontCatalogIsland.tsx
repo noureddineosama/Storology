@@ -157,7 +157,7 @@ export function StorefrontCatalogIsland({ storeId, slug, products, heading = 'ك
             return (
               <article key={p.productId} className="st-product-card">
                 <a
-                  href={`/s/${slug}/products/${p.slug}`}
+                  href={`/store/${slug}/products/${p.slug}`}
                   aria-label={`تفاصيل ${p.name}`}
                   style={{ display: 'block', height: 300, borderRadius: 20, overflow: 'hidden', position: 'relative', background: '#F2F5F3' }}
                 >
@@ -186,7 +186,7 @@ export function StorefrontCatalogIsland({ storeId, slug, products, heading = 'ك
 
                 <div style={{ padding: '4px 8px 0', display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
                   <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>
-                    <a href={`/s/${slug}/products/${p.slug}`} style={{ color: '#0C100F', textDecoration: 'none' }}>
+                    <a href={`/store/${slug}/products/${p.slug}`} style={{ color: '#0C100F', textDecoration: 'none' }}>
                       {p.name}
                     </a>
                   </h3>

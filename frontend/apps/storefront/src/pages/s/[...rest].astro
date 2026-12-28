@@ -1,0 +1,5 @@
+---
+const rest = Astro.params.rest ?? '';
+const query = Astro.url.search ?? '';
+return Astro.redirect(`/store/${rest}${query}`, 301);
+---

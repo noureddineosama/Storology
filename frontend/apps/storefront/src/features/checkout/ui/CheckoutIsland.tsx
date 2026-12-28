@@ -107,7 +107,7 @@ export function CheckoutIsland({
       <section className="st-card" style={{ padding: '56px 24px', alignItems: 'center', textAlign: 'center', gap: 14 }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: 'var(--sf-ink, #0C100F)' }}>السلة فارغة</h1>
         <p style={{ margin: 0, fontSize: 15, color: 'var(--sf-muted, #55645E)' }}>أضف منتجات للسلة قبل إتمام الطلب.</p>
-        <a href={`/s/${slug}`} className="st-btn st-btn-emerald" style={{ minHeight: 48, padding: '0 26px', marginTop: 6 }}>
+        <a href={`/store/${slug}`} className="st-btn st-btn-emerald" style={{ minHeight: 48, padding: '0 26px', marginTop: 6 }}>
           تصفّح المنتجات ←
         </a>
       </section>
@@ -174,7 +174,7 @@ export function CheckoutIsland({
           );
 
           return idx === 0 ? (
-            <a key={label} href={`/s/${slug}/cart`} style={{ textDecoration: 'none' }}>
+            <a key={label} href={`/store/${slug}/cart`} style={{ textDecoration: 'none' }}>
               {inner}
             </a>
           ) : (
@@ -339,7 +339,7 @@ export function CheckoutIsland({
           <section className="st-card" style={{ padding: '24px 26px', gap: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 style={{ margin: 0, fontSize: 19, fontWeight: 600, color: 'var(--sf-ink, #0C100F)' }}>ملخص الطلب</h2>
-              <a href={`/s/${slug}/cart`} style={{ fontSize: 13, fontWeight: 600, color: 'var(--sf-accent, #0B6B4F)', textDecoration: 'none' }}>
+              <a href={`/store/${slug}/cart`} style={{ fontSize: 13, fontWeight: 600, color: 'var(--sf-accent, #0B6B4F)', textDecoration: 'none' }}>
                 تعديل السلة
               </a>
             </div>

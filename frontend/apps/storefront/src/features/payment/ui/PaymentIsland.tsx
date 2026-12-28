@@ -114,7 +114,7 @@ export function PaymentIsland({ slug }: { slug: string }) {
               )}
 
               {status.trackingToken && (
-                <a href={`/s/${slug}/track?token=${encodeURIComponent(status.trackingToken)}`} className="st-btn st-btn-emerald">
+                <a href={`/store/${slug}/track?token=${encodeURIComponent(status.trackingToken)}`} className="st-btn st-btn-emerald">
                   تابع شحنتك الآن ←
                 </a>
               )}

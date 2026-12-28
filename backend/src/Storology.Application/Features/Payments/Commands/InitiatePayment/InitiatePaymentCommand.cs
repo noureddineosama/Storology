@@ -131,7 +131,7 @@ public sealed class InitiatePaymentHandler(
         var attempt = PaymentAttempt.Create(store.Id, order.Id, gateway.ProviderName, order.TotalPiasters, order.Currency, now);
         attempts.Add(attempt);
 
-        var redirectUrl = $"{cmd.StorefrontBaseUrl.TrimEnd('/')}/s/{store.Slug}/payment?orderId={order.Id}&attemptId={attempt.Id}";
+        var redirectUrl = $"{cmd.StorefrontBaseUrl.TrimEnd('/')}/store/{store.Slug}/payment?orderId={order.Id}&attemptId={attempt.Id}";
         var notificationUrl = $"{cmd.PublicApiBaseUrl.TrimEnd('/')}/api/webhooks/{gateway.ProviderName.ToLowerInvariant()}";
 
         var sessionResult = await gateway.CreatePaymentSessionAsync(

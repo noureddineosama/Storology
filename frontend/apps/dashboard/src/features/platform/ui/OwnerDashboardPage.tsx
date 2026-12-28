@@ -156,7 +156,7 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                   <tr key={s.storeId} style={{ borderBottom: '1px solid #EDF1EF' }}>
                     <td style={{ padding: '14px' }}>
                       <strong style={{ display: 'block', color: '#0C100F' }}>{s.name}</strong>
-                      <span dir="ltr" style={{ fontSize: 12, color: '#55645E' }}>/m/{s.slug}</span>
+                      <span dir="ltr" style={{ fontSize: 12, color: '#55645E' }}>/merchant/{s.slug}</span>
                     </td>
                     <td style={{ padding: '14px', color: '#55645E' }}>{s.category}</td>
                     <td style={{ padding: '14px', fontWeight: 600 }}>{s.orderCount}</td>
@@ -200,7 +200,7 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                           <span dir="ltr" style={{ fontSize: 12.5, color: '#55645E' }}>{u.email}</span>
                         </td>
                         <td style={{ padding: '14px', color: '#55645E' }}>
-                          {u.storeName ? `${u.storeName} (/s/${u.storeSlug})` : '—'}
+                          {u.storeName ? `${u.storeName} (/store/${u.storeSlug})` : '—'}
                         </td>
                         <td style={{ padding: '14px' }}>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>

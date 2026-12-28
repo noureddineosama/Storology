@@ -58,7 +58,7 @@ export function TrackingIsland({ slug }: { slug: string }) {
     try {
       const res = await browserApi.lookupTracking(slug, code, phone);
       setToken(res.trackingToken);
-      window.history.replaceState({}, '', `/s/${slug}/track?token=${encodeURIComponent(res.trackingToken)}`);
+      window.history.replaceState({}, '', `/store/${slug}/track?token=${encodeURIComponent(res.trackingToken)}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'مفيش طلب بالبيانات دي.');
     } finally {

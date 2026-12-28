@@ -28,7 +28,7 @@ const mainPhoto = page
     <main class="st-sf-container" style="padding: 64px 24px; text-align: center;">
       <section class="st-card" style="align-items: center;">
         <h1 style="font-size: 32px;">المنتج غير موجود (404)</h1>
-        <a href={`/s/${slug}`} class="st-btn st-btn-mint">العودة للمتجر</a>
+        <a href={`/store/${slug}`} class="st-btn st-btn-mint">العودة للمتجر</a>
       </section>
     </main>
   </BaseLayout>
@@ -43,7 +43,7 @@ const mainPhoto = page
 
     <main class="st-sf-container">
       <p style="color: #5B6964; font-size: 14px;">
-        <a href={`/s/${page.store.slug}`} style="color: #5B6964;">الرئيسية</a> / {page.product.category} / {page.product.name}
+        <a href={`/store/${page.store.slug}`} style="color: #5B6964;">الرئيسية</a> / {page.product.category} / {page.product.name}
       </p>
 
       <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start;">

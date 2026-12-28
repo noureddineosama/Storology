@@ -31,7 +31,7 @@ export function setTabSessionToken(token: string | null): void {
 export function merchantPath(slug: string | null | undefined, section: string): string {
   const cleanSection = section.replace(/^\/+/, '');
   if (!slug) return `/${cleanSection}`;
-  return `/m/${slug}/${cleanSection}`;
+  return `/merchant/${slug}/${cleanSection}`;
 }
 
 export const api = createApiClient(API_BASE_URL, {

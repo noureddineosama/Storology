@@ -203,7 +203,7 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
                     <tr key={s.storeId} style={{ borderBottom: '1px solid #EDF1EF' }}>
                       <td style={{ padding: '14px' }}>
                         <strong style={{ display: 'block', color: '#0C100F' }}>{s.name}</strong>
-                        <span dir="ltr" style={{ fontSize: 12, color: '#55645E' }}>/s/{s.slug}</span>
+                        <span dir="ltr" style={{ fontSize: 12, color: '#55645E' }}>/store/{s.slug}</span>
                       </td>
                       <td style={{ padding: '14px' }}>
                         <span style={{ padding: '4px 12px', borderRadius: 99, background: badge.bg, color: badge.color, fontSize: 12.5, fontWeight: 600 }}>
@@ -219,7 +219,7 @@ export function AdminDashboardPage({ section }: { section: 'overview' | 'stores'
                       <td style={{ padding: '14px', fontWeight: 600, color: '#0B6B4F' }}>{formatEgp(s.gmvPiasters)}</td>
                       <td style={{ padding: '14px' }}>
                         <a
-                          href={`${STOREFRONT_BASE_URL}/s/${s.slug}`}
+                          href={`${STOREFRONT_BASE_URL}/store/${s.slug}`}
                           target="_blank"
                           rel="noreferrer"
                           style={{

@@ -63,7 +63,7 @@ export function MerchantLayout() {
     return <Navigate to="/onboarding" replace />;
   }
 
-  // Canonicalize legacy un-scoped routes (e.g., /dashboard -> /m/bayt-elqotn/dashboard)
+  // Canonicalize legacy un-scoped routes (e.g., /dashboard -> /merchant/bayt-elqotn/dashboard)
   if (!storeSlug) {
     const targetSection = location.pathname.replace(/^\/+/, '') || 'dashboard';
     return <Navigate to={`${merchantPath(me.store.slug, targetSection)}${location.search}`} replace />;
@@ -122,7 +122,7 @@ export function MerchantLayout() {
             لا يمكنك الوصول إلى لوحة متجر آخر
           </h1>
           <p style={{ margin: 0, fontSize: 14.5, color: '#55645E', lineHeight: 1.7 }}>
-            أنت مسجّل الدخول حاليًا كـ <strong>{me.store.name}</strong> (<code dir="ltr">/m/{me.store.slug}</code>)، ولا تملك صلاحية الدخول إلى <code dir="ltr">/m/{storeSlug}</code>.
+            أنت مسجّل الدخول حاليًا كـ <strong>{me.store.name}</strong> (<code dir="ltr">/merchant/{me.store.slug}</code>)، ولا تملك صلاحية الدخول إلى <code dir="ltr">/merchant/{storeSlug}</code>.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginTop: 6 }}>
             <button
@@ -272,7 +272,7 @@ export function MerchantLayout() {
             {(!collapsed || mobileOpen) && <strong style={{ color: '#0C100F' }}>{me.store?.name ?? 'متجر جديد'}</strong>}
             {me.store ? (
               <a
-                href={`${STOREFRONT_BASE_URL}/s/${me.store.slug}`}
+                href={`${STOREFRONT_BASE_URL}/store/${me.store.slug}`}
                 target="_blank"
                 rel="noreferrer"
                 title={`عرض متجر ${me.store.name}`}

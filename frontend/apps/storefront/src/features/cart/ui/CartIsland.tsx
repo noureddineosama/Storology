@@ -195,7 +195,7 @@ export function CartIsland({
             استكشف منتجات المتجر وأضف ما تحتاجه للسلة.
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
-            <a href={`/s/${slug}`} className="st-btn st-btn-emerald" style={{ minHeight: 48, padding: '0 26px' }}>
+            <a href={`/store/${slug}`} className="st-btn st-btn-emerald" style={{ minHeight: 48, padding: '0 26px' }}>
               تصفّح المنتجات ←
             </a>
             {lastRemoved && (
@@ -246,7 +246,7 @@ export function CartIsland({
                   {/* Thumbnail + Details */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: '1 1 280px', minWidth: 0 }}>
                     <a
-                      href={`/s/${slug}/products/${item.productSlug}`}
+                      href={`/store/${slug}/products/${item.productSlug}`}
                       style={{
                         width: 88,
                         height: 88,
@@ -267,7 +267,7 @@ export function CartIsland({
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 }}>
                       <a
-                        href={`/s/${slug}/products/${item.productSlug}`}
+                        href={`/store/${slug}/products/${item.productSlug}`}
                         style={{
                           fontSize: 16.5,
                           fontWeight: 600,
@@ -425,11 +425,11 @@ export function CartIsland({
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <a href={`/s/${slug}/checkout`} className="st-btn st-btn-emerald st-btn-full" style={{ minHeight: 50, fontSize: 15 }}>
+                <a href={`/store/${slug}/checkout`} className="st-btn st-btn-emerald st-btn-full" style={{ minHeight: 50, fontSize: 15 }}>
                   إتمام الشراء ←
                 </a>
                 <a
-                  href={`/s/${slug}`}
+                  href={`/store/${slug}`}
                   className="st-btn st-btn-outline st-btn-full"
                   style={{
                     minHeight: 46,
