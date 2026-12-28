@@ -532,11 +532,11 @@ export function SettingsPage() {
             {storeMsg && <div className="st-alert st-alert-success">{storeMsg}</div>}
             {storeErr && !activeModal && <div className="st-alert st-alert-danger" role="alert">{storeErr}</div>}
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: 20 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 20 }}>
               {/* Main Summary Cards */}
               <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {/* Card 1: Store Identity */}
-                <section style={{ ...cardStyle, flex: 1, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <section style={{ ...cardStyle, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}>
                   <div style={rowStyle}>
                     <h2 style={{ margin: 0, fontSize: 19, fontWeight: 600 }}>هوية المتجر</h2>
                     <button
@@ -587,7 +587,7 @@ export function SettingsPage() {
                 </section>
 
                 {/* Card 2: Contact & Address */}
-                <section style={{ ...cardStyle, flex: 1, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <section style={{ ...cardStyle, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}>
                   <div style={rowStyle}>
                     <h2 style={{ margin: 0, fontSize: 19, fontWeight: 600 }}>التواصل والعنوان</h2>
                     <button
