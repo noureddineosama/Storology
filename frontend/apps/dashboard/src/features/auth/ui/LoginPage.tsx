@@ -138,6 +138,7 @@ export function LoginPage() {
   return (
     <div
       dir="rtl"
+      className="st-login-shell"
       style={{
         display: 'flex',
         flexWrap: 'wrap',
@@ -151,7 +152,7 @@ export function LoginPage() {
     >
       {/* Hero Showcase Panel (Light Emerald Theme + Custom 3D Illustration) */}
       <section
-        className="st-page-transition"
+        className="st-page-transition st-login-hero"
         style={{
           flex: '1.08 1 460px',
           minWidth: 0,
@@ -271,7 +272,7 @@ export function LoginPage() {
 
       {/* Auth Form Column */}
       <main
-        className="st-page-transition"
+        className="st-page-transition st-login-main"
         style={{
           flex: '1 1 420px',
           minWidth: 0,
@@ -282,6 +283,7 @@ export function LoginPage() {
         }}
       >
         <div
+          className="st-login-card"
           style={{
             width: '100%',
             maxWidth: 468,
