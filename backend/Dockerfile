@@ -1,6 +1,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
-COPY Directory.Build.props Directory.Packages.props global.json Storology.slnx ./
+COPY .editorconfig Directory.Build.props Directory.Packages.props global.json Storology.slnx ./
 COPY src/ src/
 RUN dotnet publish src/Storology.Api/Storology.Api.csproj -c Release -o /app/publish
 
