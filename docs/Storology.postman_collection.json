@@ -201,10 +201,13 @@
         },
         {
           "name": "Unauthenticated Guard — GET /api/auth/me (401)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
           "request": {
             "method": "GET",
             "header": [],
-            "description": "Ensures /api/auth/me rejects anonymous requests.",
+            "description": "Ensures /api/auth/me rejects anonymous requests (cookies disabled so Postman Cookie Jar never interferes across re-runs).",
             "url": {
               "raw": "{{baseUrl}}/api/auth/me",
               "host": [
@@ -232,10 +235,13 @@
         },
         {
           "name": "Unauthenticated Guard — GET /api/merchant/store (401)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
           "request": {
             "method": "GET",
             "header": [],
-            "description": "Ensures merchant store endpoint rejects anonymous requests.",
+            "description": "Ensures merchant store endpoint rejects anonymous requests (cookies disabled).",
             "url": {
               "raw": "{{baseUrl}}/api/merchant/store",
               "host": [
@@ -263,10 +269,13 @@
         },
         {
           "name": "Unauthenticated Guard — GET /api/platform/overview (401)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
           "request": {
             "method": "GET",
             "header": [],
-            "description": "Ensures admin platform overview rejects anonymous requests.",
+            "description": "Ensures admin platform overview rejects anonymous requests (cookies disabled).",
             "url": {
               "raw": "{{baseUrl}}/api/platform/overview",
               "host": [
@@ -4457,7 +4466,45 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Unblocked user login restored with 200\", () => pm.response.to.have.status(200));"
+                  "pm.test(\"Unblocked user login restored with 200\", () => pm.response.to.have.status(200));",
+                  "const tok = pm.response.headers.get(\"X-Storology-Tab-Token\");",
+                  "if (tok) pm.collectionVariables.set(\"merchant3Token\", tok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Final Cleanup — Logout Session (Clear Cookie Jar → 204)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Storology-Tab-Token",
+                "value": "{{merchant3Token}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Final logout clears session with 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
