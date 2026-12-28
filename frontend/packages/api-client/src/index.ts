@@ -469,7 +469,7 @@ export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
 
     // Auth
     register: (body: { fullName: string; email: string; password: string }) =>
-      request<{ merchantId: string; email: string; requiresEmailVerification: boolean }>('/api/auth/register', {
+      request<{ merchantId: string; email: string; requiresEmailVerification: boolean; verificationCode?: string | null }>('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify(body)
       }),
@@ -479,7 +479,7 @@ export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
         body: JSON.stringify(body)
       }),
     resendCode: (email: string) =>
-      request<void>('/api/auth/resend-code', { method: 'POST', body: JSON.stringify({ email }) }),
+      request<{ verificationCode?: string | null }>('/api/auth/resend-code', { method: 'POST', body: JSON.stringify({ email }) }),
     login: (body: { email: string; password: string }) =>
       request<{ merchantId: string; email: string; fullName: string; storeId?: string | null; storeSlug?: string | null }>('/api/auth/login', {
         method: 'POST',

@@ -1,5 +1,6 @@
 using FluentValidation;
 using Storology.Application.Features.Identity.Commands.RegisterMerchant;
+using Storology.Application.Features.Identity.Dtos;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
 using Storology.Domain.Common;
@@ -23,14 +24,14 @@ public sealed class ResendVerificationCodeHandler(
     IUnitOfWork uow,
     IClock clock)
 {
-    public async Task<Result> Handle(ResendVerificationCodeCommand command, CancellationToken ct)
+    public async Task<Result<ResendVerificationCodeResult>> Handle(ResendVerificationCodeCommand command, CancellationToken ct)
     {
         var normalizedEmail = command.Email.Trim().ToLowerInvariant();
         var merchant = await merchants.GetByEmailAsync(normalizedEmail, ct);
         if (merchant is null || merchant.EmailVerified)
         {
             // Do not leak account existence
-            return Result.Success();
+            return new ResendVerificationCodeResult(null);
         }
 
         var code = RegisterMerchantHandler.GenerateSixDigitCode();
@@ -38,6 +39,6 @@ public sealed class ResendVerificationCodeHandler(
         await uow.CommitAsync(ct);
 
         await emailSender.SendVerificationCodeAsync(merchant.Email, merchant.FullName, code, ct);
-        return Result.Success();
+        return new ResendVerificationCodeResult(code);
     }
 }

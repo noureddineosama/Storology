@@ -20,6 +20,7 @@ export function LoginPage() {
   const [password, setPassword] = useState(initialMode === 'signup' ? '' : 'Storology123!');
   const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState('');
+  const [serverCode, setServerCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -73,9 +74,14 @@ export function LoginPage() {
         }
         navigate(res.storeSlug ? merchantPath(res.storeSlug, 'dashboard') : res.storeId ? '/dashboard' : '/onboarding', { replace: true });
       } else {
-        await api.register({ fullName, email, password });
+        const reg = await api.register({ fullName, email, password });
+        setServerCode(reg.verificationCode ?? null);
         setStep('otp');
-        setInfo('بعتنا كود من 6 أرقام إلى بريدك (وفي وضع التطوير بيظهر في console السيرفر).');
+        setInfo(
+          reg.verificationCode
+            ? 'تم استلام كود التحقق من السيرفر بنجاح. يمكنك استخدامه مباشرة أدناه.'
+            : 'تم إرسال كود من 6 أرقام إلى بريدك الإلكتروني.'
+        );
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'راجع البيانات: بريد صحيح وكلمة سر 8 خانات على الأقل.');
@@ -103,8 +109,11 @@ export function LoginPage() {
     setError(null);
     setInfo(null);
     try {
-      await api.resendCode(email);
-      setInfo('تم إرسال كود تحقق جديد.');
+      const res = await api.resendCode(email);
+      if (res?.verificationCode) {
+        setServerCode(res.verificationCode);
+      }
+      setInfo('تم إرسال كود تحقق جديد من السيرفر.');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'تعذر إعادة إرسال الكود.');
     }
@@ -538,6 +547,61 @@ export function LoginPage() {
                   placeholder="123456"
                 />
               </label>
+
+              {serverCode && (
+                <div
+                  role="status"
+                  style={{
+                    background: 'linear-gradient(135deg, #EDF8F3 0%, #DEF5EA 100%)',
+                    border: '1.5px solid #8AD4B5',
+                    borderRadius: 18,
+                    padding: '14px 16px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 10
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: '#0B5C42' }}>
+                      كود التحقق من السيرفر:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCode(serverCode)}
+                      style={{
+                        minHeight: 32,
+                        padding: '0 14px',
+                        borderRadius: 99,
+                        border: '1px solid #0B6B4F',
+                        background: '#FFFFFF',
+                        color: '#0B6B4F',
+                        fontFamily: 'inherit',
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      تعبئة الكود تلقائيًا
+                    </button>
+                  </div>
+                  <div
+                    dir="ltr"
+                    style={{
+                      textAlign: 'center',
+                      fontSize: 24,
+                      fontWeight: 700,
+                      letterSpacing: '0.35em',
+                      color: '#0B6B4F',
+                      background: '#FFFFFF',
+                      border: '1px solid #C6E8D8',
+                      borderRadius: 12,
+                      padding: '8px 12px'
+                    }}
+                  >
+                    {serverCode}
+                  </div>
+                </div>
+              )}
 
               {error && <div className="st-alert st-alert-danger" role="alert">{error}</div>}
               {info && <div className="st-alert st-alert-success">{info}</div>}

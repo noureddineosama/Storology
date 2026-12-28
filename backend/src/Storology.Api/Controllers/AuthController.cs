@@ -42,7 +42,7 @@ public sealed class AuthController(IMessageBus bus, IIdentityAuthService authSer
     [HttpPost("resend-code")]
     [EnableRateLimiting(SecurityPolicies.AuthRateLimit)]
     public async Task<IActionResult> ResendCode([FromBody] ResendVerificationCodeCommand command, CancellationToken ct) =>
-        ToActionResult(await bus.InvokeAsync<Result>(command, ct));
+        ToActionResult(await bus.InvokeAsync<Result<ResendVerificationCodeResult>>(command, ct));
 
     [HttpPost("login")]
     [EnableRateLimiting(SecurityPolicies.AuthRateLimit)]

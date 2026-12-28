@@ -68,7 +68,7 @@ public sealed class RegisterMerchantHandler(
 
         await emailSender.SendVerificationCodeAsync(merchant.Email, merchant.FullName, code, ct);
 
-        return new RegisterMerchantResult(merchant.Id, merchant.Email, true);
+        return new RegisterMerchantResult(merchant.Id, merchant.Email, true, code);
     }
 
     internal static string GenerateSixDigitCode()
