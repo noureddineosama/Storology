@@ -13,6 +13,7 @@ node_modules/
 dist/
 .astro/
 .vite/
+.vercel/
 playwright-report/
 test-results/
 
@@ -21,8 +22,10 @@ test-results/
 .env.local
 .env.*.local
 
-# Uploads & local dev PostgreSQL cluster
-backend/src/Storology.Api/uploads/
+# Uploads & local dev PostgreSQL cluster (keep bundled seed images tracked!)
+backend/src/Storology.Api/uploads/*
+!backend/src/Storology.Api/uploads/seed/
+!backend/src/Storology.Api/uploads/seed/**
 .local-pgdata/
 
 # Read-only reference inputs (large archives & legacy repo; never modified)
