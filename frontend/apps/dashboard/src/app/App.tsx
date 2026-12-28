@@ -3,6 +3,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MerchantLayout } from './MerchantLayout';
 import { LoginPage } from '../features/auth/ui/LoginPage';
 import { OnboardingPage } from '../features/onboarding/ui/OnboardingPage';
+import { PlatformLayout } from '../features/platform/ui/PlatformLayout';
+import { AdminDashboardPage } from '../features/platform/ui/AdminDashboardPage';
+import { OwnerDashboardPage } from '../features/platform/ui/OwnerDashboardPage';
 import { ProductsPage } from '../features/catalog/ui/ProductsPage';
 import { ProductEditPage } from '../features/catalog/ui/ProductEditPage';
 import { DashboardPage } from '../features/orders/ui/DashboardPage';
@@ -26,6 +29,18 @@ export function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
+          {/* Platform Owner Portal */}
+          <Route path="/owner" element={<PlatformLayout requiredRole="Owner" />}>
+            <Route index element={<OwnerDashboardPage section="overview" />} />
+            <Route path="revenue" element={<OwnerDashboardPage section="revenue" />} />
+            <Route path="admins" element={<OwnerDashboardPage section="admins" />} />
+          </Route>
+          {/* Platform Admin Portal */}
+          <Route path="/admin" element={<PlatformLayout requiredRole="Admin" />}>
+            <Route index element={<AdminDashboardPage section="overview" />} />
+            <Route path="stores" element={<AdminDashboardPage section="stores" />} />
+            <Route path="orders" element={<AdminDashboardPage section="orders" />} />
+          </Route>
           {/* Canonical Merchant-Scoped Dashboard Routes */}
           <Route path="/m/:storeSlug" element={<MerchantLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />

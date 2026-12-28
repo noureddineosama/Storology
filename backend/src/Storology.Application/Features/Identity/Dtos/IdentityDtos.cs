@@ -10,14 +10,16 @@ public sealed record LoginMerchantResult(
     string FullName,
     bool EmailVerified,
     Guid? StoreId,
-    string? StoreSlug);
+    string? StoreSlug,
+    IReadOnlyList<string>? Roles = null);
 
 public sealed record CurrentMerchantDto(
     Guid MerchantId,
     string Email,
     string FullName,
     bool EmailVerified,
-    CurrentStoreSummaryDto? Store);
+    CurrentStoreSummaryDto? Store,
+    IReadOnlyList<string>? Roles = null);
 
 public sealed record CurrentStoreSummaryDto(
     Guid StoreId,

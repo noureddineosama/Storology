@@ -40,8 +40,9 @@ public sealed class DemoDataSeeder(
             }
         }
 
-        // Seed Platform Admin account for Admin-policy endpoints
-        await SeedAdminAsync("admin@storology.test", "Storology123!", "مدير ستورولوجي", now, ct);
+        // Seed Platform Owner & Admin accounts
+        await SeedPlatformUserAsync("owner@storology.test", "Storology123!", "مالك منصة ستورولوجي", [AppRoles.Owner, AppRoles.Admin], now, ct);
+        await SeedPlatformUserAsync("admin@storology.test", "Storology123!", "مدير ستورولوجي", [AppRoles.Admin], now, ct);
 
         // Demo Merchant 1: بيت القطن (/s/bayt-elqotn)
         await SeedMerchantAndStoreAsync(
@@ -391,7 +392,13 @@ public sealed class DemoDataSeeder(
         await db.SaveChangesAsync(ct);
     }
 
-    private async Task SeedAdminAsync(string email, string password, string fullName, DateTimeOffset now, CancellationToken ct)
+    private async Task SeedPlatformUserAsync(
+        string email,
+        string password,
+        string fullName,
+        string[] roles,
+        DateTimeOffset now,
+        CancellationToken ct)
     {
         var user = await userManager.FindByEmailAsync(email);
         if (user is null)
@@ -407,9 +414,12 @@ public sealed class DemoDataSeeder(
             await userManager.CreateAsync(user, password);
         }
 
-        if (!await userManager.IsInRoleAsync(user, AppRoles.Admin))
+        foreach (var role in roles)
         {
-            await userManager.AddToRoleAsync(user, AppRoles.Admin);
+            if (!await userManager.IsInRoleAsync(user, role))
+            {
+                await userManager.AddToRoleAsync(user, role);
+            }
         }
 
         if (!await db.Merchants.AnyAsync(m => m.Id == user.Id, ct))

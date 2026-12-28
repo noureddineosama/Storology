@@ -31,6 +31,58 @@ export interface CurrentMerchantDto {
     flatShippingFeePiasters: number;
     currency: string;
   } | null;
+  roles?: string[];
+}
+
+export interface PlatformStoreSummaryDto {
+  storeId: string;
+  name: string;
+  slug: string;
+  category: string;
+  ownerName: string;
+  contactEmail: string;
+  contactPhone: string;
+  governorate: string;
+  productCount: number;
+  orderCount: number;
+  gmvPiasters: number;
+  commissionPiasters: number;
+  createdAtUtc: string;
+}
+
+export interface PlatformRecentOrderDto {
+  orderId: string;
+  orderNumber: string;
+  storeName: string;
+  storeSlug: string;
+  customerName: string;
+  customerPhone: string;
+  totalPiasters: number;
+  status: string;
+  createdAtUtc: string;
+}
+
+export interface PlatformOverviewDto {
+  totalStores: number;
+  totalMerchants: number;
+  totalProducts: number;
+  totalOrders: number;
+  totalGmvPiasters: number;
+  totalCommissionPiasters: number;
+  commissionRatePercent: number;
+  categoryBreakdown: Array<{ category: string; count: number }>;
+  stores: PlatformStoreSummaryDto[];
+  recentOrders: PlatformRecentOrderDto[];
+}
+
+export interface PlatformUserDto {
+  userId: string;
+  email: string;
+  fullName: string;
+  emailVerified: boolean;
+  roles: string[];
+  storeName?: string | null;
+  storeSlug?: string | null;
 }
 
 export interface StoreDto {
@@ -520,6 +572,15 @@ export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
       const q = qs.toString();
       return request<MerchantWalletDto>(`/api/merchant/wallet${q ? `?${q}` : ''}`);
     },
+
+    // Platform Admin & Owner
+    getPlatformOverview: () => request<PlatformOverviewDto>('/api/platform/overview'),
+    getPlatformUsers: () => request<PlatformUserDto[]>('/api/platform/users'),
+    setUserAdminRole: (userId: string, isAdmin: boolean) =>
+      request<{ userId: string; roles: string[] }>(`/api/platform/users/${userId}/admin-role`, {
+        method: 'POST',
+        body: JSON.stringify({ isAdmin })
+      }),
 
     // Dev Simulator (authenticated merchant, store-scoped)
     listDevShipments: () => request<StoreShipmentDto[]>('/api/dev/shipping/shipments'),

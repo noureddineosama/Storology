@@ -25,6 +25,13 @@ public sealed class MerchantIdentityQueryService(StorologyDbContext db) : IMerch
             .Select(s => new CurrentStoreSummaryDto(s.Id, s.Name, s.Slug, s.FlatShippingFeePiasters, s.Currency))
             .FirstOrDefaultAsync(ct);
 
-        return new CurrentMerchantDto(merchant.Id, merchant.Email, merchant.FullName, merchant.EmailVerified, store);
+        var roles = await (
+            from ur in db.UserRoles.AsNoTracking()
+            join r in db.Roles.AsNoTracking() on ur.RoleId equals r.Id
+            where ur.UserId == merchantId && r.Name != null
+            select r.Name!
+        ).ToListAsync(ct);
+
+        return new CurrentMerchantDto(merchant.Id, merchant.Email, merchant.FullName, merchant.EmailVerified, store, roles);
     }
 }
