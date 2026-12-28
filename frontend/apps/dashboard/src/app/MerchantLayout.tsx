@@ -59,6 +59,10 @@ export function MerchantLayout() {
     return <Navigate to="/login" replace />;
   }
 
+  if ((me.roles ?? []).includes('Admin') && !me.store) {
+    return <Navigate to="/admin" replace />;
+  }
+
   if (!me.store) {
     return <Navigate to="/onboarding" replace />;
   }

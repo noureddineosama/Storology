@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
 import { CustomSelect } from '@storology/ui';
@@ -256,8 +256,15 @@ export function OnboardingPage() {
   }
 
   if (isError || !me) {
-    navigate('/login', { replace: true });
-    return null;
+    return <Navigate to="/login" replace />;
+  }
+
+  if ((me.roles ?? []).includes('Admin') && !me.store) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  if (me.store && step !== 5) {
+    return <Navigate to={merchantPath(me.store.slug, 'dashboard')} replace />;
   }
 
   const goNext = () => {
