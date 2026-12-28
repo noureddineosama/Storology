@@ -241,16 +241,26 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                           <strong style={{ display: 'block', color: '#0C100F' }}>{u.fullName}</strong>
                           <span dir="ltr" style={{ fontSize: 12.5, color: '#55645E' }}>{u.email}</span>
                         </td>
-                        <td style={{ padding: '14px', color: '#55645E' }}>
-                          {u.storeName ? `${u.storeName} (/store/${u.storeSlug})` : '—'}
+                        <td style={{ padding: '14px', color: '#55645E', whiteSpace: 'nowrap' }}>
+                          {u.storeName ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                              <span style={{ color: '#0C100F', fontWeight: 500 }}>{u.storeName}</span>
+                              <span dir="ltr" style={{ fontSize: 12, color: '#55645E', textAlign: 'right' }}>
+                                /store/{u.storeSlug}
+                              </span>
+                            </div>
+                          ) : (
+                            '—'
+                          )}
                         </td>
-                        <td style={{ padding: '14px' }}>
+                        <td style={{ padding: '14px', whiteSpace: 'nowrap' }}>
                           <span
                             style={{
                               padding: '3px 10px',
                               borderRadius: 99,
                               fontSize: 12,
                               fontWeight: 600,
+                              whiteSpace: 'nowrap',
                               background: u.isBlocked ? '#FDF2F2' : '#E2F6ED',
                               color: u.isBlocked ? '#B42318' : '#0B6B4F'
                             }}
@@ -258,8 +268,8 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                             {u.isBlocked ? 'محظور' : 'نشط'}
                           </span>
                         </td>
-                        <td style={{ padding: '14px' }}>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        <td style={{ padding: '14px', whiteSpace: 'nowrap' }}>
+                          <div style={{ display: 'flex', flexWrap: 'nowrap', gap: 6 }}>
                             {u.roles.map((r) => (
                               <span
                                 key={r}
@@ -268,6 +278,7 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                                   borderRadius: 99,
                                   fontSize: 12,
                                   fontWeight: 600,
+                                  whiteSpace: 'nowrap',
                                   background: r === 'Admin' ? '#E2F6ED' : '#F1F4F3',
                                   color: r === 'Admin' ? '#0B6B4F' : '#46504D'
                                 }}
@@ -277,8 +288,8 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                             ))}
                           </div>
                         </td>
-                        <td style={{ padding: '14px' }}>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        <td style={{ padding: '14px', whiteSpace: 'nowrap' }}>
+                          <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 8 }}>
                             <button
                               type="button"
                               disabled={toggleAdminMutation.isPending}
@@ -293,6 +304,8 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                                 fontFamily: 'inherit',
                                 fontSize: 12.5,
                                 fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                flexShrink: 0,
                                 cursor: 'pointer'
                               }}
                             >
@@ -312,6 +325,8 @@ export function OwnerDashboardPage({ section }: { section: 'overview' | 'revenue
                                 fontFamily: 'inherit',
                                 fontSize: 12.5,
                                 fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                flexShrink: 0,
                                 cursor: 'pointer'
                               }}
                             >
