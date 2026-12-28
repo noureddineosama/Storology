@@ -1334,15 +1334,29 @@ export function SettingsPage() {
         </SettingsModal>
       )}
 
-      {/* MODAL 5: Paymob Keys */}
+      {/* MODAL 5: Paymob Keys (Test Mode Only) */}
       {renderedModal === 'paymob' && paymentSettings && (
-        <SettingsModal title="مفاتيح Paymob" closing={modalClosing} onClose={() => setActiveModal(null)}>
+        <SettingsModal title="مفاتيح Paymob — وضع الاختبار فقط (Test Mode)" closing={modalClosing} onClose={() => setActiveModal(null)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
               paymentMutation.mutate(undefined);
             }}
           >
+            <div
+              style={{
+                marginTop: 14,
+                padding: '10px 14px',
+                borderRadius: 12,
+                background: '#EEF8F3',
+                border: '1px solid #B7E4D1',
+                fontSize: 13,
+                color: '#0B6B4F',
+                lineHeight: 1.6
+              }}
+            >
+              وضع الاختبار فقط مفعّل حاليًا — أدخل مفاتيح <strong>Paymob Test Mode</strong> فقط (<code dir="ltr">egy_pk_test_...</code> و <code dir="ltr">egy_sk_test_...</code>).
+            </div>
             {payErr && <div className="st-alert st-alert-danger" role="alert" style={{ marginTop: 14 }}>{payErr}</div>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, margin: '20px 0 24px' }}>
               <label style={labelStyle}>

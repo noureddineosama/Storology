@@ -41,7 +41,8 @@ public sealed class MerchantPaymentsController(
 
         var cmd = new UpdatePaymentSettingsCommand(
             storeId.Value, req.PaymobCardEnabled, req.PublicKey, req.SecretKey,
-            req.HmacSecret, req.CardIntegrationId, req.UseFakeGateway, env.IsDevelopment());
+            req.HmacSecret, req.CardIntegrationId, req.UseFakeGateway, env.IsDevelopment(),
+            urls.Value.PublicApiBaseUrl);
         return ToActionResult(await bus.InvokeAsync<Result<PaymentSettingsDto>>(cmd, ct));
     }
 }

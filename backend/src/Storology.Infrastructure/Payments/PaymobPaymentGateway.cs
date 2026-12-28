@@ -38,7 +38,14 @@ public sealed class PaymobPaymentGateway(
             return Error.Validation("paymob.not_configured", "مفاتيح Paymob غير مكتملة في إعدادات الدفع.");
         }
 
-        if (!int.TryParse(creds.CardIntegrationId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integrationId))
+        // Defense-in-depth: strictly enforce Test Mode Only keys
+        if (!creds.PublicKey.StartsWith("egy_pk_test_", StringComparison.OrdinalIgnoreCase) ||
+            !creds.SecretKey.StartsWith("egy_sk_test_", StringComparison.OrdinalIgnoreCase))
+        {
+            return Error.Validation("paymob.test_mode_only", "النظام يعمل في وضع الاختبار فقط (Paymob Test Mode) ولا يقبل مفاتيح البث المباشر.");
+        }
+
+        if (!int.TryParse(creds.CardIntegrationId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integrationId) || integrationId <= 0)
         {
             return Error.Validation("paymob.invalid_integration_id", "معرّف التكامل (Card Integration ID) يجب أن يكون رقمًا صحيحًا.");
         }
@@ -46,6 +53,7 @@ public sealed class PaymobPaymentGateway(
         var nameParts = request.CustomerName.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
         var firstName = nameParts.Length > 0 ? nameParts[0] : "Customer";
         var lastName = nameParts.Length > 1 ? nameParts[1] : "Storology";
+        var normalizedPhone = NormalizeEgyptPhone(request.CustomerPhone);
 
         var body = new
         {
@@ -59,7 +67,7 @@ public sealed class PaymobPaymentGateway(
             {
                 first_name = firstName,
                 last_name = lastName,
-                phone_number = request.CustomerPhone,
+                phone_number = normalizedPhone,
                 email = string.IsNullOrWhiteSpace(request.CustomerEmail) ? "customer@storology.local" : request.CustomerEmail,
                 country = "EG",
                 city = "Cairo",
@@ -80,7 +88,9 @@ public sealed class PaymobPaymentGateway(
         using var resp = await httpClient.SendAsync(httpReq, ct);
         if (!resp.IsSuccessStatusCode)
         {
-            return Error.Failure("paymob.intention_failed", $"فشل إنشاء جلسة الدفع لدى Paymob (HTTP {(int)resp.StatusCode}).");
+            var errBody = await resp.Content.ReadAsStringAsync(ct);
+            var snippet = errBody.Length > 200 ? errBody[..200] : errBody;
+            return Error.Failure("paymob.intention_failed", $"فشل إنشاء جلسة الدفع لدى Paymob (HTTP {(int)resp.StatusCode}): {snippet}");
         }
 
         using var doc = await JsonDocument.ParseAsync(await resp.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
@@ -326,6 +336,18 @@ public sealed class PaymobPaymentGateway(
     private static bool GetBool(JsonElement el, string prop) =>
         el.TryGetProperty(prop, out var val) && (val.ValueKind == JsonValueKind.True ||
             string.Equals(GetRawScalar(el, prop), "true", StringComparison.OrdinalIgnoreCase));
+
+    private static string NormalizeEgyptPhone(string? phone)
+    {
+        if (string.IsNullOrWhiteSpace(phone)) return "+201000000000";
+        var cleaned = phone.Trim();
+        if (cleaned.StartsWith("+20", StringComparison.Ordinal)) return cleaned;
+        if (cleaned.StartsWith("01", StringComparison.Ordinal) && cleaned.Length == 11)
+        {
+            return $"+2{cleaned}";
+        }
+        return cleaned;
+    }
 
     private static PaymentCallbackVerificationResult InvalidSignature() =>
         new(false, Name, Guid.Empty, string.Empty, 0, "EGP", null, false, false, "Invalid Paymob HMAC-SHA512 signature");

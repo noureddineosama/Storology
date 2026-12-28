@@ -16,11 +16,14 @@ using Storology.Domain.Shipments.Events;
 using Storology.Domain.Stores;
 using Storology.Domain.Wallets;
 using Storology.Domain.Wallets.Enums;
+using System.Net;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 using Storology.Application.Features.Payments.Commands.ProcessPaymentCallback;
+using Storology.Application.Features.Payments.Commands.UpdatePaymentSettings;
 using Storology.Application.Common.Interfaces;
 using Storology.Application.Common.Models;
 using Storology.Infrastructure.Options;
@@ -120,5 +123,114 @@ public sealed class PaymentCallbackAndPaymobTests
         Assert.Equal("payment.invalid_signature", res.Error.Code);
         await callbacks.DidNotReceive().TryClaimVerifiedCallbackAsync(Arg.Any<PaymentCallback>(), Arg.Any<CancellationToken>());
         await uow.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task UpdatePaymentSettings_RejectsLivePaymobKeys_AndAcceptsTestModeKeys()
+    {
+        var repo = Substitute.For<IStorePaymentSettingsRepository>();
+        var protector = Substitute.For<ISecretProtector>();
+        protector.Protect(Arg.Any<string>()).Returns(ci => $"ENC:{ci.Arg<string>()}");
+        var uow = Substitute.For<IUnitOfWork>();
+        var clock = Substitute.For<IClock>();
+        clock.UtcNow.Returns(Now);
+        var storeId = Guid.CreateVersion7();
+
+        var handler = new UpdatePaymentSettingsHandler(repo, protector, uow, clock);
+
+        // Live Public Key MUST be rejected
+        var livePk = await handler.Handle(
+            new UpdatePaymentSettingsCommand(storeId, true, "egy_pk_live_123", "egy_sk_test_456", "hmac", "456789", false, true, "http://127.0.0.1:7100"),
+            TestContext.Current.CancellationToken);
+        Assert.True(livePk.IsFailure);
+        Assert.Equal("paymob.test_mode_only", livePk.Error.Code);
+
+        // Live Secret Key MUST be rejected
+        var liveSk = await handler.Handle(
+            new UpdatePaymentSettingsCommand(storeId, true, "egy_pk_test_123", "egy_sk_live_456", "hmac", "456789", false, true, "http://127.0.0.1:7100"),
+            TestContext.Current.CancellationToken);
+        Assert.True(liveSk.IsFailure);
+        Assert.Equal("paymob.test_mode_only", liveSk.Error.Code);
+
+        // Valid Test Mode keys MUST succeed and return full webhook URL
+        var ok = await handler.Handle(
+            new UpdatePaymentSettingsCommand(storeId, true, "egy_pk_test_123", "egy_sk_test_456", "hmac_secret", "456789", false, true, "http://127.0.0.1:7100"),
+            TestContext.Current.CancellationToken);
+        Assert.True(ok.IsSuccess);
+        Assert.Equal("http://127.0.0.1:7100/api/webhooks/paymob", ok.Value.WebhookUrl);
+        Assert.True(ok.Value.HasSecretKey);
+        Assert.True(ok.Value.HasHmacSecret);
+    }
+
+    [Fact]
+    public async Task PaymobCreateSession_EnforcesTestMode_AndBuildsUnifiedCheckoutUrl()
+    {
+        var storeId = Guid.CreateVersion7();
+        var orderId = Guid.CreateVersion7();
+        var attemptId = Guid.CreateVersion7();
+
+        var settingsRepo = Substitute.For<IStorePaymentSettingsRepository>();
+        var protector = Substitute.For<ISecretProtector>();
+        var services = new ServiceCollection();
+        services.AddScoped(_ => settingsRepo);
+        services.AddScoped(_ => protector);
+        using var sp = services.BuildServiceProvider();
+        var scopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
+
+        // 1. Live keys blocked at gateway level
+        var liveOpts = Microsoft.Extensions.Options.Options.Create(new PaymobOptions
+        {
+            BaseUrl = "https://accept.paymob.com",
+            PublicKey = "egy_pk_live_abc",
+            SecretKey = "egy_sk_live_xyz",
+            CardIntegrationId = "456789"
+        });
+        using var dummyHttp = new HttpClient();
+        var liveGateway = new PaymobPaymentGateway(dummyHttp, scopeFactory, liveOpts);
+        var blocked = await liveGateway.CreatePaymentSessionAsync(
+            new PaymentGatewaySessionRequest(storeId, orderId, attemptId, "ST-1001", 35000, "EGP", "أحمد سامي", "01000000001", "a@b.com", "bayt-elqotn", "http://127.0.0.1:7200/store/bayt-elqotn/payment", "http://127.0.0.1:7100/api/webhooks/paymob"),
+            TestContext.Current.CancellationToken);
+        Assert.True(blocked.IsFailure);
+        Assert.Equal("paymob.test_mode_only", blocked.Error.Code);
+
+        // 2. Test keys call /v1/intention/ with normalized +20 phone and return unifiedcheckout URL
+        string? capturedBody = null;
+        string? capturedAuth = null;
+        var stubHandler = new StubHttpMessageHandler(async (req, ct) =>
+        {
+            capturedAuth = req.Headers.Authorization?.ToString();
+            capturedBody = req.Content is null ? null : await req.Content.ReadAsStringAsync(ct);
+            return new HttpResponseMessage(HttpStatusCode.Created)
+            {
+                Content = new StringContent("{\"id\":\"pi_test_999\",\"client_secret\":\"egy_csk_test_secret\"}", Encoding.UTF8, "application/json")
+            };
+        });
+
+        var testOpts = Microsoft.Extensions.Options.Options.Create(new PaymobOptions
+        {
+            BaseUrl = "https://accept.paymob.com",
+            PublicKey = "egy_pk_test_abc",
+            SecretKey = "egy_sk_test_xyz",
+            CardIntegrationId = "456789"
+        });
+        using var mockedHttp = new HttpClient(stubHandler);
+        var testGateway = new PaymobPaymentGateway(mockedHttp, scopeFactory, testOpts);
+        var res = await testGateway.CreatePaymentSessionAsync(
+            new PaymentGatewaySessionRequest(storeId, orderId, attemptId, "ST-1001", 35000, "EGP", "أحمد سامي", "01000000001", "a@b.com", "bayt-elqotn", "http://127.0.0.1:7200/store/bayt-elqotn/payment", "http://127.0.0.1:7100/api/webhooks/paymob"),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(res.IsSuccess);
+        Assert.Equal("Token egy_sk_test_xyz", capturedAuth);
+        Assert.NotNull(capturedBody);
+        using var reqDoc = JsonDocument.Parse(capturedBody!);
+        Assert.Equal("+201000000001", reqDoc.RootElement.GetProperty("billing_data").GetProperty("phone_number").GetString());
+        Assert.Contains("https://accept.paymob.com/unifiedcheckout/?publicKey=egy_pk_test_abc&clientSecret=egy_csk_test_secret", res.Value.CheckoutUrl);
+    }
+
+    private sealed class StubHttpMessageHandler(
+        Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> handler) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            => handler(request, cancellationToken);
     }
 }

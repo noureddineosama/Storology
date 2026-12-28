@@ -29,7 +29,8 @@ public sealed record UpdatePaymentSettingsCommand(
     string? HmacSecret,
     string? CardIntegrationId,
     bool UseFakeGateway,
-    bool IsDevelopmentEnvironment);
+    bool IsDevelopmentEnvironment,
+    string PublicApiBaseUrl = "");
 
 public sealed record GetPaymentSettingsQuery(Guid StoreId, string PublicApiBaseUrl, bool IsDevelopmentEnvironment);
 
@@ -41,23 +42,58 @@ public sealed class UpdatePaymentSettingsHandler(
 {
     public async Task<Result<PaymentSettingsDto>> Handle(UpdatePaymentSettingsCommand cmd, CancellationToken ct)
     {
+        var trimmedPublicKey = string.IsNullOrWhiteSpace(cmd.PublicKey) ? null : cmd.PublicKey.Trim();
+        var trimmedSecretKey = string.IsNullOrWhiteSpace(cmd.SecretKey) ? null : cmd.SecretKey.Trim();
+        var trimmedHmac = string.IsNullOrWhiteSpace(cmd.HmacSecret) ? null : cmd.HmacSecret.Trim();
+        var trimmedIntegrationId = string.IsNullOrWhiteSpace(cmd.CardIntegrationId) ? null : cmd.CardIntegrationId.Trim();
+
+        // Enforce Paymob Test Mode Only: reject live production keys
+        if (trimmedPublicKey is not null &&
+            !trimmedPublicKey.StartsWith("egy_pk_test_", StringComparison.OrdinalIgnoreCase))
+        {
+            return Error.Validation(
+                "paymob.test_mode_only",
+                "وضع الاختبار فقط مفعّل حاليًا — يجب استخدام Public Key التجريبي الذي يبدأ بـ egy_pk_test_.");
+        }
+
+        if (trimmedSecretKey is not null &&
+            !trimmedSecretKey.StartsWith("egy_sk_test_", StringComparison.OrdinalIgnoreCase))
+        {
+            return Error.Validation(
+                "paymob.test_mode_only",
+                "وضع الاختبار فقط مفعّل حاليًا — يجب استخدام Secret Key التجريبي الذي يبدأ بـ egy_sk_test_.");
+        }
+
+        if (trimmedIntegrationId is not null &&
+            (!int.TryParse(trimmedIntegrationId, out var parsedId) || parsedId <= 0))
+        {
+            return Error.Validation(
+                "paymob.invalid_integration_id",
+                "معرّف التكامل (Card Integration ID) يجب أن يكون رقمًا صحيحًا موجبًا.");
+        }
+
         var allowFake = cmd.IsDevelopmentEnvironment && cmd.UseFakeGateway;
-        var encryptedSecret = string.IsNullOrWhiteSpace(cmd.SecretKey) ? null : secretProtector.Protect(cmd.SecretKey.Trim());
-        var encryptedHmac = string.IsNullOrWhiteSpace(cmd.HmacSecret) ? null : secretProtector.Protect(cmd.HmacSecret.Trim());
+        var encryptedSecret = trimmedSecretKey is null ? null : secretProtector.Protect(trimmedSecretKey);
+        var encryptedHmac = trimmedHmac is null ? null : secretProtector.Protect(trimmedHmac);
 
         var settings = await repo.GetByStoreIdAsync(cmd.StoreId, ct);
         if (settings is null)
         {
             settings = StorePaymentSettings.CreateDefault(cmd.StoreId, allowFake, clock.UtcNow);
-            settings.Update(cmd.PaymobCardEnabled, cmd.PublicKey, encryptedSecret, encryptedHmac, cmd.CardIntegrationId, allowFake, clock.UtcNow);
+            settings.Update(cmd.PaymobCardEnabled, trimmedPublicKey, encryptedSecret, encryptedHmac, trimmedIntegrationId, allowFake, clock.UtcNow);
             repo.Add(settings);
         }
         else
         {
-            settings.Update(cmd.PaymobCardEnabled, cmd.PublicKey, encryptedSecret, encryptedHmac, cmd.CardIntegrationId, allowFake, clock.UtcNow);
+            settings.Update(cmd.PaymobCardEnabled, trimmedPublicKey, encryptedSecret, encryptedHmac, trimmedIntegrationId, allowFake, clock.UtcNow);
         }
 
         await uow.CommitAsync(ct);
+
+        var providerSegment = allowFake ? "fake" : "paymob";
+        var webhookUrl = string.IsNullOrWhiteSpace(cmd.PublicApiBaseUrl)
+            ? $"/api/webhooks/{providerSegment}"
+            : $"{cmd.PublicApiBaseUrl.TrimEnd('/')}/api/webhooks/{providerSegment}";
 
         return new PaymentSettingsDto(
             settings.PaymobCardEnabled,
@@ -67,7 +103,7 @@ public sealed class UpdatePaymentSettingsHandler(
             settings.CardIntegrationId,
             settings.UseFakeGateway,
             cmd.IsDevelopmentEnvironment,
-            string.Empty);
+            webhookUrl);
     }
 }
 
