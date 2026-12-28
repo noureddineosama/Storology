@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDFBF7"/>
+      <stop offset="55%" stop-color="#F6EDE1"/>
+      <stop offset="100%" stop-color="#EEDCC8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D4A36A"/>
+      <stop offset="50%" stop-color="#B07A42"/>
+      <stop offset="100%" stop-color="#8C5628"/>
+    </linearGradient>
+    <linearGradient id="espresso" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4A2E22"/>
+      <stop offset="100%" stop-color="#2B1912"/>
+    </linearGradient>
+    <linearGradient id="plinth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#EFE4D6"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#5C3A21" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bg)"/>
+
+  <!-- Warm architectural arches -->
+  <path d="M130 540V220C130 120 210 48 310 48C410 48 490 120 490 220V540" fill="#FFFDF9" opacity="0.52"/>
+  <circle cx="780" cy="128" r="108" fill="#E8D2B8" opacity="0.35"/>
+  <circle cx="160" cy="430" r="64" fill="#E8D2B8" opacity="0.4"/>
+
+  <!-- Floor shadow -->
+  <ellipse cx="480" cy="442" rx="320" ry="32" fill="#4A2E22" opacity="0.1"/>
+
+  <!-- Left Velvet Jewelry Tray & Golden Rings -->
+  <g filter="url(#soft)">
+    <rect x="176" y="330" width="218" height="94" rx="28" fill="url(#plinth)" stroke="#E4D1BA" stroke-width="2"/>
+    <ellipse cx="258" cy="306" rx="44" ry="44" stroke="url(#gold)" stroke-width="11" fill="none"/>
+    <ellipse cx="312" cy="316" rx="34" ry="34" stroke="url(#gold)" stroke-width="8.5" fill="none"/>
+    <circle cx="258" cy="262" r="10" fill="#FFFDF9" stroke="url(#gold)" stroke-width="3"/>
+  </g>
+
+  <!-- Centerpiece Luxury Watch on Marble Plinth -->
+  <g filter="url(#soft)">
+    <rect x="408" y="346" width="166" height="82" rx="24" fill="url(#plinth)" stroke="#E3CEB6" stroke-width="2"/>
+    <!-- Strap -->
+    <rect x="466" y="102" width="50" height="258" rx="18" fill="url(#espresso)"/>
+    <!-- Watch Case -->
+    <circle cx="491" cy="232" r="76" fill="url(#gold)"/>
+    <circle cx="491" cy="232" r="63" fill="#FFFDF9"/>
+    <!-- Minimalist hour markers -->
+    <rect x="489" y="180" width="4" height="12" rx="2" fill="#8C5628"/>
+    <rect x="489" y="272" width="4" height="12" rx="2" fill="#8C5628"/>
+    <rect x="439" y="230" width="12" height="4" rx="2" fill="#8C5628"/>
+    <rect x="531" y="230" width="12" height="4" rx="2" fill="#8C5628"/>
+    <!-- Watch hands -->
+    <path d="M491 232L491 198" stroke="#2B1912" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M491 232L518 244" stroke="#8C5628" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="491" cy="232" r="6" fill="#2B1912"/>
+  </g>
+
+  <!-- Right Cream Gift Box with Bronze Ribbon -->
+  <g filter="url(#soft)">
+    <rect x="614" y="238" width="176" height="186" rx="26" fill="#FFFDF9" stroke="#E4D1BA" stroke-width="2"/>
+    <rect x="604" y="216" width="196" height="42" rx="16" fill="#F8EFE4" stroke="#E4D1BA" stroke-width="2"/>
+    <!-- Vertical Ribbon -->
+    <rect x="688" y="216" width="28" height="208" fill="url(#gold)"/>
+    <!-- Bow loops -->
+    <path d="M702 216C682 184 646 184 656 206C662 218 686 216 702 216Z" fill="url(#gold)"/>
+    <path d="M702 216C722 184 758 184 748 206C742 218 718 216 702 216Z" fill="url(#gold)"/>
+  </g>
+
+  <!-- Subtle sparkle star -->
+  <path d="M620 124L626 142L644 148L626 154L620 172L614 154L596 148L614 142L620 124Z" fill="url(#gold)" opacity="0.85"/>
+</svg>

@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Storology.Domain/Storology.Domain.csproj" />
+    <Project Path="src/Storology.Application/Storology.Application.csproj" />
+    <Project Path="src/Storology.Infrastructure/Storology.Infrastructure.csproj" />
+    <Project Path="src/Storology.Api/Storology.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Storology.Domain.Tests/Storology.Domain.Tests.csproj" />
+    <Project Path="tests/Storology.Application.Tests/Storology.Application.Tests.csproj" />
+    <Project Path="tests/Storology.Integration.Tests/Storology.Integration.Tests.csproj" />
+    <Project Path="tests/Storology.Architecture.Tests/Storology.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>

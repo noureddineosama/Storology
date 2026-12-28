@@ -1,0 +1,64 @@
+---
+import { CartBadgeIsland } from '../features/cart/ui/CartBadgeIsland';
+import { PublicProfileIsland } from '../features/auth/ui/PublicProfileIsland';
+
+interface Props {
+  storeId: string;
+  storeName: string;
+  slug: string;
+  categories?: string[];
+  rightLabel?: string;
+  rightBadge?: string;
+}
+const { storeId, storeName, slug, categories = [], rightLabel, rightBadge } = Astro.props;
+const uniqueCategories = Array.from(new Set(categories)).slice(0, 4);
+---
+<header class="st-sf-header">
+  <div class="st-sf-header-inner">
+    <a
+      href={`/store/${slug}`}
+      style="display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: var(--sf-ink, #0C100F); text-decoration: none;"
+    >
+      <span aria-hidden="true" class="st-sf-brand-mark">
+        {storeName.trim().charAt(0)}
+      </span>
+      <span>{storeName}</span>
+    </a>
+
+    <nav class="st-sf-nav" aria-label="أقسام المتجر">
+      <a href={`/store/${slug}`}>الرئيسية</a>
+      {uniqueCategories.map((cat) => (
+        <a href={`/store/${slug}#catalog`}>{cat}</a>
+      ))}
+      <a href={`/store/${slug}/track`} class="st-sf-track">تتبّع طلبك</a>
+    </nav>
+
+    <div style="display: flex; align-items: center; gap: 8px;">
+      {rightBadge ? (
+        <span class="st-badge st-badge-warning">{rightBadge}</span>
+      ) : rightLabel ? (
+        <span style="color: var(--sf-accent, #0B6B4F); font-weight: 600; font-size: 14px;">{rightLabel}</span>
+      ) : (
+        <CartBadgeIsland client:load storeId={storeId} slug={slug} />
+      )}
+
+      <PublicProfileIsland client:load variant="storefront" />
+
+      <details class="st-nav-m">
+        <summary aria-label="القائمة">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0C100F" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </summary>
+        <div>
+          <a href={`/store/${slug}`}>الرئيسية</a>
+          {uniqueCategories.map((cat) => (
+            <a href={`/store/${slug}#catalog`}>{cat}</a>
+          ))}
+          <a href={`/store/${slug}/track`}>تتبّع طلبك</a>
+          <a href={`/store/${slug}/cart`}>السلة</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

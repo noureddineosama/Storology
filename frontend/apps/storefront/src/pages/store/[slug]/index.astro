@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import StorefrontHeader from '../../../components/StorefrontHeader.astro';
+import StorefrontFooter from '../../../components/StorefrontFooter.astro';
+import { StorefrontCatalogIsland } from '../../../features/catalog/ui/StorefrontCatalogIsland';
+import { PUBLIC_API_URL, serverApi } from '../../../shared/api';
+import { getStoreThemeConfig } from '../../../shared/storeTheme';
+
+const slug = Astro.params.slug ?? '';
+let catalog;
+try {
+  catalog = await serverApi.getStorefrontCatalog(slug);
+} catch {
+  Astro.response.status = 404;
+}
+
+const featuredProduct = catalog?.products.find((p) => p.isFeatured) ?? catalog?.products[0];
+const categories = catalog ? catalog.products.map((p) => p.category) : [];
+const theme = getStoreThemeConfig(catalog?.store.category, catalog?.store.deliveryEta);
+
+const heroCoverSrc = catalog?.store.coverUrl
+  ? catalog.store.coverUrl.startsWith('http')
+    ? catalog.store.coverUrl
+    : `${PUBLIC_API_URL}${catalog.store.coverUrl}`
+  : theme.defaultCover;
+
+const heroClass =
+  theme.id === 'pharmacy'
+    ? 'st-sf-hero st-sf-hero--pharmacy'
+    : theme.id === 'accessories'
+      ? 'st-sf-hero st-sf-hero--accessories'
+      : 'st-sf-hero';
+
+const statGridClass =
+  theme.id === 'pharmacy' ? 'st-stat-grid st-stat-grid--pharmacy' : 'st-stat-grid';
+---
+{!catalog ? (
+  <BaseLayout title="المتجر غير موجود — Storology">
+    <main class="st-sf-container" style="padding: 72px 24px; text-align: center;">
+      <section class="st-card" style="align-items: center; max-width: 520px; margin: 0 auto; padding: 40px;">
+        <h1 style="font-size: 30px; margin: 0;">المتجر غير موجود (404)</h1>
+        <p style="color: var(--sf-muted); margin: 8px 0 18px;">تأكد من رابط المتجر أو جرّب المتجر التجريبي.</p>
+        <a href="/store/bayt-elqotn" class="st-btn st-btn-emerald">تصفّح متجر بيت القطن ←</a>
+      </section>
+    </main>
+  </BaseLayout>
+) : (
+  <BaseLayout title={`متجر ${catalog.store.name}`} theme={theme.id}>
+    <StorefrontHeader
+      storeId={catalog.store.storeId}
+      storeName={catalog.store.name}
+      slug={catalog.store.slug}
+      categories={categories}
+    />
+
+    <main class="st-sf-container">
+      <!-- Dynamic Storefront Hero (Distinct Layout per Theme) -->
+      <section class={heroClass}>
+        <div class="st-sf-hero-copy" style="display: flex; flex-direction: column; gap: 18px; min-width: 0;">
+          <span class="st-sf-hero-badge">
+            <span class="st-sf-hero-dot"></span>
+            {theme.badgeText}
+          </span>
+
+          <h1 style="margin: 0; font-size: clamp(30px, 4.4vw, 50px); font-weight: 700; line-height: 1.28; color: var(--sf-ink);">
+            {catalog.store.tagline || catalog.store.name}
+          </h1>
+
+          <p style="margin: 0; color: var(--sf-muted); font-size: 17px; line-height: 1.75; max-width: 560px;">
+            {catalog.store.description || 'منتجات منتقاة بعناية مع شحن سريع ودفع آمن لكل محافظات مصر.'}
+          </p>
+
+          <div class="st-sf-hero-actions" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
+            <a
+              href={featuredProduct ? `/store/${catalog.store.slug}/products/${featuredProduct.slug}` : '#catalog'}
+              class="st-btn st-btn-emerald"
+              style="min-height: 50px; padding: 0 26px; font-size: 15px;"
+            >
+              {featuredProduct ? `تسوّق ${featuredProduct.name} ←` : theme.heroCtaFallback}
+            </a>
+            <a
+              href="#catalog"
+              class="st-btn st-btn-outline"
+              style="min-height: 50px; padding: 0 24px; font-size: 15px; background: var(--sf-surface); border-color: var(--sf-border); color: var(--sf-ink);"
+            >
+              كل المنتجات
+            </a>
+          </div>
+        </div>
+
+        <div class="st-sf-hero-media">
+          <img src={heroCoverSrc} alt={catalog.store.name} />
+        </div>
+      </section>
+
+      <!-- Theme-Tailored Trust Strip -->
+      <div class={statGridClass}>
+        {theme.trustTiles.map((tile) => (
+          <div class="st-stat-tile">
+            <div>
+              <p class="st-stat-label">{tile.label}</p>
+              <strong class="st-stat-value">{tile.value}</strong>
+            </div>
+            <p class="st-stat-sub">{tile.sub}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- Interactive Product Catalog -->
+      <StorefrontCatalogIsland
+        client:load
+        storeId={catalog.store.storeId}
+        slug={catalog.store.slug}
+        products={catalog.products}
+        heading={theme.catalogHeading}
+        subheading={theme.catalogSubheading}
+      />
+    </main>
+
+    <StorefrontFooter
+      storeName={catalog.store.name}
+      tagline={catalog.store.tagline}
+      governorate={catalog.store.governorate}
+      contactPhone={catalog.store.contactPhone}
+      contactEmail={catalog.store.contactEmail}
+    />
+  </BaseLayout>
+)}

@@ -1,0 +1,22 @@
+using Storology.Application.Features.Identity.Dtos;
+using Storology.Domain.Common;
+
+namespace Storology.Application.Features.Identity.Queries.GetCurrentMerchant;
+
+public sealed record GetCurrentMerchantQuery(Guid MerchantId);
+
+public interface IMerchantIdentityQueryService
+{
+    Task<CurrentMerchantDto?> GetCurrentMerchantAsync(Guid merchantId, CancellationToken ct = default);
+}
+
+public sealed class GetCurrentMerchantHandler(IMerchantIdentityQueryService queryService)
+{
+    public async Task<Result<CurrentMerchantDto>> Handle(GetCurrentMerchantQuery query, CancellationToken ct)
+    {
+        var dto = await queryService.GetCurrentMerchantAsync(query.MerchantId, ct);
+        return dto is null
+            ? Error.NotFound("merchant.not_found", "حساب التاجر غير موجود.")
+            : dto;
+    }
+}

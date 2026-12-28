@@ -1,0 +1,25 @@
+---
+import '@storology/ui/tokens.css';
+import '../styles/storefront-theme.css';
+import type { StoreThemeId } from '../shared/storeTheme';
+
+interface Props {
+  title: string;
+  theme?: StoreThemeId;
+}
+const { title, theme } = Astro.props;
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>{title}</title>
+  </head>
+  <body data-store-theme={theme ?? 'fashion'}>
+    <slot />
+  </body>
+</html>

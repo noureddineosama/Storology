@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import StorefrontHeader from '../../../components/StorefrontHeader.astro';
+import StorefrontFooter from '../../../components/StorefrontFooter.astro';
+import { CartIsland } from '../../../features/cart/ui/CartIsland';
+import { serverApi } from '../../../shared/api';
+import { resolveStoreThemeId } from '../../../shared/storeTheme';
+
+const slug = Astro.params.slug ?? '';
+let catalog;
+try {
+  catalog = await serverApi.getStorefrontCatalog(slug);
+} catch {
+  Astro.response.status = 404;
+}
+---
+{!catalog ? (
+  <BaseLayout title="المتجر غير موجود"><div class="st-sf-container" style="padding: 48px;">المتجر غير موجود (404)</div></BaseLayout>
+) : (
+  <BaseLayout title={`سلة المشتريات — ${catalog.store.name}`} theme={resolveStoreThemeId(catalog.store.category)}>
+    <StorefrontHeader
+      storeId={catalog.store.storeId}
+      storeName={catalog.store.name}
+      slug={catalog.store.slug}
+      categories={catalog.products.map((p) => p.category)}
+    />
+    <main class="st-sf-container" style="padding-top: 24px; padding-bottom: 48px;">
+      <CartIsland
+        client:load
+        storeId={catalog.store.storeId}
+        slug={catalog.store.slug}
+        flatShippingFeePiasters={catalog.store.flatShippingFeePiasters}
+        deliveryEta={catalog.store.deliveryEta}
+      />
+    </main>
+    <StorefrontFooter
+      storeName={catalog.store.name}
+      tagline={catalog.store.tagline}
+      governorate={catalog.store.governorate}
+      contactPhone={catalog.store.contactPhone}
+      contactEmail={catalog.store.contactEmail}
+    />
+  </BaseLayout>
+)}

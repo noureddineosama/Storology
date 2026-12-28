@@ -1,0 +1,41 @@
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Mappings;
+using Storology.Application.Features.Stores.Dtos;
+using Storology.Domain.Common;
+using Storology.Domain.ValueObjects;
+
+namespace Storology.Application.Features.Stores.Queries.GetMerchantStore;
+
+public sealed record GetMerchantStoreQuery(Guid MerchantId);
+
+public sealed record CheckStoreSlugQuery(Guid MerchantId, string Slug, string? StoreName);
+
+public sealed class GetMerchantStoreHandler(IStoreRepository stores)
+{
+    public async Task<Result<StoreDto?>> Handle(GetMerchantStoreQuery query, CancellationToken ct)
+    {
+        var store = await stores.GetByMerchantIdAsync(query.MerchantId, ct);
+        return store is null ? (StoreDto?)null : store.ToStoreDto();
+    }
+}
+
+public sealed class CheckStoreSlugHandler(IStoreRepository stores)
+{
+    public async Task<Result<CheckStoreSlugResult>> Handle(CheckStoreSlugQuery query, CancellationToken ct)
+    {
+        var suggested = StoreSlug.SuggestFromName(query.StoreName ?? query.Slug);
+        var slugResult = StoreSlug.Create(query.Slug);
+        if (slugResult.IsFailure)
+        {
+            return new CheckStoreSlugResult(false, query.Slug.Trim().ToLowerInvariant(), slugResult.Error.Message, suggested);
+        }
+
+        var existingStore = await stores.GetByMerchantIdAsync(query.MerchantId, ct);
+        var taken = await stores.SlugExistsAsync(slugResult.Value.Value, existingStore?.Id, ct);
+        return new CheckStoreSlugResult(
+            !taken,
+            slugResult.Value.Value,
+            taken ? "الرابط مستخدم بالفعل." : null,
+            suggested);
+    }
+}

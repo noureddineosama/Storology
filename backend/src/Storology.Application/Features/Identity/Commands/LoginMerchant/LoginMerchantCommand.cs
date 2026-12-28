@@ -1,0 +1,56 @@
+using FluentValidation;
+using Storology.Application.Common.Interfaces;
+using Storology.Application.Common.Models;
+using Storology.Application.Features.Identity.Dtos;
+using Storology.Domain.Common;
+
+namespace Storology.Application.Features.Identity.Commands.LoginMerchant;
+
+public sealed record LoginMerchantCommand(string Email, string Password);
+
+public sealed class LoginMerchantValidator : AbstractValidator<LoginMerchantCommand>
+{
+    public LoginMerchantValidator()
+    {
+        RuleFor(x => x.Email).NotEmpty().EmailAddress();
+        RuleFor(x => x.Password).NotEmpty();
+    }
+}
+
+public sealed class LoginMerchantHandler(
+    IIdentityAuthService identityAuth,
+    IMerchantRepository merchants,
+    IStoreRepository stores)
+{
+    public async Task<Result<LoginMerchantResult>> Handle(LoginMerchantCommand command, CancellationToken ct)
+    {
+        var normalizedEmail = command.Email.Trim().ToLowerInvariant();
+        var credResult = await identityAuth.ValidateCredentialsAsync(normalizedEmail, command.Password, ct);
+        if (credResult.IsFailure)
+        {
+            return credResult.Error;
+        }
+
+        var merchant = await merchants.GetByIdAsync(credResult.Value, ct);
+        if (merchant is null)
+        {
+            return Error.Unauthorized("auth.invalid_credentials", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        }
+
+        if (!merchant.EmailVerified)
+        {
+            return Error.Forbidden("auth.email_not_verified", "يرجى تأكيد البريد الإلكتروني بكود التحقق أولًا.");
+        }
+
+        var store = await stores.GetByMerchantIdAsync(merchant.Id, ct);
+        await identityAuth.SignInAsync(merchant.Id, merchant.Email, merchant.FullName, store?.Id, ct);
+
+        return new LoginMerchantResult(
+            merchant.Id,
+            merchant.Email,
+            merchant.FullName,
+            merchant.EmailVerified,
+            store?.Id,
+            store?.Slug);
+    }
+}
