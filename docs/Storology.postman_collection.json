@@ -8,6 +8,10 @@
   "variable": [
     {
       "key": "baseUrl",
+      "value": "https://storology-api-production.up.railway.app"
+    },
+    {
+      "key": "localBaseUrl",
       "value": "http://127.0.0.1:7100"
     },
     {
