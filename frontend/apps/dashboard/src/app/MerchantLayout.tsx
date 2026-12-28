@@ -152,7 +152,7 @@ export function MerchantLayout() {
               onClick={() => {
                 setTabSessionToken(null);
                 queryClient.clear();
-                navigate('/login', { replace: true });
+                navigate('/login?switch=1', { replace: true });
               }}
               style={{
                 minHeight: 46,

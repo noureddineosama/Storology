@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@storology/api-client';
@@ -11,6 +11,8 @@ export function LoginPage() {
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
+  const allowSwitch = searchParams.get('switch') === '1';
+  const [checkingSession, setCheckingSession] = useState(!allowSwitch);
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [step, setStep] = useState<'form' | 'otp'>('form');
   const [fullName, setFullName] = useState('');
@@ -21,6 +23,34 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Auto-bypass sign-in if the user already has an active session
+  useEffect(() => {
+    if (allowSwitch) {
+      setCheckingSession(false);
+      return;
+    }
+    let active = true;
+    api
+      .me()
+      .then((me) => {
+        if (!active) return;
+        const roles = me.roles ?? [];
+        if (roles.includes('Admin')) {
+          navigate('/admin', { replace: true });
+        } else if (me.store?.slug) {
+          navigate(merchantPath(me.store.slug, 'dashboard'), { replace: true });
+        } else {
+          navigate('/onboarding', { replace: true });
+        }
+      })
+      .catch(() => {
+        if (active) setCheckingSession(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [allowSwitch, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,6 +115,25 @@ export function LoginPage() {
     setPassword('Storology123!');
     setError(null);
   };
+
+  if (checkingSession) {
+    return (
+      <div
+        dir="rtl"
+        style={{
+          minHeight: '100dvh',
+          background: '#EEF2F0',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: '#55645E',
+          fontSize: 15
+        }}
+      >
+        جاري التحقق من الجلسة...
+      </div>
+    );
+  }
 
   return (
     <div
